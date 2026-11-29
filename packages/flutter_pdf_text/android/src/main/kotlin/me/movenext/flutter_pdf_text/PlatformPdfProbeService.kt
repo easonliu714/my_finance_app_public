@@ -95,7 +95,8 @@ class PlatformPdfProbeService : Service() {
     // Validate the draw command and receipt path before any running or
     // failure snapshot can create/replace a file. Invalid input leaves HOLD.
     val drawPage = LabL1MayJuneDrawPage.requestedPage(candidate)
-    val safeResultPath = if (drawPage != null)
+    val sortedCandidate = LabL1MayJuneSortedSearch.requestedCandidate(candidate)
+    val safeResultPath = if (drawPage != null || sortedCandidate != null)
       LabL1DrawResultPath.requireNew(applicationContext.filesDir, resultPath, requestId).path
     else resultPath
     val source = File(pdfPath)
@@ -213,8 +214,11 @@ class PlatformPdfProbeService : Service() {
           "request=$requestId sha256=$sha before_renderer=true")
         sha
       } else null
-      val ownerRole = if (drawPage != null) LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER
-        else LabL1MayJuneOwnerAttestedBytePair.rendererOpenRole(candidate)
+      val ownerRole = when {
+        drawPage != null -> LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER
+        sortedCandidate != null -> LabL1MayJuneDualPdfOracle.Role.SORTED
+        else -> LabL1MayJuneOwnerAttestedBytePair.rendererOpenRole(candidate)
+      }
       descriptor = if (ownerRole != null) {
         if (!Regex("^[0-9]{1,24}$").matches(requestId)) {
           throw IllegalStateException("L1_REQUEST_ID_INVALID")
@@ -252,6 +256,45 @@ class PlatformPdfProbeService : Service() {
       if (ownerRole != null) {
         if (pageCount != LabL1MayJuneOwnerAttestedBytePair.expectedPageCount) {
           throw IllegalStateException("L1_OWNER_RENDERER_PAGE_COUNT_MISMATCH_HOLD")
+        }
+        if (sortedCandidate != null) {
+          // Reuse the verified sorted-role descriptor. Never route this
+          // request through the generic July-August search or PDFium.
+          val activeRenderer = renderer
+            ?: throw IllegalStateException("L1_OWNER_SORTED_RENDERER_MISSING")
+          val match = LabL1MayJuneSortedSearch.find(sortedCandidate, pageCount) { number ->
+            currentPage.set(number)
+            stage.set("L1_OWNER_SORTED_PAGE_TEXT")
+            snapshot("running", JSONObject().put("page_count", pageCount))
+            val text = StringBuilder()
+            activeRenderer.openPage(number - 1).use { page ->
+              for (piece in page.textContents) {
+                val part = piece.text
+                if (part.length > LabL1MayJuneDrawPage.maxTextChars - text.length - 1) {
+                  throw IllegalStateException("L1_OWNER_SORTED_TEXT_BUDGET_HOLD")
+                }
+                if (text.isNotEmpty()) text.append('\n')
+                text.append(part)
+              }
+            }
+            pagesRead.incrementAndGet()
+            text.toString()
+          }
+          activeRenderer.close()
+          renderer = null
+          stage.set("L1_OWNER_SORTED_SEARCH_COMPLETE")
+          snapshot("complete", JSONObject()
+            .put("page_count", pageCount)
+            .put("role", "sorted")
+            .put("candidate", sortedCandidate)
+            .put("matched", match != null)
+            .put("matched_page", match?.page ?: JSONObject.NULL)
+            .put("returned_token", if (match != null) sortedCandidate else JSONObject.NULL)
+            .put("tokens", org.json.JSONArray(match?.tokens ?: emptyList<String>()))
+            .put("pdf_sha256", LabL1MayJuneOwnerAttestedBytePair.pinnedRole(ownerRole).second)
+            .put("authority", "LAB_OWNER_ATTESTED_BYTES_ONLY")
+            .put("global_not_win", "HOLD"))
+          return
         }
         if (drawPage != null) {
           // Read exactly one page from the role-pinned verified descriptor.
