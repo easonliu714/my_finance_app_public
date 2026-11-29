@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../transaction/transaction_ledger_refresh_signal.dart';
 import 'invoice_award_formal_income_posting_service.dart';
 import 'invoice_award_payout_bookkeeping_contract.dart';
 import 'invoice_award_remittance_receipt_evidence.dart';
@@ -33,8 +34,17 @@ class InvoiceAwardFormalPostingConfirmation {
     if (!receipt.matches(proposal)) {
       throw StateError('INVOICE_AWARD_POSTING_EVIDENCE_INVALID');
     }
+    final ledger = TransactionLedgerRefreshSignal.instance;
+    final generation = ledger.consentGeneration;
+    void requireCurrentLedger() {
+      if (!ledger.isConsentCurrent(generation)) {
+        throw StateError('INVOICE_AWARD_POSTING_LEDGER_CONSENT_STALE');
+      }
+    }
+    requireCurrentLedger();
     final accountName = await postingService.readPostingAccountName(proposal);
     if (!context.mounted) return null;
+    requireCurrentLedger();
     // Use the same local receipt timestamp as the formal ledger service.
     final receiptDate = receipt.receivedAtUtc.toLocal().toIso8601String().split('T').first;
     final accepted = await showDialog<bool>(
@@ -67,14 +77,17 @@ class InvoiceAwardFormalPostingConfirmation {
     if (accepted != true || !context.mounted) return null;
     // Production authority may require a fresh asynchronous preferences
     // read. Recheck mounted after that await before any formal ledger access.
+    requireCurrentLedger();
     final stillAuthorized = await authorizationStillValid();
     if (!context.mounted || !stillAuthorized || !receipt.matches(proposal)) {
       throw StateError('INVOICE_AWARD_POSTING_UI_AUTHORITY_STALE');
     }
+    requireCurrentLedger();
     final currentAccountName = await postingService.readPostingAccountName(proposal);
     if (!context.mounted || currentAccountName != accountName) {
       throw StateError('INVOICE_AWARD_POSTING_ACCOUNT_CHANGED');
     }
+    requireCurrentLedger();
     final authorizedAtUtc = nowUtc();
     if (!authorizedAtUtc.isUtc) {
       throw StateError('INVOICE_AWARD_POSTING_AUTHORIZATION_CLOCK_INVALID');
@@ -86,6 +99,7 @@ class InvoiceAwardFormalPostingConfirmation {
       receipt: receipt,
       authorizedAtUtc: authorizedAtUtc,
       expectedAccountName: accountName,
+      expectedLedgerGeneration: generation,
     );
   }
 }

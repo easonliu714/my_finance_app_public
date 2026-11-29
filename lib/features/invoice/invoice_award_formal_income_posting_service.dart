@@ -107,6 +107,7 @@ class InvoiceAwardFormalIncomePostingService {
     required InvoiceAwardRemittanceReceiptEvidence receipt,
     required DateTime authorizedAtUtc,
     String? expectedAccountName,
+    int? expectedLedgerGeneration,
   }) async {
     // Reject before any account/SQLite access; preserve historical POSTED rows.
     if (proposal.isDeferredCloud500Prize) {
@@ -119,6 +120,14 @@ class InvoiceAwardFormalIncomePostingService {
         !proposal.hasValidProvenance) {
       throw StateError('INVOICE_AWARD_POSTING_EVIDENCE_INVALID');
     }
+    final ledger = TransactionLedgerRefreshSignal.instance;
+    final generation = expectedLedgerGeneration ?? ledger.consentGeneration;
+    void requireCurrentLedger() {
+      if (!ledger.isConsentCurrent(generation)) {
+        throw StateError('INVOICE_AWARD_POSTING_LEDGER_CONSENT_STALE');
+      }
+    }
+    requireCurrentLedger();
     // Service-level authority: a caller cannot bypass the UI modal with a
     // fabricated, revoked, or replaced receipt. Owner-C is rejected above,
     // before even opening preferences or the formal SQLite store.
@@ -172,6 +181,7 @@ class InvoiceAwardFormalIncomePostingService {
         // the SQLite transaction commits a genuinely new row, never for a
         // rejected Owner-C proposal or an idempotent duplicate.
         final inserted = await db.transaction<bool>((txn) async {
+          requireCurrentLedger();
           final existing = await txn.query(
             'transactions',
             columns: const <String>['id'],
@@ -183,6 +193,7 @@ class InvoiceAwardFormalIncomePostingService {
           // Last in-isolate check immediately before the formal insert; a stale
           // receipt must not create a new row or emit a Provider refresh.
           await requireCurrentReceipt();
+          requireCurrentLedger();
           // ABORT, not REPLACE: no overwrite on concurrency or repeated posts.
           await txn.insert(
             'transactions',

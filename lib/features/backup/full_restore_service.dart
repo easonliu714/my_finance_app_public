@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../database/production_schema_v20_wallet_top_up_tables.dart';
 import '../category/expense_category_schema.dart';
+import '../transaction/transaction_ledger_refresh_signal.dart';
 
 import 'full_backup_scope.dart';
 import 'full_backup_service.dart';
@@ -70,7 +71,10 @@ class FullRestoreService {
         : await persistPreRestoreBackup(preRestoreBackupEnvelope);
 
     ReferentialIntegrityAudit? audit;
-    await db.transaction((txn) async {
+    // Invalidate open award posting consent for the whole restore transaction.
+    // Do not change restored rows or infer POSTED from any external store.
+    await TransactionLedgerRefreshSignal.instance.withConsentInvalidatingMutation(
+      () => db.transaction((txn) async {
       // B3 V27: abort before ANY trigger drop or destructive DML if another
       // writer changed managed data after the pre-restore custody snapshot.
       if (!await backupService.managedSchemaMatches(
@@ -166,7 +170,7 @@ class FullRestoreService {
       if (recheckBeforeCommit != null) {
         await recheckBeforeCommit();
       }
-    });
+    }));
 
     return FullRestoreResult(
       preRestoreBackupEnvelope: preRestoreBackupEnvelope,

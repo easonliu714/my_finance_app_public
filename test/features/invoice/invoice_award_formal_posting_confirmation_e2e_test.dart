@@ -344,6 +344,43 @@ void main() {
       expect(preferences.getString(lkgKey), 'protected-lkg');
       expect(preferences.getString('issue13_remittance_observations_v1'),
           receiptBytesAfterReplacement);
+      // A correction removes the prior row while an old consent is open.
+      // The restored/corrected SQLite state remains authoritative.
+      await tester.tap(find.byKey(const Key('launch_formal_post')));
+      await tester.pumpAndSettle();
+      await TransactionLedgerRefreshSignal.instance
+          .withConsentInvalidatingMutation(() => db.delete(
+            'transactions', where: 'id = ?', whereArgs: <Object>[generalId],
+          ));
+      final correctedRows = await db.query('transactions', orderBy: 'id');
+      final staleAfterCorrection = expectLater(
+        pending!,
+        throwsA(isA<StateError>().having(
+          (e) => e.toString(), 'ledger consent', contains('LEDGER_CONSENT_STALE'))),
+      );
+      await tester.tap(find.text('確認新增正式收入'));
+      await tester.pumpAndSettle();
+      await staleAfterCorrection;
+      expect(started, 2);
+      expect(signals, hasLength(1));
+      expect(await db.query('transactions', orderBy: 'id'), correctedRows);
+      expect(await service.readPostedIds([general]), isEmpty);
+
+      // A fresh explicit confirmation may re-post into the chosen ledger.
+      await tester.tap(find.byKey(const Key('launch_formal_post')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('確認新增正式收入'));
+      await tester.pumpAndSettle();
+      expect(await pending, isTrue);
+      expect(started, 3);
+      expect(signals, hasLength(2));
+      expect(await db.query('transactions', where: 'id = ?',
+          whereArgs: <Object>[generalId]), hasLength(1));
+      expect(await db.query('transactions',
+          where: 'id IN (?, ?)',
+          whereArgs: <Object>[historicalId, 'historical-nt700'],
+          orderBy: 'id'), historicalRows);
+      expect(preferences.getString(lkgKey), 'protected-lkg');
       expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     });
   });

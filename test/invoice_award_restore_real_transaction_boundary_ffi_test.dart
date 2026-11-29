@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance_app/features/backup/full_backup_service.dart';
 import 'package:my_finance_app/features/backup/full_restore_service.dart';
+import 'package:my_finance_app/features/transaction/transaction_ledger_refresh_signal.dart';
 import 'package:my_finance_app/features/invoice/invoice_award_restore_floor_readback.dart';
 import 'package:my_finance_app/features/invoice/invoice_award_revision_floor_custody.dart';
 import 'package:my_finance_app/features/invoice/invoice_award_sqlite_revision_floor_candidate.dart';
@@ -355,6 +356,9 @@ void main() {
       'never production activation', () async {
     final fixture = await _newFixture();
     fixture.setRestoredRevision(80);
+    final ledger = TransactionLedgerRefreshSignal.instance;
+    final oldGeneration = ledger.consentGeneration;
+    expect(ledger.isConsentCurrent(oldGeneration), isTrue);
     final result = await _IsolatedBoundaryRestore(
       floorStore: fixture.floorStore,
       independentlyAttested: true,
@@ -364,6 +368,8 @@ void main() {
       confirmationText: FullRestoreService.destructiveConfirmationText,
     );
     expect(result.audit.passed, isTrue);
+    expect(ledger.isConsentCurrent(oldGeneration), isFalse);
+    expect(ledger.isConsentCurrent(ledger.consentGeneration), isTrue);
     expect((await fixture.target.query('accounts')).single['name'],
         'source');
     expect((await fixture.target.query('transactions')).single['amount'],
