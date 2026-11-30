@@ -513,4 +513,34 @@ void main() {
     expect((await fence.readSortedReceipt(request))['matched'], isFalse);
   });
 
+  test('same UI session correlates only matching validated full10 evidence', () {
+    final session = LabL1MayJuneEvidenceSession();
+    final tokens = List<String>.generate(50,
+        (i) => 'AB${i.toString().padLeft(8, '0')}');
+    final receipt = sortedReceipt();
+    expect(session.correlateSorted(candidate: 'AB00000001',
+        requestId: request, result: receipt), isNull);
+    session.recordDraw(page: 77000, requestId: '999', tokens: tokens);
+    tokens.clear(); // The session owns an immutable copy.
+    final match = session.correlateSorted(candidate: 'AB00000001',
+        requestId: request, result: receipt);
+    expect(match?.drawPage, 77000);
+    expect(match?.sortedPage, 1);
+    expect(match?.drawRequestId, '999');
+    expect(match?.sortedRequestId, request);
+    expect(session.correlateSorted(candidate: 'AB00000002',
+        requestId: request, result: receipt), isNull);
+    expect(session.correlateSorted(candidate: 'AB00000001',
+        requestId: '999', result: {...receipt, 'request_id': '999'}), isNull);
+    expect(session.correlateSorted(candidate: 'AB00000001',
+        requestId: request, result: sortedReceipt(matched: false)), isNull);
+    expect(session.correlateSorted(candidate: 'AB00000001',
+        requestId: request, result: {...receipt, 'pdf_sha256': sha}), isNull);
+    expect(LabL1MayJuneEvidenceSession().correlateSorted(
+        candidate: 'AB00000001', requestId: request, result: receipt), isNull);
+    session.clearDraw();
+    expect(session.correlateSorted(candidate: 'AB00000001',
+        requestId: request, result: receipt), isNull);
+  });
+
 }

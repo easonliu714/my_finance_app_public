@@ -415,3 +415,79 @@ class LabL1DispatchFence {
     }
   }
 }
+
+
+/// In-memory UI session custody for already fence-validated receipts.
+/// Created only after both pinned roles have opened successfully. This is
+/// not independent native session attestation or a formal award oracle.
+class LabL1MayJuneEvidenceSession {
+  int? _drawPage;
+  String? _drawRequest;
+  List<String> _drawTokens = const <String>[];
+
+  void clearDraw() {
+    _drawPage = null;
+    _drawRequest = null;
+    _drawTokens = const <String>[];
+  }
+
+  void recordDraw({
+    required int page,
+    required String requestId,
+    required List<String> tokens,
+  }) {
+    clearDraw();
+    if (page < 1 || page > 77000 ||
+        !RegExp(r'^[0-9]{1,24}$').hasMatch(requestId) ||
+        tokens.length != 50 || tokens.toSet().length != 50 ||
+        tokens.any((token) => token.length != 10 ||
+            !RegExp(r'^[A-Z]{2}[0-9]{8}$').hasMatch(token))) {
+      throw StateError(LabL1DispatchFence.unresolved);
+    }
+    _drawPage = page;
+    _drawRequest = requestId;
+    _drawTokens = List<String>.unmodifiable(tokens);
+  }
+
+  /// Caller must use runSortedSearch's validated result, not a raw receipt.
+  /// A miss or missing draw evidence never becomes a global negative.
+  LabL1MayJuneConcordance? correlateSorted({
+    required String candidate,
+    required String requestId,
+    required Map<String, dynamic> result,
+  }) {
+    final drawPage = _drawPage;
+    final drawRequest = _drawRequest;
+    final sortedPage = result['matched_page'];
+    final tokens = result['tokens'];
+    if (drawPage == null || drawRequest == null || requestId == drawRequest ||
+        !RegExp(r'^[0-9]{1,24}$').hasMatch(requestId) ||
+        !_drawTokens.contains(candidate) ||
+        result['request_id'] != requestId ||
+        result['candidate'] != candidate || result['returned_token'] != candidate ||
+        result['role'] != 'sorted' || result['status'] != 'complete' ||
+        result['stage'] != 'L1_OWNER_SORTED_SEARCH_COMPLETE' ||
+        result['pdf_sha256'] != LabL1DispatchFence.mayJuneSortedSha256 ||
+        result['authority'] != 'LAB_OWNER_ATTESTED_BYTES_ONLY' ||
+        result['global_not_win'] != 'HOLD' || result['matched'] != true ||
+        sortedPage is! int || sortedPage < 1 || sortedPage > 77000 ||
+        tokens is! List || tokens.length != 50 || !tokens.contains(candidate)) {
+      return null;
+    }
+    return LabL1MayJuneConcordance._(
+      candidate, drawPage, sortedPage, drawRequest, requestId,
+    );
+  }
+}
+
+class LabL1MayJuneConcordance {
+  const LabL1MayJuneConcordance._(
+    this.candidate, this.drawPage, this.sortedPage,
+    this.drawRequestId, this.sortedRequestId,
+  );
+  final String candidate;
+  final int drawPage;
+  final int sortedPage;
+  final String drawRequestId;
+  final String sortedRequestId;
+}

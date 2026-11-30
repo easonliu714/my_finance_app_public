@@ -87,6 +87,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   final _mayJunePageController = TextEditingController(text: '1');
   final _mayJuneSortedCandidateController = TextEditingController();
   String? _mayJuneSortedDiagnostic;
+  LabL1MayJuneEvidenceSession? _mayJuneEvidenceSession;
   List<String> _mayJuneDrawTokens = const <String>[];
   int? _mayJuneDrawResultPage;
   final _evidenceWindowController = TextEditingController(text: '1');
@@ -1004,6 +1005,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   // Separate May-June intake from the accepted July-August cursor and PDF.
   Future<void> _pickMayJunePdf({required bool sorted}) async {
     setState(() {
+      _mayJuneEvidenceSession = null;
       _mayJunePairVerified = false;
       _mayJuneOpenVerified = false;
       _mayJuneDrawTokens = const <String>[];
@@ -1034,6 +1036,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
 
   Future<void> _verifyMayJunePair() async {
     setState(() {
+      _mayJuneEvidenceSession = null;
       _mayJunePairVerified = false;
       _mayJuneOpenVerified = false;
       _mayJuneDrawTokens = const <String>[];
@@ -1074,6 +1077,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     if (!mounted) return;
     setState(() {
       _mayJuneOpenVerified = false;
+      _mayJuneEvidenceSession = null;
       _mayJuneProbeUnresolved = true;
       _mayJuneDrawTokens = const <String>[];
       _mayJuneDrawResultPage = null;
@@ -1100,6 +1104,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       setState(() {
         _mayJuneProbeUnresolved = false;
         _mayJuneOpenVerified = true;
+        _mayJuneEvidenceSession = LabL1MayJuneEvidenceSession();
       });
     }
   }
@@ -1107,8 +1112,10 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   Future<void> _extractMayJuneDrawPage() async {
     final draw = _mayJuneDrawPath;
     final lab = _labDirectory;
+    final session = _mayJuneEvidenceSession;
     if (!_mayJunePairVerified || !_mayJuneOpenVerified ||
-        _mayJuneProbeUnresolved || draw == null || lab == null) {
+        _mayJuneProbeUnresolved || draw == null || lab == null ||
+        session == null) {
       throw StateError('L1_OWNER_DRAW_SOURCE_HOLD');
     }
     setState(() {
@@ -1116,6 +1123,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       _mayJuneDrawResultPage = null;
       _mayJuneSortedDiagnostic = null;
     });
+    session.clearDraw();
     final raw = _mayJunePageController.text.trim();
     final page = int.tryParse(raw);
     if (page == null || page < 1 || page > 77000 || raw != page.toString()) {
@@ -1136,7 +1144,8 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
         beforeDispatch: reserve,
       ),
     );
-    if (mounted) {
+    if (mounted && identical(session, _mayJuneEvidenceSession)) {
+      session.recordDraw(page: page, requestId: requestId, tokens: tokens);
       setState(() {
         _mayJuneProbeUnresolved = false;
         _mayJuneDrawResultPage = page;
@@ -1148,8 +1157,10 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   Future<void> _searchMayJuneSorted() async {
     final sorted = _mayJuneSortedPath;
     final lab = _labDirectory;
+    final session = _mayJuneEvidenceSession;
     if (!_mayJunePairVerified || !_mayJuneOpenVerified ||
-        _mayJuneProbeUnresolved || sorted == null || lab == null) {
+        _mayJuneProbeUnresolved || sorted == null || lab == null ||
+        session == null) {
       throw StateError('L1_OWNER_SORTED_SOURCE_HOLD');
     }
     setState(() => _mayJuneSortedDiagnostic = null);
@@ -1173,10 +1184,17 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
         beforeDispatch: reserve,
       ),
     );
-    if (!mounted) return;
+    if (!mounted || !identical(session, _mayJuneEvidenceSession)) return;
+    final concordance = session.correlateSorted(
+      candidate: candidate, requestId: requestId, result: result,
+    );
     setState(() {
       _mayJuneProbeUnresolved = false;
-      _mayJuneSortedDiagnostic = result['matched'] == true
+      _mayJuneSortedDiagnostic = concordance != null
+          ? '同工作階段雙 PDF 診斷候選一致 $candidate；'
+              '開獎順序版第 ${concordance.drawPage} 頁、排序版第 ${concordance.sortedPage} 頁；'
+              '尚非正式中獎判定／global NOT_WIN HOLD'
+          : result['matched'] == true
           ? '診斷匹配 $candidate，排序版第 ${result['matched_page']} 頁；'
               '尚非正式中獎判定／global NOT_WIN HOLD'
           : '診斷搜尋 $candidate 未匹配；非全域未中獎／global NOT_WIN HOLD';
