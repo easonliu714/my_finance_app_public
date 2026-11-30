@@ -178,7 +178,7 @@ class LabL1DispatchFence {
   Future<void> beginSortedSearch({
     required String candidate,
     required String requestId,
-  }) => _beginRecord(_sortedSearchRecord(candidate, requestId));
+  }) async => _beginRecord(_sortedSearchRecord(candidate, requestId));
 
   /// A sampled miss only releases the worker fence; it never proves NOT_WIN.
   Future<void> completeSortedSearch({
