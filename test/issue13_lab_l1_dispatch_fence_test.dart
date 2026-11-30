@@ -469,4 +469,48 @@ void main() {
     await expectLater(fence.requireClear(), throwsA(unresolved()));
   });
 
+  test('sorted UI boundary requires reservation and valid receipt before exposing result', () async {
+    final fence = LabL1DispatchFence(directory);
+    await expectLater(fence.runSortedSearch(
+      candidate: 'AB00000001', requestId: request,
+      dispatch: (_) async => sortedReceipt(),
+    ), throwsA(unresolved()));
+    await fence.requireClear();
+    final result = await fence.runSortedSearch(
+      candidate: 'AB00000001', requestId: request,
+      dispatch: (reserve) async {
+        await reserve();
+        await expectLater(fence.requireClear(), throwsA(unresolved()));
+        return sortedReceipt();
+      },
+    );
+    expect(result['matched'], isTrue);
+    expect(result['matched_page'], 1);
+    expect((result['tokens'] as List).length, 50);
+    await fence.requireClear();
+    await expectLater(fence.runSortedSearch(
+      candidate: 'AB00000001', requestId: request,
+      dispatch: (reserve) async {
+        await reserve();
+        return {...sortedReceipt(), 'global_not_win': 'PASS'};
+      },
+    ), throwsA(unresolved()));
+    await expectLater(fence.requireClear(), throwsA(unresolved()));
+  });
+
+  test('live sorted receipt refuses oversized data and symlink', () async {
+    final fence = LabL1DispatchFence(directory);
+    final terminal = File('${directory.path}/platform_probe_$request.json');
+    await terminal.writeAsString(List.filled(4097, 'x').join());
+    await expectLater(fence.readSortedReceipt(request), throwsA(unresolved()));
+    await terminal.delete();
+    final other = File('${directory.path}/other.json');
+    await other.writeAsString(jsonEncode(sortedReceipt()));
+    await Link(terminal.path).create(other.path);
+    await expectLater(fence.readSortedReceipt(request), throwsA(unresolved()));
+    await Link(terminal.path).delete();
+    await terminal.writeAsString(jsonEncode(sortedReceipt(matched: false)));
+    expect((await fence.readSortedReceipt(request))['matched'], isFalse);
+  });
+
 }

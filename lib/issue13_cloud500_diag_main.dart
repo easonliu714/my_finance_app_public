@@ -85,6 +85,8 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
 
   final _candidateController = TextEditingController();
   final _mayJunePageController = TextEditingController(text: '1');
+  final _mayJuneSortedCandidateController = TextEditingController();
+  String? _mayJuneSortedDiagnostic;
   List<String> _mayJuneDrawTokens = const <String>[];
   int? _mayJuneDrawResultPage;
   final _evidenceWindowController = TextEditingController(text: '1');
@@ -122,6 +124,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   void dispose() {
     _candidateController.dispose();
     _mayJunePageController.dispose();
+    _mayJuneSortedCandidateController.dispose();
     _evidenceWindowController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -477,7 +480,8 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     final resultFile = File(
       '${lab.path}${Platform.pathSeparator}platform_probe_$requestId.json',
     );
-    if (candidate.startsWith('LAB_MAY_JUNE_DRAW_PAGE:')) {
+    final sortedSearch = candidate.startsWith('LAB_MAY_JUNE_SORTED_SEARCH:');
+    if (candidate.startsWith('LAB_MAY_JUNE_DRAW_PAGE:') || sortedSearch) {
       if (await FileSystemEntity.type(resultFile.path, followLinks: false) !=
           FileSystemEntityType.notFound) {
         throw StateError('L1_OWNER_DRAW_RESULT_PATH_INVALID');
@@ -513,13 +517,19 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
         throw StateError('PLATFORM_PROBE_TIMEOUT_HOLD');
       }
       await Future<void>.delayed(const Duration(milliseconds: 500));
-      if (!await resultFile.exists()) continue;
       Map<String, dynamic> decoded;
-      try {
-        decoded = jsonDecode(await resultFile.readAsString())
-            as Map<String, dynamic>;
-      } on FormatException {
-        continue;
+      if (sortedSearch) {
+        final type = await FileSystemEntity.type(resultFile.path, followLinks: false);
+        if (type == FileSystemEntityType.notFound) continue;
+        decoded = await LabL1DispatchFence(lab).readSortedReceipt(requestId);
+      } else {
+        if (!await resultFile.exists()) continue;
+        try {
+          decoded = jsonDecode(await resultFile.readAsString())
+              as Map<String, dynamic>;
+        } on FormatException {
+          continue;
+        }
       }
       if (decoded['request_id']?.toString() != requestId) continue;
       final status = decoded['status']?.toString() ?? '';
@@ -998,6 +1008,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       _mayJuneOpenVerified = false;
       _mayJuneDrawTokens = const <String>[];
       _mayJuneDrawResultPage = null;
+      _mayJuneSortedDiagnostic = null;
       if (sorted) {
         _mayJuneSortedPath = null;
       } else {
@@ -1027,6 +1038,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       _mayJuneOpenVerified = false;
       _mayJuneDrawTokens = const <String>[];
       _mayJuneDrawResultPage = null;
+      _mayJuneSortedDiagnostic = null;
     });
     final sorted = _mayJuneSortedPath;
     final draw = _mayJuneDrawPath;
@@ -1038,7 +1050,8 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       <String, Object?>{'sortedPath': sorted, 'drawPath': draw},
     );
     if (result?['authority'] != 'LAB_OWNER_ATTESTED_BYTES_ONLY' ||
-        result?['drawSha256'] != LabL1DispatchFence.mayJuneDrawSha256) {
+        result?['drawSha256'] != LabL1DispatchFence.mayJuneDrawSha256 ||
+        result?['sortedSha256'] != LabL1DispatchFence.mayJuneSortedSha256) {
       throw StateError('L1_OWNER_PAIR_HOLD');
     }
     await _log('L1_MAY_JUNE_PAIR_BYTES_VERIFIED '
@@ -1064,6 +1077,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       _mayJuneProbeUnresolved = true;
       _mayJuneDrawTokens = const <String>[];
       _mayJuneDrawResultPage = null;
+      _mayJuneSortedDiagnostic = null;
     });
     // Both roles are independently rehashed inside the isolated process.
     // Persist a role-bound marker before each native dispatch. Timeout,
@@ -1100,6 +1114,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     setState(() {
       _mayJuneDrawTokens = const <String>[];
       _mayJuneDrawResultPage = null;
+      _mayJuneSortedDiagnostic = null;
     });
     final raw = _mayJunePageController.text.trim();
     final page = int.tryParse(raw);
@@ -1128,6 +1143,44 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
         _mayJuneDrawTokens = tokens;
       });
     }
+  }
+
+  Future<void> _searchMayJuneSorted() async {
+    final sorted = _mayJuneSortedPath;
+    final lab = _labDirectory;
+    if (!_mayJunePairVerified || !_mayJuneOpenVerified ||
+        _mayJuneProbeUnresolved || sorted == null || lab == null) {
+      throw StateError('L1_OWNER_SORTED_SOURCE_HOLD');
+    }
+    setState(() => _mayJuneSortedDiagnostic = null);
+    final candidate = _mayJuneSortedCandidateController.text;
+    if (candidate.length != 10 ||
+        !RegExp(r'^[A-Z]{2}[0-9]{8}$').hasMatch(candidate)) {
+      throw StateError('L1_OWNER_SORTED_CANDIDATE_INVALID');
+    }
+    final fence = LabL1DispatchFence(lab);
+    await fence.requireClear();
+    if (!mounted) return;
+    setState(() => _mayJuneProbeUnresolved = true);
+    final requestId = DateTime.now().microsecondsSinceEpoch.toString();
+    final result = await fence.runSortedSearch(
+      candidate: candidate,
+      requestId: requestId,
+      dispatch: (reserve) => _runPlatformProbe(
+        candidate: 'LAB_MAY_JUNE_SORTED_SEARCH:$candidate',
+        ownerVerifiedSource: File(sorted),
+        requestIdOverride: requestId,
+        beforeDispatch: reserve,
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _mayJuneProbeUnresolved = false;
+      _mayJuneSortedDiagnostic = result['matched'] == true
+          ? '診斷匹配 $candidate，排序版第 ${result['matched_page']} 頁；'
+              '尚非正式中獎判定／global NOT_WIN HOLD'
+          : '診斷搜尋 $candidate 未匹配；非全域未中獎／global NOT_WIN HOLD';
+    });
   }
 
   @override
@@ -1186,6 +1239,29 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
           '尚非中獎判定／global NOT_WIN HOLD\n'
           '${_mayJuneDrawTokens.join('、')}',
         ),
+      TextField(
+        controller: _mayJuneSortedCandidateController,
+        enabled: !_actionsDisabled && _mayJuneOpenVerified &&
+            !_mayJuneProbeUnresolved,
+        textCapitalization: TextCapitalization.characters,
+        decoration: const InputDecoration(
+          labelText: '排序版完整10碼（AB12345678）',
+          border: OutlineInputBorder(),
+        ),
+        onChanged: (_) {
+          if (_mayJuneSortedDiagnostic != null) {
+            setState(() => _mayJuneSortedDiagnostic = null);
+          }
+        },
+      ),
+      FilledButton.tonal(
+        onPressed: _actionsDisabled || !_mayJunePairVerified ||
+                !_mayJuneOpenVerified || _mayJuneProbeUnresolved
+            ? null : () => _run('搜尋排序版完整10碼', _searchMayJuneSorted),
+        child: const Text('搜尋排序版完整10碼（診斷）'),
+      ),
+      if (_mayJuneSortedDiagnostic != null)
+        SelectableText(_mayJuneSortedDiagnostic!),
       const Divider(),
       FilledButton(
         onPressed: _actionsDisabled

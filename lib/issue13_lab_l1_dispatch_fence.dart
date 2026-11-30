@@ -180,6 +180,41 @@ class LabL1DispatchFence {
     required String requestId,
   }) async => _beginRecord(_sortedSearchRecord(candidate, requestId));
 
+  /// A bounded, non-link receipt read shared by live sorted polling and recovery.
+  Future<Map<String, dynamic>> readSortedReceipt(String requestId) async {
+    if (!_requestPattern.hasMatch(requestId)) throw StateError(unresolved);
+    final terminal = File(
+      '${_file.parent.path}${Platform.pathSeparator}platform_probe_$requestId.json',
+    );
+    return _readBoundedObject(terminal, 4096);
+  }
+
+  /// No result reaches the UI until the exclusive reservation and terminal
+  /// identity are verified. A failed dispatch retains its marker.
+  Future<Map<String, dynamic>> runSortedSearch({
+    required String candidate,
+    required String requestId,
+    required Future<Map<String, dynamic>> Function(
+        Future<void> Function() reserve) dispatch,
+  }) async {
+    _sortedSearchRecord(candidate, requestId);
+    await requireClear();
+    var reserved = false;
+    final result = await dispatch(() async {
+      if (reserved) throw StateError(unresolved);
+      await beginSortedSearch(candidate: candidate, requestId: requestId);
+      reserved = true;
+    });
+    if (!reserved) throw StateError(unresolved);
+    await completeSortedSearch(
+      candidate: candidate, requestId: requestId, result: result,
+    );
+    return Map<String, dynamic>.unmodifiable({
+      ...result,
+      'tokens': List<String>.unmodifiable((result['tokens'] as List).cast<String>()),
+    });
+  }
+
   /// A sampled miss only releases the worker fence; it never proves NOT_WIN.
   Future<void> completeSortedSearch({
     required String candidate,
