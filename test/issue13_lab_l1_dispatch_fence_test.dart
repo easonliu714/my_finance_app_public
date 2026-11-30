@@ -377,4 +377,96 @@ void main() {
     expect(calls, 0);
   });
 
+  Map<String, dynamic> sortedReceipt({bool matched = true}) =>
+      <String, dynamic>{
+        'request_id': request,
+        'status': 'complete',
+        'stage': 'L1_OWNER_SORTED_SEARCH_COMPLETE',
+        'role': 'sorted',
+        'candidate': 'AB00000001',
+        'page_count': 77000,
+        'pages_read': 17,
+        'pdf_sha256': LabL1DispatchFence.mayJuneSortedSha256,
+        'authority': 'LAB_OWNER_ATTESTED_BYTES_ONLY',
+        'global_not_win': 'HOLD',
+        'matched': matched,
+        'matched_page': matched ? 1 : null,
+        'returned_token': matched ? 'AB00000001' : null,
+        'tokens': matched
+            ? List.generate(50, (i) => 'AB${i.toString().padLeft(8, '0')}')
+            : <String>[],
+      };
+
+  test('V4 sorted restart recovers exact positive or sampled miss HOLD', () async {
+    for (final matched in [true, false]) {
+      final fence = LabL1DispatchFence(directory);
+      final terminal = File('${directory.path}/platform_probe_$request.json');
+      await fence.beginSortedSearch(candidate: 'AB00000001', requestId: request);
+      final restarted = LabL1DispatchFence(directory);
+      await expectLater(restarted.requireClear(), throwsA(unresolved()));
+      await expectLater(restarted.beginDrawPage(
+        page: 1, requestId: request, pdfSha256: sha,
+      ), throwsA(unresolved()));
+      final receipt = jsonEncode(sortedReceipt(matched: matched));
+      await terminal.writeAsString(receipt);
+      expect(await restarted.recoverOwnerOpen(), isTrue);
+      expect(await terminal.readAsString(), receipt);
+      await restarted.requireClear();
+      await terminal.delete();
+    }
+  });
+
+  test('V4 retains marker for wrong identity, invalid positive or unsafe miss', () async {
+    final fence = LabL1DispatchFence(directory);
+    await fence.beginSortedSearch(candidate: 'AB00000001', requestId: request);
+    final marker = File('${directory.path}/l1-native-inflight.json');
+    final before = await marker.readAsBytes();
+    final terminal = File('${directory.path}/platform_probe_$request.json');
+    await expectLater(fence.recoverOwnerOpen(), throwsA(unresolved()));
+    final valid = sortedReceipt();
+    final miss = sortedReceipt(matched: false);
+    for (final invalid in <Map<String, dynamic>>[
+      {...valid, 'request_id': '999'},
+      {...valid, 'role': 'draw_order'},
+      {...valid, 'pdf_sha256': sha},
+      {...valid, 'candidate': 'AB00000002'},
+      {...valid, 'stage': 'L1_OWNER_DRAW_PAGE_COMPLETE'},
+      {...valid, 'status': 'running'},
+      {...valid, 'authority': 'unknown'},
+      {...valid, 'global_not_win': 'PASS'},
+      {...valid, 'page_count': 76999},
+      {...valid, 'pages_read': 18},
+      {...valid, 'pages_read': 0},
+      {...valid, 'matched_page': 77001},
+      {...valid, 'returned_token': 'AB00000002'},
+      {...valid, 'tokens': List.filled(50, 'AB00000001')},
+      {...valid, 'tokens': (valid['tokens'] as List).reversed.toList()},
+      {...valid, 'tokens': (valid['tokens'] as List).sublist(1)},
+      {...miss, 'matched_page': 1},
+      {...miss, 'returned_token': 'AB00000001'},
+      {...miss, 'tokens': valid['tokens']},
+      {...miss}..remove('matched_page'),
+    ]) {
+      await terminal.writeAsString(jsonEncode(invalid));
+      await expectLater(fence.recoverOwnerOpen(), throwsA(unresolved()));
+      expect(await marker.readAsBytes(), before);
+    }
+    await terminal.writeAsString(jsonEncode(valid));
+    expect(await fence.recoverOwnerOpen(), isTrue);
+    await fence.requireClear();
+  });
+
+  test('V4 cannot reserve malformed candidate or clear with a different request', () async {
+    final fence = LabL1DispatchFence(directory);
+    await expectLater(fence.beginSortedSearch(
+      candidate: 'AB0000001', requestId: request,
+    ), throwsArgumentError);
+    await fence.requireClear();
+    await fence.beginSortedSearch(candidate: 'AB00000001', requestId: request);
+    await expectLater(fence.completeSortedSearch(
+      candidate: 'AB00000001', requestId: '999', result: sortedReceipt(),
+    ), throwsA(unresolved()));
+    await expectLater(fence.requireClear(), throwsA(unresolved()));
+  });
+
 }

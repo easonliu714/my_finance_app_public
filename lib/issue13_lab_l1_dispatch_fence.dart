@@ -155,7 +155,80 @@ class LabL1DispatchFence {
     await _completeRecord(record);
   }
 
-  /// Reconcile an owner-open or draw-page marker with its retained, closed-renderer
+  static const mayJuneSortedSha256 =
+      '1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe';
+  static final _full10 = RegExp(r'^[A-Z]{2}[0-9]{8}$');
+
+  static Map<String, Object> _sortedSearchRecord(
+      String candidate, String requestId) {
+    if (candidate.length != 10 || !_full10.hasMatch(candidate) ||
+        !_requestPattern.hasMatch(requestId)) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    return <String, Object>{
+      'version': 4,
+      'operation': 'may_june_sorted_search',
+      'role': 'sorted',
+      'candidate': candidate,
+      'request_id': requestId,
+      'pdf_sha256': mayJuneSortedSha256,
+    };
+  }
+
+  Future<void> beginSortedSearch({
+    required String candidate,
+    required String requestId,
+  }) => _beginRecord(_sortedSearchRecord(candidate, requestId));
+
+  /// A sampled miss only releases the worker fence; it never proves NOT_WIN.
+  Future<void> completeSortedSearch({
+    required String candidate,
+    required String requestId,
+    required Map<String, dynamic> result,
+  }) async {
+    final record = _sortedSearchRecord(candidate, requestId);
+    final reads = result['pages_read'];
+    final matched = result['matched'];
+    final page = result['matched_page'];
+    final tokens = result['tokens'];
+    if (result['request_id'] != requestId ||
+        result['status'] != 'complete' ||
+        result['stage'] != 'L1_OWNER_SORTED_SEARCH_COMPLETE' ||
+        result['role'] != 'sorted' ||
+        result['candidate'] != candidate ||
+        result['page_count'] is! int || result['page_count'] != 77000 ||
+        reads is! int || reads < 1 || reads > 17 ||
+        result['pdf_sha256'] != mayJuneSortedSha256 ||
+        result['authority'] != 'LAB_OWNER_ATTESTED_BYTES_ONLY' ||
+        result['global_not_win'] != 'HOLD' ||
+        matched is! bool || tokens is! List ||
+        !result.containsKey('matched_page') ||
+        !result.containsKey('returned_token')) {
+      throw StateError(unresolved);
+    }
+    if (matched) {
+      if (page is! int || page < 1 || page > 77000 ||
+          result['returned_token'] != candidate ||
+          tokens.length != 50 ||
+          tokens.any((token) => token is! String ||
+              token.length != 10 || !_full10.hasMatch(token)) ||
+          !tokens.contains(candidate)) {
+        throw StateError(unresolved);
+      }
+      final ordered = tokens.cast<String>();
+      for (var i = 1; i < ordered.length; i++) {
+        if (ordered[i - 1].compareTo(ordered[i]) >= 0) {
+          throw StateError(unresolved);
+        }
+      }
+    } else if (page != null || result['returned_token'] != null ||
+        tokens.isNotEmpty) {
+      throw StateError(unresolved);
+    }
+    await _completeRecord(record);
+  }
+
+  /// Reconcile an owner-open, draw-page or sorted-search marker with its retained, closed-renderer
   /// terminal result. No timeout, age or missing process implies success.
   /// Called at startup before any UI dispatch is enabled.
   Future<bool> recoverOwnerOpen() async {
@@ -164,6 +237,24 @@ class LabL1DispatchFence {
     final marker = await _readBoundedObject(_file, 512);
     // The existing v1 export marker requires its own JSONL/cursor evidence.
     if (marker['version'] == 1) return false;
+    if (marker['version'] == 4) {
+      final candidate = marker['candidate'];
+      final requestId = marker['request_id'];
+      if (candidate is! String || candidate.length != 10 ||
+          !_full10.hasMatch(candidate) ||
+          requestId is! String || !_requestPattern.hasMatch(requestId)) {
+        throw StateError(unresolved);
+      }
+      await _verifyRecord(_sortedSearchRecord(candidate, requestId));
+      final terminal = File(
+        '${_file.parent.path}${Platform.pathSeparator}platform_probe_$requestId.json',
+      );
+      final result = await _readBoundedObject(terminal, 4096);
+      await completeSortedSearch(
+        candidate: candidate, requestId: requestId, result: result,
+      );
+      return true;
+    }
     if (marker['version'] == 3) {
       final page = marker['page'];
       final requestId = marker['request_id'];
