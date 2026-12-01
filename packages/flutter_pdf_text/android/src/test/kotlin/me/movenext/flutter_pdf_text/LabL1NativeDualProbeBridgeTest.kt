@@ -24,7 +24,7 @@ class LabL1NativeDualProbeBridgeTest {
       "tier" to LabL1PeriodSourceIdentity.cloud500Tier,
       "parserVersion" to LabL1PeriodSourceIdentity.parserVersion,
       "pageNumber" to 1, "pageCount" to 77_000,
-      "extractionComplete" to true, "tokens" to listOf(candidate),
+      "extractionComplete" to true, "tokens" to (12345650..12345699).map { "AB$it" },
       "authority" to "LAB_PDFIUM_PAGE_TOKENS_ONLY"
     )
   }
@@ -47,6 +47,16 @@ class LabL1NativeDualProbeBridgeTest {
     held(check(p = pages + (sorted to (pages.getValue(sorted) + ("pageCount" to 2)))))
     held(check(p = pages + (draw to (pages.getValue(draw) + ("pageCount" to 76_999)))))
     held(check(p = pages + (sorted to (pages.getValue(sorted) + ("pageCount" to 77_001)))))
+    assertTrue(check() is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate)
+  }
+  @Test fun incompleteOrInflatedTokenPagesHoldForEitherRole() {
+    val tokens = (12345650..12345699).map { "AB$it" }
+    for (id in listOf(draw, sorted)) {
+      for (size in listOf(1, 2, 49, 51)) {
+        val partial = (listOf(candidate) + tokens.filter { it != candidate } + "AB12345700").take(size)
+        held(check(p = pages + (id to (pages.getValue(id) + ("tokens" to partial)))))
+      }
+    }
     assertTrue(check() is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate)
   }
   @Test fun swappedRoleAndSameSessionReplayHold() {

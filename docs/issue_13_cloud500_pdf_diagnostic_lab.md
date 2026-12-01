@@ -543,3 +543,8 @@ formal app version, and canonical project governance are unchanged.
 ### V3 draw-page dispatch custody
 
 Shared exclusive marker binds operation, role, page, request and source SHA. Recovery requires matching closed-worker terminal, exactly 50 distinct full10 tokens and global HOLD. Negative regression covers missing/mismatched terminal. UI dispatch wiring and physical PDF validation remain separate HOLD gates; CI pending.
+
+
+### G6 native bridge complete-page contract regression repair
+
+CI #130 exposed stale single-token positive fixtures after the Oracle required exactly 50 distinct full10 tokens. Align bridge admission with that contract and use complete synthetic fixtures; reject 1, 2, 49 and 51 tokens for either role. Successor CI required; synthetic tests do not establish native point-of-use custody, real PDF evidence, Owner UAT or production authority. All remain HOLD.

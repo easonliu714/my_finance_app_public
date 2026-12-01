@@ -43,7 +43,8 @@ internal object LabL1NativeDualProbeBridge {
       if (count != LabL1MayJuneOwnerAttestedBytePair.expectedPageCount ||
           number !in 1..count) return null
       val raw = page["tokens"] as? List<*> ?: return null
-      if (raw.size !in 1..50 || raw.any { it !is String }) return null
+      // Match the Oracle's complete-page admission contract.
+      if (raw.size != 50 || raw.any { it !is String }) return null
       val tokens = raw.filterIsInstance<String>()
       if (tokens.any { !full10.matches(it) } || tokens.distinct().size != tokens.size ||
           candidate !in tokens) return null
