@@ -86,6 +86,11 @@ internal object LabL1MayJuneDualPdfOracle {
         probe.pageCount != LabL1MayJuneOwnerAttestedBytePair.expectedPageCount ||
         probe.pagesRead !in 1..probe.pageCount ||
         !probe.extractionComplete || probe.matched != requireMatch) return false
+    // Match the actual May-June worker budgets. The draw positive is a
+    // single selected page; the sorted operation uses bounded binary search.
+    if (expected.role == Role.DRAW_ORDER && probe.pagesRead != 1 ||
+        expected.role == Role.SORTED &&
+        probe.pagesRead !in 1..LabL1MayJuneSortedSearch.maxPagesRead) return false
     if (!requireMatch) {
       // A sampled binary miss alone is NOT an independent absence oracle.
       return probe.matchedPage == null && probe.returnedToken == null &&
@@ -94,7 +99,9 @@ internal object LabL1MayJuneDualPdfOracle {
     val tokens = probe.pageTokens
     return probe.matchedPage != null && probe.matchedPage in 1..probe.pageCount &&
       probe.returnedToken == probe.candidate &&
-      tokens.size in 1..50 && tokens.all { invoice.matches(it) } &&
+      // An incomplete page can contain a candidate but cannot establish
+      // the same full-page evidence required by the role-pinned workers.
+      tokens.size == 50 && tokens.all { invoice.matches(it) } &&
       tokens.toSet().size == tokens.size && tokens.contains(probe.candidate) &&
       (expected.role != Role.SORTED || tokens.zipWithNext().all { (a, b) -> a < b })
   }

@@ -12,8 +12,8 @@ class LabL1MayJuneDualPdfOracleTest {
   private val draw = LabL1MayJuneDualPdfOracle.Source("115-05-06", "cloud-500", LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER,
     api.drawOrderUri, 146L, "b".repeat(64), LabL1PeriodSourceIdentity.parserVersion)
   private val token = "BA12345678"
-  private val sortedPage = listOf("BA12345677", token, "BA12345679")
-  private val drawPage = listOf("BA99999999", token, "BA00000001")
+  private val sortedPage = (12345650..12345699).map { "BA" + it.toString() }
+  private val drawPage = sortedPage.reversed()
   private val trusted: (LabL1MayJuneDualPdfOracle.Source) -> Boolean = { it == sorted || it == draw }
   private val verified: (LabL1MayJuneDualPdfOracle.AbsenceProof) -> Boolean = { true }
 
@@ -22,7 +22,8 @@ class LabL1MayJuneDualPdfOracleTest {
     LabL1MayJuneDualPdfOracle.Probe(source, candidate, match, if (match) 7 else null,
       if (match) candidate else null,
       if (match) if (source.role == LabL1MayJuneDualPdfOracle.Role.SORTED) sortedPage else drawPage else emptyList(),
-      LabL1MayJuneOwnerAttestedBytePair.expectedPageCount, 7, valid)
+      LabL1MayJuneOwnerAttestedBytePair.expectedPageCount,
+      if (source.role == LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER) 1 else 7, valid)
 
   private fun proof(candidate: String = token, source: LabL1MayJuneDualPdfOracle.Source = draw) =
     LabL1MayJuneDualPdfOracle.AbsenceProof(source, candidate, true, true, true, "c".repeat(64))
@@ -74,6 +75,30 @@ class LabL1MayJuneDualPdfOracleTest {
       api.positive(probe(draw, true), probe(sorted, true).copy(pageTokens = tokens), trusted))
     hold("L1_DUAL_POSITIVE_PROBE_INVALID", api.positive(
       probe(draw, true), probe(sorted, true, valid = false), trusted))
+  }
+
+  @Test fun plausiblePartialPageWithCandidateCannotClaimPositive() {
+    for (size in listOf(1, 2, 49)) {
+      val partial = (listOf(token) + sortedPage.filter { it != token })
+        .take(size).sorted()
+      hold("L1_DUAL_POSITIVE_PROBE_INVALID", api.positive(
+        probe(draw, true).copy(pageTokens = partial), probe(sorted, true), trusted))
+      hold("L1_DUAL_POSITIVE_PROBE_INVALID", api.positive(
+        probe(draw, true), probe(sorted, true).copy(pageTokens = partial), trusted))
+    }
+  }
+
+  @Test fun workerSpecificReadBudgetCannotBeWaivedByMatchingCandidate() {
+    hold("L1_DUAL_POSITIVE_PROBE_INVALID", api.positive(
+      probe(draw, true).copy(pagesRead = 2), probe(sorted, true), trusted))
+    val max = LabL1MayJuneSortedSearch.maxPagesRead
+    assertTrue(api.positive(probe(draw, true),
+      probe(sorted, true).copy(pagesRead = max), trusted)
+      is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate)
+    hold("L1_DUAL_POSITIVE_PROBE_INVALID", api.positive(
+      probe(draw, true), probe(sorted, true).copy(pagesRead = max + 1), trusted))
+    hold("L1_DUAL_NEGATIVE_PROBE_INVALID", api.negative(
+      probe(sorted, false).copy(pagesRead = max + 1), draw, proof(), trusted, verified))
   }
 
   @Test fun eitherRoleWithNonExactPageCountCannotClaimPositive() {
