@@ -266,19 +266,10 @@ class PlatformPdfProbeService : Service() {
             currentPage.set(number)
             stage.set("L1_OWNER_SORTED_PAGE_TEXT")
             snapshot("running", JSONObject().put("page_count", pageCount))
-            val text = StringBuilder()
-            activeRenderer.openPage(number - 1).use { page ->
-              for (piece in page.textContents) {
-                val part = piece.text
-                if (part.length > LabL1MayJuneDrawPage.maxTextChars - text.length - 1) {
-                  throw IllegalStateException("L1_OWNER_SORTED_TEXT_BUDGET_HOLD")
-                }
-                if (text.isNotEmpty()) text.append('\n')
-                text.append(part)
-              }
-            }
+            val text = LabL1MayJunePlatformPositiveSession.readPageText(
+              activeRenderer, number, "L1_OWNER_SORTED_TEXT_BUDGET_HOLD")
             pagesRead.incrementAndGet()
-            text.toString()
+            text
           }
           activeRenderer.close()
           renderer = null
@@ -302,18 +293,9 @@ class PlatformPdfProbeService : Service() {
           currentPage.set(drawPage)
           stage.set("L1_OWNER_DRAW_PAGE_TEXT")
           snapshot("running", JSONObject().put("page_count", pageCount))
-          val text = StringBuilder()
-          renderer.openPage(drawPage - 1).use { page ->
-            for (piece in page.textContents) {
-              val part = piece.text
-              if (part.length > LabL1MayJuneDrawPage.maxTextChars - text.length - 1) {
-                throw IllegalStateException("L1_OWNER_DRAW_TEXT_BUDGET_HOLD")
-              }
-              if (text.isNotEmpty()) text.append('\n')
-              text.append(part)
-            }
-          }
-          val tokens = LabL1MayJuneDrawPage.extract(text.toString())
+          val text = LabL1MayJunePlatformPositiveSession.readPageText(
+            renderer, drawPage, "L1_OWNER_DRAW_TEXT_BUDGET_HOLD")
+          val tokens = LabL1MayJuneDrawPage.extract(text)
           pagesRead.incrementAndGet()
           renderer.close()
           renderer = null
