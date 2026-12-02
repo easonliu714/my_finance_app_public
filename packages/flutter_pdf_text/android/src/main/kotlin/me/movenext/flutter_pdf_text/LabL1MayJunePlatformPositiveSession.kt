@@ -163,6 +163,33 @@ internal object LabL1MayJunePlatformPositiveSession {
     return admitCollectedEvidence(pair, draw, sorted, onPositiveEvidence)
   }
 
+  /** Stage an immutable V5 receipt only from this invocation's admitted pair.
+   * The caller must still defer terminal publication until service cleanup.
+   * A HOLD or failure yields no complete receipt.
+   */
+  @TargetApi(35)
+  internal fun executeForReceipt(
+    drawFile: File, sortedFile: File, filesRoot: File, cacheRoot: File,
+    requestId: String, candidate: String, drawPage: Int,
+    onRead: (LabL1MayJuneDualPdfOracle.Role, Int) -> Unit
+  ): Pair<LabL1MayJuneDualPdfOracle.Outcome, String?> {
+    LabL1MayJunePositiveReceipt.requireRequestId(requestId)
+    var evidence: Pair<LabL1MayJuneDualPdfOracle.Probe, LabL1MayJuneDualPdfOracle.Probe>? = null
+    val outcome = executeWithEvidence(
+      drawFile, sortedFile, filesRoot, cacheRoot, candidate, drawPage, onRead
+    ) { draw, sorted ->
+      check(evidence == null) { "L1_OWNER_DUAL_DUPLICATE_EVIDENCE" }
+      evidence = draw to sorted
+    }
+    if (outcome !is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate) {
+      check(evidence == null) { "L1_OWNER_DUAL_UNEXPECTED_EVIDENCE" }
+      return outcome to null
+    }
+    val pair = checkNotNull(evidence) { "L1_OWNER_DUAL_MISSING_EVIDENCE" }
+    return outcome to LabL1MayJunePositiveReceipt.encode(
+      requestId, candidate, drawPage, outcome, pair.first, pair.second)
+  }
+
   // Internal admission seam: executeWithEvidence supplies only probes read
   // by its own verified descriptors. Host tests use synthetic probes; this
   // function alone is not a point-of-use custody or official-source proof.
