@@ -263,6 +263,88 @@ class LabL1DispatchFence {
     await _completeRecord(record);
   }
 
+  // V5 reserves the same exclusive marker before any dual-role dispatch.
+  static Map<String, Object> _dualPositiveRecord(
+      String candidate, int drawPage, String requestId) {
+    if (candidate.length != 10 || !_full10.hasMatch(candidate) ||
+        drawPage < 1 || drawPage > 77000 ||
+        !_requestPattern.hasMatch(requestId)) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    return <String, Object>{
+      'version': 5,
+      'operation': 'may_june_dual_positive',
+      'candidate': candidate,
+      'draw_page': drawPage,
+      'request_id': requestId,
+      'draw_sha256': mayJuneDrawSha256,
+      'sorted_sha256': mayJuneSortedSha256,
+    };
+  }
+
+  Future<void> beginDualPositive({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+  }) async {
+    final record = _dualPositiveRecord(candidate, drawPage, requestId);
+    final terminal = _dualTerminal(requestId);
+    if (await FileSystemEntity.type(terminal.path, followLinks: false) !=
+        FileSystemEntityType.notFound) {
+      throw StateError(unresolved);
+    }
+    await _beginRecord(record);
+  }
+
+  File _dualTerminal(String requestId) => File(
+      '${_file.parent.path}${Platform.pathSeparator}platform_probe_$requestId.json');
+
+  // Only full positive evidence can release V5; misses and failures stay HOLD.
+  Future<void> completeDualPositive({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+  }) async {
+    final record = _dualPositiveRecord(candidate, drawPage, requestId);
+    await _verifyRecord(record);
+    final result = await _readBoundedObject(_dualTerminal(requestId), 4096);
+    final sortedPage = result['sorted_page'];
+    final reads = result['sorted_pages_read'];
+    bool validTokens(dynamic tokens, bool sorted) {
+      if (tokens is! List || tokens.length != 50 ||
+          tokens.any((t) => t is! String || t.length != 10 ||
+              !_full10.hasMatch(t)) ||
+          tokens.toSet().length != 50 || !tokens.contains(candidate)) {
+        return false;
+      }
+      final values = tokens.cast<String>();
+      for (var i = 1; sorted && i < values.length; i++) {
+        if (values[i - 1].compareTo(values[i]) >= 0) return false;
+      }
+      return true;
+    }
+    if (result['request_id'] != requestId ||
+        result['candidate'] != candidate ||
+        result['draw_page'] is! int || result['draw_page'] != drawPage ||
+        result['draw_sha256'] != mayJuneDrawSha256 ||
+        result['sorted_sha256'] != mayJuneSortedSha256 ||
+        result['status'] != 'complete' ||
+        result['stage'] != 'L1_OWNER_DUAL_POSITIVE_COMPLETE' ||
+        result['authority'] != 'LAB_DIAGNOSTIC_ONLY' ||
+        result['global_not_win'] != 'HOLD' ||
+        result['page_count'] is! int || result['page_count'] != 77000 ||
+        result['draw_pages_read'] is! int || result['draw_pages_read'] != 1 ||
+        sortedPage is! int || sortedPage < 1 || sortedPage > 77000 ||
+        reads is! int || reads < 1 || reads > 17 ||
+        result['draw_extraction_complete'] != true ||
+        result['sorted_extraction_complete'] != true ||
+        !validTokens(result['draw_tokens'], false) ||
+        !validTokens(result['sorted_tokens'], true)) {
+      throw StateError(unresolved);
+    }
+    await _completeRecord(record);
+  }
+
   /// Reconcile an owner-open, draw-page or sorted-search marker with its retained, closed-renderer
   /// terminal result. No timeout, age or missing process implies success.
   /// Called at startup before any UI dispatch is enabled.
@@ -272,6 +354,21 @@ class LabL1DispatchFence {
     final marker = await _readBoundedObject(_file, 512);
     // The existing v1 export marker requires its own JSONL/cursor evidence.
     if (marker['version'] == 1) return false;
+    if (marker['version'] == 5) {
+      final candidate = marker['candidate'];
+      final page = marker['draw_page'];
+      final requestId = marker['request_id'];
+      if (candidate is! String || candidate.length != 10 ||
+          !_full10.hasMatch(candidate) || page is! int ||
+          page < 1 || page > 77000 || requestId is! String ||
+          !_requestPattern.hasMatch(requestId)) {
+        throw StateError(unresolved);
+      }
+      await completeDualPositive(
+        candidate: candidate, drawPage: page, requestId: requestId,
+      );
+      return true;
+    }
     if (marker['version'] == 4) {
       final candidate = marker['candidate'];
       final requestId = marker['request_id'];

@@ -23,6 +23,92 @@ void main() {
         contains(LabL1DispatchFence.unresolved),
       );
 
+  group('V5 dual positive durable receipt', () {
+    const candidate = 'AA00000000';
+    File terminal() => File('${directory.path}/platform_probe_$request.json');
+    Map<String, dynamic> receipt() {
+      final tokens = List<String>.generate(
+        50, (i) => 'AA${i.toString().padLeft(8, '0')}',
+      );
+      return {
+        'request_id': request,
+        'candidate': candidate,
+        'draw_page': 7,
+        'draw_sha256': LabL1DispatchFence.mayJuneDrawSha256,
+        'sorted_sha256': LabL1DispatchFence.mayJuneSortedSha256,
+        'status': 'complete',
+        'stage': 'L1_OWNER_DUAL_POSITIVE_COMPLETE',
+        'authority': 'LAB_DIAGNOSTIC_ONLY',
+        'global_not_win': 'HOLD',
+        'page_count': 77000,
+        'draw_pages_read': 1,
+        'sorted_page': 8,
+        'sorted_pages_read': 17,
+        'draw_extraction_complete': true,
+        'sorted_extraction_complete': true,
+        'draw_tokens': tokens.reversed.toList(),
+        'sorted_tokens': tokens,
+      };
+    }
+
+    Future<void> begin(LabL1DispatchFence fence) => fence.beginDualPositive(
+      candidate: candidate, drawPage: 7, requestId: request,
+    );
+
+    test('restart admits complete receipt and retains evidence', () async {
+      await begin(LabL1DispatchFence(directory));
+      final restarted = LabL1DispatchFence(directory);
+      await expectLater(restarted.recoverOwnerOpen(), throwsA(unresolved()));
+      await terminal().writeAsString(jsonEncode(receipt()), flush: true);
+      expect(await restarted.recoverOwnerOpen(), isTrue);
+      await restarted.requireClear();
+      expect(await terminal().exists(), isTrue);
+      expect(await restarted.recoverOwnerOpen(), isFalse);
+      await expectLater(begin(restarted), throwsA(unresolved()));
+    });
+
+    test('invalid evidence never releases marker', () async {
+      final fence = LabL1DispatchFence(directory);
+      await begin(fence);
+      final marker = File('${directory.path}/l1-native-inflight.json');
+      final original = await marker.readAsBytes();
+      final invalid = <String, dynamic>{
+        'request_id': '999',
+        'candidate': 'AA00000001',
+        'draw_page': 8,
+        'draw_sha256': sha,
+        'sorted_sha256': sha,
+        'authority': 'PRODUCTION',
+        'global_not_win': 'NOT_WIN',
+        'sorted_pages_read': 18,
+        'draw_pages_read': 2,
+        'sorted_extraction_complete': false,
+        'draw_extraction_complete': false,
+        'draw_tokens': List<String>.filled(50, candidate),
+        'sorted_tokens': (receipt()['sorted_tokens'] as List).reversed.toList(),
+      };
+      for (final entry in invalid.entries) {
+        await terminal().writeAsString(
+          jsonEncode({...receipt(), entry.key: entry.value}), flush: true,
+        );
+        await expectLater(fence.recoverOwnerOpen(), throwsA(unresolved()));
+        expect(await marker.readAsBytes(), original, reason: entry.key);
+      }
+      await terminal().writeAsString(List.filled(4097, 'x').join());
+      await expectLater(fence.recoverOwnerOpen(), throwsA(unresolved()));
+      expect(await marker.readAsBytes(), original);
+    });
+
+    test('preexisting receipt blocks reservation without overwrite', () async {
+      final file = terminal();
+      await file.writeAsString('retained');
+      final fence = LabL1DispatchFence(directory);
+      await expectLater(begin(fence), throwsA(unresolved()));
+      await fence.requireClear();
+      expect(await file.readAsString(), 'retained');
+    });
+  });
+
   test('exclusive marker blocks duplicate and survives app restart', () async {
     final first = LabL1DispatchFence(directory);
     await first.begin(firstPage: 1, requestId: request, pdfSha256: sha);
