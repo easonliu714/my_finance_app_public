@@ -121,11 +121,25 @@ internal object LabL1MayJunePlatformPositiveSession {
     }
   }
 
+  // Freeze a detached token list before crossing the evidence consumer boundary.
+  internal fun immutableEvidence(probe: LabL1MayJuneDualPdfOracle.Probe): LabL1MayJuneDualPdfOracle.Probe =
+    probe.copy(pageTokens = java.util.Collections.unmodifiableList(ArrayList(probe.pageTokens)))
+
   @TargetApi(35)
   fun execute(
     drawFile: File, sortedFile: File, filesRoot: File, cacheRoot: File,
     candidate: String, drawPage: Int,
     onRead: (LabL1MayJuneDualPdfOracle.Role, Int) -> Unit = { _, _ -> }
+  ): LabL1MayJuneDualPdfOracle.Outcome = executeWithEvidence(
+    drawFile, sortedFile, filesRoot, cacheRoot, candidate, drawPage, onRead) { _, _ -> }
+
+  // Only gate-admitted probes from this invocation reach the evidence consumer.
+  @TargetApi(35)
+  internal fun executeWithEvidence(
+    drawFile: File, sortedFile: File, filesRoot: File, cacheRoot: File,
+    candidate: String, drawPage: Int,
+    onRead: (LabL1MayJuneDualPdfOracle.Role, Int) -> Unit,
+    onPositiveEvidence: (LabL1MayJuneDualPdfOracle.Probe, LabL1MayJuneDualPdfOracle.Probe) -> Unit
   ): LabL1MayJuneDualPdfOracle.Outcome {
     requireRequest(candidate, drawPage)
     if (drawFile.canonicalFile == sortedFile.canonicalFile) {
@@ -146,8 +160,24 @@ internal object LabL1MayJunePlatformPositiveSession {
       LabL1MayJuneOwnerAttestedBytePair.Manifest(
         LabL1PeriodSourceIdentity.mayJunePeriod, LabL1PeriodSourceIdentity.cloud500Tier,
         sorted.source.bytes, sorted.source.sha256, draw.source.bytes, draw.source.sha256))
-    return LabL1MayJuneOwnerPositiveGate.check(pair, draw, sorted) { a, b ->
+    return admitCollectedEvidence(pair, draw, sorted, onPositiveEvidence)
+  }
+
+  // Internal admission seam: executeWithEvidence supplies only probes read
+  // by its own verified descriptors. Host tests use synthetic probes; this
+  // function alone is not a point-of-use custody or official-source proof.
+  internal fun admitCollectedEvidence(
+    pair: LabL1MayJuneOwnerAttestedBytePair.VerifiedPair,
+    draw: LabL1MayJuneDualPdfOracle.Probe,
+    sorted: LabL1MayJuneDualPdfOracle.Probe,
+    onPositiveEvidence: (LabL1MayJuneDualPdfOracle.Probe, LabL1MayJuneDualPdfOracle.Probe) -> Unit
+  ): LabL1MayJuneDualPdfOracle.Outcome {
+    val outcome = LabL1MayJuneOwnerPositiveGate.check(pair, draw, sorted) { a, b ->
       a === draw && b === sorted
     }
+    if (outcome is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate) {
+      onPositiveEvidence(immutableEvidence(draw), immutableEvidence(sorted))
+    }
+    return outcome
   }
 }
