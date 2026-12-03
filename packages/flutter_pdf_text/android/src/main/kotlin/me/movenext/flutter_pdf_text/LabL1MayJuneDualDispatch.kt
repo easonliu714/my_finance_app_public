@@ -59,6 +59,37 @@ internal object LabL1MayJuneDualDispatch {
     if (total > markerLimit || !bytes.copyOf(total).contentEquals(expected)) invalid()
   }
 
+  /**
+   * Validate channel extras without touching receipts or reserving a second
+   * marker. Legacy callers must omit the dual-only extra entirely.
+   * Actual role-pinned bytes remain the isolated worker's authority.
+   */
+  fun admitChannel(
+    filesRoot: File,
+    drawPath: String,
+    resultPath: String,
+    requestId: String,
+    raw: String,
+    hasSortedPath: Boolean,
+    sortedPathArgument: Any?
+  ): String? {
+    val dual = parse(raw)
+    if (dual == null) {
+      check(!hasSortedPath) { "L1_OWNER_DUAL_COMMAND_HOLD" }
+      return null
+    }
+    val sortedPath = sortedPathArgument as? String
+    check(hasSortedPath && !sortedPath.isNullOrBlank() && drawPath.isNotBlank()) {
+      "L1_OWNER_DUAL_SOURCE_HOLD"
+    }
+    check(File(drawPath).canonicalFile != File(sortedPath).canonicalFile) {
+      "L1_OWNER_DUAL_SOURCE_HOLD"
+    }
+    requireMarker(filesRoot, dual, requestId)
+    LabL1DrawResultPath.requireNew(filesRoot, resultPath, requestId)
+    return sortedPath
+  }
+
   fun requireBounded(payload: String): String {
     require(payload.toByteArray(Charsets.UTF_8).size <= LabL1MayJunePositiveReceipt.maxBytes) {
       "L1_OWNER_DUAL_RECEIPT_SIZE_HOLD"

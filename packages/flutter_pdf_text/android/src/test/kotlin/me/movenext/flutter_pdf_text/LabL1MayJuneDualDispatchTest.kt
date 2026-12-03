@@ -52,6 +52,52 @@ class LabL1MayJuneDualDispatchTest {
     } finally { root.deleteRecursively() }
   }
 
+  @Test fun channelAdmissionRequiresMatchingReservationAndNewReceipt() {
+    val root = Files.createTempDirectory("v5-channel").toFile().canonicalFile
+    try {
+      val lab = File(root, "issue13_cloud500_diag").apply { mkdir() }
+      val marker = File(lab, "l1-native-inflight.json")
+      val receipt = File(lab, "platform_probe_$id.json")
+      val draw = File(root, "draw.pdf").path
+      val sorted = File(root, "sorted.pdf").path
+      val command = "LAB_MAY_JUNE_DUAL_POSITIVE:AA00000000:77000"
+      fun admit(has: Boolean, value: Any?, raw: String = command,
+                output: String = receipt.path): String? =
+        api.admitChannel(root, draw, output, id, raw, has, value)
+
+      rejects { admit(true, sorted) }
+      val exact = api.expectedMarker(request, id)
+      marker.writeText(exact)
+      assertEquals(sorted, admit(true, sorted))
+      assertFalse(receipt.exists())
+      assertEquals(exact, marker.readText())
+      for (value in listOf(null, "", " ", 42, draw)) {
+        rejects { admit(true, value) }
+      }
+      rejects { admit(false, sorted) }
+      rejects { admit(true, sorted, "LAB_MAY_JUNE_DUAL_POSITIVE") }
+      rejects { admit(true, sorted, "LAB_MAY_JUNE_DUAL_POSITIVE:AA00000001:77000") }
+      rejects { admit(true, sorted, "LAB_MAY_JUNE_DUAL_POSITIVE:AA00000000:1") }
+      rejects { admit(true, sorted, output = File(root, receipt.name).path) }
+      receipt.writeText("retained")
+      rejects { admit(true, sorted) }
+      assertEquals("retained", receipt.readText())
+      assertEquals(exact, marker.readText())
+    } finally { root.deleteRecursively() }
+  }
+
+  @Test fun channelLegacyRoutesNeverAcceptDualExtra() {
+    val root = Files.createTempDirectory("v5-legacy").toFile()
+    try {
+      for (command in listOf("", "LAB_L1_EXPORT:73", "LAB_MAY_JUNE_DRAW_PAGE:1")) {
+        assertNull(api.admitChannel(root, "draw", "receipt", id, command, false, null))
+        for (value in listOf(null, "", "sorted", 42)) {
+          rejects { api.admitChannel(root, "draw", "receipt", id, command, true, value) }
+        }
+      }
+    } finally { root.deleteRecursively() }
+  }
+
   @Test fun finalPayloadUsesUtf8ByteLimitNotCharacterCount() {
     assertEquals("x".repeat(4096), api.requireBounded("x".repeat(4096)))
     rejects { api.requireBounded("x".repeat(4097)) }

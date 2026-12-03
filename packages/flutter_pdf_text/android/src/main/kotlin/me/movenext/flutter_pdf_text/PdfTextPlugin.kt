@@ -111,7 +111,10 @@ class PdfTextPlugin: FlutterPlugin, MethodCallHandler {
             val resultPath = args["resultPath"] as String
             val requestId = args["requestId"] as String
             val candidate = (args["candidate"] as String?) ?: ""
-            startPlatformPdfProbe(result, path, resultPath, requestId, candidate)
+            startPlatformPdfProbe(
+              result, path, resultPath, requestId, candidate,
+              args.containsKey("sorted_pdf_path"), args["sorted_pdf_path"]
+            )
           }
           "startPdfiumOpenProbe" -> {
             val args = call.arguments as Map<*, *>
@@ -773,14 +776,25 @@ class PdfTextPlugin: FlutterPlugin, MethodCallHandler {
     path: String,
     resultPath: String,
     requestId: String,
-    candidate: String
+    candidate: String,
+    hasSortedPath: Boolean,
+    sortedPathArgument: Any?
   ) {
     try {
+      // Admit V5 at the channel before creating or dispatching an Intent.
+      // The isolated service independently rechecks marker and source custody.
+      val sortedPath = LabL1MayJuneDualDispatch.admitChannel(
+        applicationContext.filesDir, path, resultPath, requestId, candidate,
+        hasSortedPath, sortedPathArgument
+      )
       val intent = Intent(applicationContext, PlatformPdfProbeService::class.java)
         .putExtra(PlatformPdfProbeService.EXTRA_PDF_PATH, path)
         .putExtra(PlatformPdfProbeService.EXTRA_RESULT_PATH, resultPath)
         .putExtra(PlatformPdfProbeService.EXTRA_REQUEST_ID, requestId)
         .putExtra(PlatformPdfProbeService.EXTRA_CANDIDATE, candidate)
+      if (sortedPath != null) {
+        intent.putExtra(PlatformPdfProbeService.EXTRA_SORTED_PDF_PATH, sortedPath)
+      }
       applicationContext.startService(intent)
       appendCloud500LabLog(
         "PLATFORM_PDF_PROBE_DISPATCHED",
