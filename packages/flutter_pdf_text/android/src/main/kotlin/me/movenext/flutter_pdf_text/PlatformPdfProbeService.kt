@@ -21,6 +21,7 @@ class PlatformPdfProbeService : Service() {
 
   companion object {
     const val EXTRA_PDF_PATH = "pdf_path"
+    const val EXTRA_SORTED_PDF_PATH = "sorted_pdf_path"
     const val EXTRA_RESULT_PATH = "result_path"
     const val EXTRA_REQUEST_ID = "request_id"
     const val EXTRA_CANDIDATE = "candidate"
@@ -41,6 +42,7 @@ class PlatformPdfProbeService : Service() {
     // Parse extras before acquiring the lease; malformed intent data must
     // never strand the isolated native renderer worker slot.
     val pdfPath = intent.getStringExtra(EXTRA_PDF_PATH).orEmpty()
+    val sortedPdfPath = intent.getStringExtra(EXTRA_SORTED_PDF_PATH).orEmpty()
     val resultPath = intent.getStringExtra(EXTRA_RESULT_PATH).orEmpty()
     val requestId = intent.getStringExtra(EXTRA_REQUEST_ID).orEmpty()
     val candidate = intent.getStringExtra(EXTRA_CANDIDATE).orEmpty()
@@ -58,7 +60,7 @@ class PlatformPdfProbeService : Service() {
         var terminal: (() -> Unit)? = null
         var cleanedUp = false
         try {
-          runProbe(pdfPath, resultPath, requestId, candidate) { publish ->
+          runProbe(pdfPath, sortedPdfPath, resultPath, requestId, candidate) { publish ->
             terminal = publish
           }
           cleanedUp = true
@@ -71,7 +73,15 @@ class PlatformPdfProbeService : Service() {
           // and terminal publication. A receipt cannot race the next start.
           probeLease.finish(
             stop = { stopSelf(it) },
-            publishTerminal = { if (cleanedUp) terminal?.invoke() }
+            publishTerminal = {
+              if (cleanedUp) {
+                try { terminal?.invoke() }
+                catch (error: Exception) {
+                  appendLog("PLATFORM_PROBE_TERMINAL_HOLD", File(pdfPath),
+                    "request=$requestId error=" + error.javaClass.name)
+                }
+              }
+            }
           )
         }
       }
@@ -87,6 +97,7 @@ class PlatformPdfProbeService : Service() {
 
   private fun runProbe(
     pdfPath: String,
+    sortedPdfPath: String,
     resultPath: String,
     requestId: String,
     candidate: String,
@@ -96,7 +107,14 @@ class PlatformPdfProbeService : Service() {
     // failure snapshot can create/replace a file. Invalid input leaves HOLD.
     val drawPage = LabL1MayJuneDrawPage.requestedPage(candidate)
     val sortedCandidate = LabL1MayJuneSortedSearch.requestedCandidate(candidate)
-    val safeResultPath = if (drawPage != null || sortedCandidate != null)
+    val dual = LabL1MayJuneDualDispatch.parse(candidate)
+    if (dual != null) {
+      check(sortedPdfPath.isNotBlank() && pdfPath.isNotBlank()) { "L1_OWNER_DUAL_SOURCE_HOLD" }
+      LabL1MayJuneDualDispatch.requireMarker(applicationContext.filesDir, dual, requestId)
+    } else {
+      check(sortedPdfPath.isBlank()) { "L1_OWNER_DUAL_COMMAND_HOLD" }
+    }
+    val safeResultPath = if (drawPage != null || sortedCandidate != null || dual != null)
       LabL1DrawResultPath.requireNew(applicationContext.filesDir, resultPath, requestId).path
     else resultPath
     val source = File(pdfPath)
@@ -126,7 +144,18 @@ class PlatformPdfProbeService : Service() {
       } else {
         // Stage the immutable terminal payload until runProbe has returned
         // after cleanup, and the admission monitor has released the lease.
-        deferTerminal { writeResult(safeResultPath, status, extra, resultCustody) }
+        if (dual != null && status == "complete") {
+          // Freeze and bound the FINAL payload including worker metadata.
+          val payload = LabL1MayJuneDualDispatch.requireBounded(extra.toString())
+          deferTerminal {
+            // Recheck the reservation under the existing lease monitor.
+            // Never publish a complete receipt after marker drift.
+            LabL1MayJuneDualDispatch.requireMarker(applicationContext.filesDir, dual, requestId)
+            resultCustody.publish(safeResultPath, status, payload)
+          }
+        } else {
+          deferTerminal { writeResult(safeResultPath, status, extra, resultCustody) }
+        }
       }
     }
 
@@ -176,6 +205,28 @@ class PlatformPdfProbeService : Service() {
     }
 
     try {
+      if (dual != null) {
+        stage.set("L1_OWNER_DUAL_SNAPSHOT")
+        snapshot("running")
+        val (outcome, receipt) = LabL1MayJunePlatformPositiveSession.executeForReceipt(
+          source, File(sortedPdfPath), applicationContext.filesDir,
+          applicationContext.cacheDir, requestId, dual.candidate, dual.drawPage
+        ) { role, number ->
+          currentPage.set(number)
+          stage.set(if (role == LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER)
+            "L1_OWNER_DUAL_DRAW_READ" else "L1_OWNER_DUAL_SORTED_READ")
+          pagesRead.incrementAndGet()
+          snapshot("running")
+        }
+        if (outcome is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate && receipt != null) {
+          stage.set("L1_OWNER_DUAL_POSITIVE_COMPLETE")
+          snapshot("complete", JSONObject(receipt))
+        } else {
+          stage.set("L1_OWNER_DUAL_HOLD")
+          snapshot("failure", JSONObject().put("global_not_win", "HOLD"))
+        }
+        return
+      }
       // For official L1 export, reject wrong bytes/SHA and escaped paths
       // BEFORE constructing the native renderer (which can crash a process).
       val l1First = if (candidate.startsWith("LAB_L1_EXPORT:")) {
