@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "status": "CANDIDATE_ONLY_GOV02_A",
+  "repository": "easonliu714/my_finance_app_public",
+  "main": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+  "authority_parent": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+  "lab": "5ab5c8a7487e61e03c7d60991b3d4cf252a70d56",
+  "archive_commit": "2fee26f15ed112b5b48d4d833cbde8e2593b0cd3",
+  "method": "independent SHA1 over UTF-8 returned text and Git blob header, self-test abc; heading ranges are locators only, not semantic Gate mapping",
+  "records": [
+    {
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+      "sha": "c3f4c2d56cda57e95d634e91e53bcc6ec04d3b02",
+      "size": 41234,
+      "returned_utf8_bytes": 41234,
+      "codepoints": 41032,
+      "lines": 111,
+      "computed_blob_sha": "c3f4c2d56cda57e95d634e91e53bcc6ec04d3b02",
+      "hash_match": true,
+      "tree_size_match": true
+    },
+    {
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+      "sha": "1b9de518a86b75677151c0240bbb0d47d7ea1975",
+      "size": 1052400,
+      "returned_utf8_bytes": 1052400,
+      "codepoints": 1040755,
+      "lines": 3681,
+      "computed_blob_sha": "1b9de518a86b75677151c0240bbb0d47d7ea1975",
+      "hash_match": true,
+      "tree_size_match": true
+    },
+    {
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "path": "docs/public_project_governance.md",
+      "sha": "6dd1224239ddec96bfa68a31d488c4e5f9b8b024",
+      "size": 6291,
+      "returned_utf8_bytes": 6291,
+      "codepoints": 6123,
+      "lines": 115,
+      "computed_blob_sha": "6dd1224239ddec96bfa68a31d488c4e5f9b8b024",
+      "hash_match": true,
+      "tree_size_match": true
+    },
+    {
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "path": "docs/public_release_signing_security.md",
+      "sha": "cf18cd2cc990480a440a7659bf042a1a93c5369e",
+      "size": 4470,
+      "returned_utf8_bytes": 4470,
+      "codepoints": 4466,
+      "lines": 58,
+      "computed_blob_sha": "cf18cd2cc990480a440a7659bf042a1a93c5369e",
+      "hash_match": true,
+      "tree_size_match": true
+    },
+    {
+      "ref": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+      "path": "docs/public_project_governance.md",
+      "sha": "dd9314913b7567b04036df1146b774d29e539ed6",
+      "size": 4961,
+      "returned_utf8_bytes": 4961,
+      "codepoints": 4949,
+      "lines": 109,
+      "computed_blob_sha": "dd9314913b7567b04036df1146b774d29e539ed6",
+      "hash_match": true,
+      "tree_size_match": true
+    },
+    {
+      "ref": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+      "path": "docs/public_release_signing_security.md",
+      "sha": "9ad40b06762dbc5e9faca37fbc11da0fbdfcf6a9",
+      "size": 1604,
+      "returned_utf8_bytes": 1604,
+      "codepoints": 1604,
+      "lines": 55,
+      "computed_blob_sha": "9ad40b06762dbc5e9faca37fbc11da0fbdfcf6a9",
+      "hash_match": true,
+      "tree_size_match": true
+    },
+    {
+      "ref": "5ab5c8a7487e61e03c7d60991b3d4cf252a70d56",
+      "path": "docs/issue_13_cloud500_pdf_diagnostic_lab.md",
+      "sha": "6aa811d35516c2bdebc29835b3590adcde65f75a",
+      "returned_utf8_bytes": 72810,
+      "codepoints": 72674,
+      "lines": 571,
+      "computed_blob_sha": "6aa811d35516c2bdebc29835b3590adcde65f75a",
+      "hash_match": true,
+      "tree_size_match": null
+    },
+    {
+      "ref": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+      "path": "docs/product_roadmap.md",
+      "sha": "a12c90e9976644d821b218cf76984333e0ac09d8",
+      "returned_utf8_bytes": 5438,
+      "codepoints": 5306,
+      "lines": 112,
+      "computed_blob_sha": "a12c90e9976644d821b218cf76984333e0ac09d8",
+      "hash_match": true,
+      "tree_size_match": null
+    },
+    {
+      "ref": "2fee26f15ed112b5b48d4d833cbde8e2593b0cd3",
+      "path": "docs/archive/PROJECT_COLLABORATION_INSTRUCTIONS_V1_1_2026-12-03.md",
+      "sha": "564afdf60a62b863478e8667b69ba4458310447f",
+      "returned_utf8_bytes": 14675,
+      "codepoints": 7261,
+      "lines": 100,
+      "computed_blob_sha": "564afdf60a62b863478e8667b69ba4458310447f",
+      "hash_match": true,
+      "tree_size_match": null
+    },
+    {
+      "ref": "2fee26f15ed112b5b48d4d833cbde8e2593b0cd3",
+      "path": "docs/archive/PRIMARY_WRITER_V1_3_2026-12-03.txt",
+      "sha": "527bb11536a40d1b14d69c5132fbc8d382fcbcbd",
+      "returned_utf8_bytes": 5009,
+      "codepoints": 3419,
+      "lines": 13,
+      "computed_blob_sha": "527bb11536a40d1b14d69c5132fbc8d382fcbcbd",
+      "hash_match": true,
+      "tree_size_match": null
+    }
+  ],
+  "limitations": [
+    "Main lacks both formal canonical files; authority candidate based on PR45 A, no main merge authorized.",
+    "Full semantic Gate DAG, closure, source/schema/API parity, and complete direct-reader compatibility not verified.",
+    "If hash mismatch, returned text is not independently proven byte-identical; preserve original pins and do not cut canonical."
+  ]
+}
