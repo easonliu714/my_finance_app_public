@@ -1,0 +1,120 @@
+{
+  "status": "CANDIDATE_ONLY_NO_CUTOVER",
+  "authority_head": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+  "lab_head": "f863c05abea22165c8bda256b98aa1c449877e2a",
+  "method": "Exact SHA content review and literal scan, not exhaustive dependency analysis; no signing executed and no secrets accessed",
+  "reader_records": [
+    {
+      "path": ".github/workflows/issue_13_invoice_award_mvp_signed_canary.yml",
+      "sha": "2a9850ed0b2903c7269fbe7c84c23c1cba45a50b",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": [
+        {
+          "line": 261,
+          "path": "docs/public_release_signing_security.md"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/issue_13_signed_canary_dispatch_bridge.yml",
+      "sha": "058121b5bc86db522eb956b77b8db9698ba47583",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": ".github/workflows/issue_13_analyze_evidence.yml",
+      "sha": "0bede96dce6b272aab97322541cec3f0e7ec8dc1",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": ".github/workflows/flutter_android_ci.yml",
+      "sha": "a952c7b31cfeed064f5cefbd92dcb9c51345798e",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": "test/issue_13_signed_dispatch_authority_gate_test.dart",
+      "sha": "6880f1dfbd445e875d67a0fdfcf2172d4252",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": "test/ci/c500_release_aot_debug_signer_contract_test.dart",
+      "sha": "97e4f60aabfe6410dbdf2e0d61aab2ece729fcea",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": "test/p4_15_2_release_readiness_gate_test.dart",
+      "sha": "8e84529bdd44930a436fe3bf876f7fff83e21005",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": "test/p4_20_5_release_authority_test.dart",
+      "sha": "bab5a8fffafd0ddd4398e8d48c84b88b0d8e62a7",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": ".github/workflows/issue_13_cloud500_pdf_diagnostic_lab.yml",
+      "sha": "6b97f68419b90df4ed7763e95ff3fae297f7d59c",
+      "ref": "f863c05abea22165c8bda256b98aa1c449877e2a",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": "tool/issue_13_signer_continuity_preflight.sh",
+      "sha": "9c0fa4b572a84ddd848635833c8aff27d2e98bb3",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_SEMANTIC_REVIEW",
+      "direct_refs": [
+        {
+          "line": 5,
+          "path": "docs/public_release_signing_security.md"
+        }
+      ],
+      "requires_exact_blob": "cf18cd2cc990480a440a7659bf042a1a93c5369e"
+    },
+    {
+      "path": "tool/issue_13_signed_dispatch_authority_gate.py",
+      "sha": "6da8d5c3b886e9a9979e335f891c266f6bf91555",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    },
+    {
+      "path": "tool/c500_witness_signer_verify.py",
+      "sha": "e98414fbb4e08badb896ad140b44d8a525afbfe6",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
+      "direct_refs": []
+    }
+  ],
+  "signing_contract": {
+    "path": "docs/public_release_signing_security.md",
+    "exact_blob": "cf18cd2cc990480a440a7659bf042a1a93c5369e",
+    "baseline_blob_match": true,
+    "unique_standalone_fingerprint": true,
+    "workflow_pin_matches": true,
+    "source_version": "4.20.37+495",
+    "installed_floor": 495,
+    "actual_version_gate": "HOLD_VERSION_CODE_NOT_GREATER_THAN_OWNER_495",
+    "required_migration_rule": "Keep exact original path AND byte-identical blob; moving, rewriting, adding a heading, normalizing line endings or replacing with redirect would fail preflight. Candidate maps must not substitute for signer authority. Changing the pin requires separate explicit authorization. Pin parity is not device compatibility."
+  },
+  "remaining": [
+    "Full workflow/tool/test/source inventory including dynamic path references",
+    "Full semantic subgate DAG and API/schema parity",
+    "Actual old/new reader regression on authorized cutover candidate"
+  ],
+  "cutover": "HOLD"
+}
