@@ -299,6 +299,44 @@ class LabL1DispatchFence {
   File _dualTerminal(String requestId) => File(
       '${_file.parent.path}${Platform.pathSeparator}platform_probe_$requestId.json');
 
+  /// Reserve before calling the worker. The caller cannot skip or repeat
+  /// reservation through a callback. Only the retained, validated terminal
+  /// receipt can release the marker; exceptions and timeouts leave HOLD.
+  Future<void> runDualPositive({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+    required Future<void> Function() dispatch,
+  }) async {
+    await beginDualPositive(
+      candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
+    await dispatch();
+    await completeDualPositive(
+      candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
+  }
+
+  /// Check the exact durable V5 reservation before dispatch or polling.
+  Future<void> requireDualReservation({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+  }) => _verifyRecord(_dualPositiveRecord(candidate, drawPage, requestId));
+
+  /// Read only the bounded retained receipt for the active V5 reservation.
+  /// A running receipt is not authority to release the marker.
+  Future<Map<String, dynamic>> readDualReceipt({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+  }) async {
+    await requireDualReservation(
+      candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
+    return _readBoundedObject(_dualTerminal(requestId), 4096);
+  }
+
   // Only full positive evidence can release V5; misses and failures stay HOLD.
   Future<void> completeDualPositive({
     required String candidate,
@@ -306,8 +344,9 @@ class LabL1DispatchFence {
     required String requestId,
   }) async {
     final record = _dualPositiveRecord(candidate, drawPage, requestId);
-    await _verifyRecord(record);
-    final result = await _readBoundedObject(_dualTerminal(requestId), 4096);
+    final result = await readDualReceipt(
+      candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
     final sortedPage = result['sorted_page'];
     final reads = result['sorted_pages_read'];
     bool validTokens(dynamic tokens, bool sorted) {

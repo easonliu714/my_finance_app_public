@@ -99,6 +99,80 @@ void main() {
       expect(await marker.readAsBytes(), original);
     });
 
+    test('V5 orchestration reserves before dispatch and releases only retained positive', () async {
+      final fence = LabL1DispatchFence(directory);
+      var calls = 0;
+      await fence.runDualPositive(
+        candidate: candidate, drawPage: 7, requestId: request,
+        dispatch: () async {
+          calls++;
+          await fence.requireDualReservation(
+            candidate: candidate, drawPage: 7, requestId: request,
+          );
+          await expectLater(fence.requireClear(), throwsA(unresolved()));
+          await terminal().writeAsString(jsonEncode(receipt()), flush: true);
+          final result = await fence.readDualReceipt(
+            candidate: candidate, drawPage: 7, requestId: request,
+          );
+          expect(result['candidate'], candidate);
+        },
+      );
+      expect(calls, 1);
+      await fence.requireClear();
+      expect(await terminal().exists(), isTrue);
+      await expectLater(fence.runDualPositive(
+        candidate: candidate, drawPage: 7, requestId: request,
+        dispatch: () async { calls++; },
+      ), throwsA(unresolved()));
+      expect(calls, 1);
+    });
+
+    test('V5 failed dispatch retains reservation and prevents second dispatch', () async {
+      final fence = LabL1DispatchFence(directory);
+      var calls = 0;
+      await expectLater(fence.runDualPositive(
+        candidate: candidate, drawPage: 7, requestId: request,
+        dispatch: () async {
+          calls++;
+          throw StateError('native dispatch failure');
+        },
+      ), throwsStateError);
+      final restarted = LabL1DispatchFence(directory);
+      await expectLater(restarted.runDualPositive(
+        candidate: candidate, drawPage: 7, requestId: '999',
+        dispatch: () async { calls++; },
+      ), throwsA(unresolved()));
+      expect(calls, 1);
+      await expectLater(restarted.recoverOwnerOpen(), throwsA(unresolved()));
+    });
+
+    test('V5 return without retained receipt never releases marker', () async {
+      final fence = LabL1DispatchFence(directory);
+      await expectLater(fence.runDualPositive(
+        candidate: candidate, drawPage: 7, requestId: request,
+        dispatch: () async {},
+      ), throwsA(unresolved()));
+      await expectLater(fence.requireClear(), throwsA(unresolved()));
+    });
+
+    test('V5 linked or malformed receipt cannot be admitted', () async {
+      final fence = LabL1DispatchFence(directory);
+      final outside = File('${directory.path}/other.json');
+      final original = jsonEncode(receipt());
+      await outside.writeAsString(original);
+      await expectLater(fence.runDualPositive(
+        candidate: candidate, drawPage: 7, requestId: request,
+        dispatch: () async {
+          await Link(terminal().path).create(outside.path);
+        },
+      ), throwsA(unresolved()));
+      expect(await outside.readAsString(), original);
+      await Link(terminal().path).delete();
+      await terminal().writeAsString('{');
+      await expectLater(fence.recoverOwnerOpen(), throwsA(unresolved()));
+      await expectLater(fence.requireClear(), throwsA(unresolved()));
+    });
+
     test('preexisting receipt blocks reservation without overwrite', () async {
       final file = terminal();
       await file.writeAsString('retained');

@@ -470,6 +470,12 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     Future<void> Function()? beforeDispatch,
     File? ownerVerifiedSource,
   }) async {
+    // V5 must never enter this legacy path: it deletes old receipts and
+    // accepts only one source. The dedicated V5 adapter must use its
+    // durable reservation and bounded retained receipt instead.
+    if (candidate.startsWith('LAB_MAY_JUNE_DUAL_POSITIVE')) {
+      throw StateError('L1_OWNER_DUAL_COMMAND_HOLD');
+    }
     final file = ownerVerifiedSource ?? await _ensureExactPdf();
     final lab = _labDirectory;
     if (lab == null) throw StateError('LAB_NOT_INITIALIZED');
