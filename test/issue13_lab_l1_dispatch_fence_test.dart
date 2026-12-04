@@ -25,6 +25,31 @@ void main() {
         contains(LabL1DispatchFence.unresolved),
       );
 
+  test('V5.8e UI exposes only guarded diagnostic adapter, not legacy route',
+      () async {
+    final source = await File('lib/issue13_cloud500_diag_main.dart')
+        .readAsString();
+    final start = source.indexOf('Future<void> _verifyMayJuneDualPositive()');
+    expect(start, greaterThanOrEqualTo(0));
+    final end = source.indexOf('Widget build(BuildContext context)', start);
+    expect(end, greaterThan(start));
+    final action = source.substring(start, end);
+    expect(action, contains('_mayJunePairVerified'));
+    expect(action, contains('_mayJuneOpenVerified'));
+    expect(action, contains('_mayJuneProbeUnresolved'));
+    expect(action, contains('await fence.requireClear()'));
+    expect(action, contains('await fence.dispatchDualPositive('));
+    expect(action, isNot(contains('_runPlatformProbe(')));
+    expect(action, contains('drawSource: File(draw)'));
+    expect(action, contains('sortedSource: File(sorted)'));
+    expect(action.indexOf('_mayJuneProbeUnresolved = true'),
+        lessThan(action.indexOf('await fence.dispatchDualPositive(')));
+    expect(action.indexOf('_mayJuneProbeUnresolved = false'),
+        greaterThan(action.indexOf('await fence.dispatchDualPositive(')));
+    expect(action, contains('global NOT_WIN HOLD'));
+    expect(source, contains('_verifyMayJuneDualPositive),'));
+  });
+
   group('V5 dual positive durable receipt', () {
     const candidate = 'AA00000000';
     File terminal() => File('${directory.path}/platform_probe_$request.json');
@@ -252,6 +277,21 @@ void main() {
           timeout: const Duration(milliseconds: 100),
         ), throwsA(unresolved()));
         await expectLater(fence.requireClear(), throwsA(unresolved()));
+      });
+
+      test('native diagnostic miss is failure, not a released positive', () async {
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          await terminal().writeAsString(jsonEncode({
+            'request_id': request,
+            'status': 'failure',
+            'stage': 'L1_OWNER_DUAL_HOLD',
+            'global_not_win': 'HOLD',
+          }), flush: true);
+          return true;
+        });
+        await expectLater(dispatch(), throwsA(unresolved()));
+        await expectLater(fence.requireClear(), throwsA(unresolved()));
+        expect(await terminal().exists(), isTrue);
       });
 
       test('same source fails before reservation or dispatch', () async {
