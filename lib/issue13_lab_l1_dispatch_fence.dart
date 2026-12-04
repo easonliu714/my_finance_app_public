@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 /// Lab-only native process custody; Dart timeout is not native process exit.
 class LabL1DispatchFence {
   LabL1DispatchFence(Directory directory)
@@ -314,6 +316,90 @@ class LabL1DispatchFence {
     await dispatch();
     await completeDualPositive(
       candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
+  }
+
+  /// Dedicated V5 channel adapter. No legacy result deletion or fallback.
+  /// The native service independently verifies role-pinned source bytes.
+  Future<void> dispatchDualPositive({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+    required File drawSource,
+    required File sortedSource,
+    MethodChannel channel = const MethodChannel('pdf_text'),
+    Duration timeout = const Duration(minutes: 10),
+    Duration pollInterval = const Duration(milliseconds: 500),
+  }) async {
+    _dualPositiveRecord(candidate, drawPage, requestId);
+    if (timeout <= Duration.zero || timeout > const Duration(minutes: 10) ||
+        pollInterval <= Duration.zero) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    final drawPath = drawSource.absolute.path;
+    final sortedPath = sortedSource.absolute.path;
+    if (await FileSystemEntity.type(drawPath, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await FileSystemEntity.type(sortedPath, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await FileSystemEntity.identical(drawPath, sortedPath)) {
+      throw StateError(unresolved);
+    }
+    final terminal = _dualTerminal(requestId);
+    await runDualPositive(
+      candidate: candidate,
+      drawPage: drawPage,
+      requestId: requestId,
+      dispatch: () async {
+        await requireDualReservation(
+          candidate: candidate, drawPage: drawPage, requestId: requestId,
+        );
+        final clock = Stopwatch()..start();
+        final accepted = await channel.invokeMethod<bool>(
+          'startPlatformPdfProbe',
+          <String, Object?>{
+            'path': drawPath,
+            'sorted_pdf_path': sortedPath,
+            'resultPath': terminal.path,
+            'requestId': requestId,
+            'candidate': 'LAB_MAY_JUNE_DUAL_POSITIVE:$candidate:$drawPage',
+          },
+        ).timeout(timeout, onTimeout: () => throw StateError(unresolved));
+        if (accepted != true) {
+          throw StateError(unresolved);
+        }
+        while (clock.elapsed < timeout) {
+          await requireDualReservation(
+            candidate: candidate, drawPage: drawPage, requestId: requestId,
+          );
+          final type = await FileSystemEntity.type(
+            terminal.path, followLinks: false,
+          );
+          if (type != FileSystemEntityType.notFound) {
+            final result = await readDualReceipt(
+              candidate: candidate, drawPage: drawPage, requestId: requestId,
+            );
+            if (clock.elapsed >= timeout ||
+                result['request_id'] != requestId) {
+              throw StateError(unresolved);
+            }
+            if (result['status'] == 'complete') {
+              return; // runDualPositive revalidates the retained receipt.
+            }
+            if (result['status'] != 'running') {
+              throw StateError(unresolved);
+            }
+          }
+          final remaining = timeout - clock.elapsed;
+          if (remaining <= Duration.zero) {
+            break;
+          }
+          await Future<void>.delayed(
+            remaining < pollInterval ? remaining : pollInterval,
+          );
+        }
+        throw StateError(unresolved);
+      },
     );
   }
 

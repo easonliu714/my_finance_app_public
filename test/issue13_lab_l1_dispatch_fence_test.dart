@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance_app/issue13_lab_l1_dispatch_fence.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const sha =
       'f50d0dcebc7497c51ce2eea9da9525232e638fdc4103decc6a8e0a1c1dac5571';
   const request = '1234567890123456';
@@ -171,6 +173,98 @@ void main() {
       await terminal().writeAsString('{');
       await expectLater(fence.recoverOwnerOpen(), throwsA(unresolved()));
       await expectLater(fence.requireClear(), throwsA(unresolved()));
+    });
+
+    group('dedicated V5 MethodChannel adapter', () {
+      const channel = MethodChannel('test_v5_pdf');
+      final messenger = TestDefaultBinaryMessengerBinding
+          .instance.defaultBinaryMessenger;
+      late File draw;
+      late File sorted;
+      late LabL1DispatchFence fence;
+      setUp(() async {
+        draw = File('${directory.path}/draw.pdf');
+        sorted = File('${directory.path}/sorted.pdf');
+        await draw.writeAsString('draw fixture');
+        await sorted.writeAsString('sorted fixture');
+        fence = LabL1DispatchFence(directory);
+      });
+      tearDown(() {
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+
+      Future<void> dispatch({File? sortedOverride,
+          Duration timeout = const Duration(seconds: 2)}) =>
+          fence.dispatchDualPositive(
+            candidate: candidate, drawPage: 7, requestId: request,
+            drawSource: draw, sortedSource: sortedOverride ?? sorted,
+            channel: channel, timeout: timeout,
+            pollInterval: const Duration(milliseconds: 1),
+          );
+
+      test('pins both role paths and command, retains valid receipt', () async {
+        var calls = 0;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls++;
+          expect(call.method, 'startPlatformPdfProbe');
+          expect(call.arguments, {
+            'path': draw.absolute.path,
+            'sorted_pdf_path': sorted.absolute.path,
+            'resultPath': terminal().path,
+            'requestId': request,
+            'candidate': 'LAB_MAY_JUNE_DUAL_POSITIVE:$candidate:7',
+          });
+          await fence.requireDualReservation(
+            candidate: candidate, drawPage: 7, requestId: request,
+          );
+          await terminal().writeAsString(jsonEncode(receipt()), flush: true);
+          return true;
+        });
+        await dispatch();
+        expect(calls, 1);
+        await fence.requireClear();
+        expect(await terminal().exists(), isTrue);
+        await expectLater(dispatch(), throwsA(unresolved()));
+        expect(calls, 1);
+      });
+
+      test('negative acknowledgement retains reservation', () async {
+        messenger.setMockMethodCallHandler(channel, (call) async => false);
+        await expectLater(dispatch(), throwsA(unresolved()));
+        await expectLater(fence.requireClear(), throwsA(unresolved()));
+      });
+
+      test('wrong request receipt remains HOLD without deletion', () async {
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          await terminal().writeAsString(jsonEncode({
+            ...receipt(), 'request_id': '999',
+          }), flush: true);
+          return true;
+        });
+        await expectLater(dispatch(), throwsA(unresolved()));
+        await expectLater(fence.requireClear(), throwsA(unresolved()));
+        expect(await terminal().exists(), isTrue);
+      });
+
+      test('missing receipt times out without releasing marker', () async {
+        messenger.setMockMethodCallHandler(channel, (call) async => true);
+        await expectLater(dispatch(
+          timeout: const Duration(milliseconds: 100),
+        ), throwsA(unresolved()));
+        await expectLater(fence.requireClear(), throwsA(unresolved()));
+      });
+
+      test('same source fails before reservation or dispatch', () async {
+        var calls = 0;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls++;
+          return true;
+        });
+        await expectLater(dispatch(sortedOverride: draw),
+            throwsA(unresolved()));
+        expect(calls, 0);
+        await fence.requireClear();
+      });
     });
 
     test('preexisting receipt blocks reservation without overwrite', () async {
