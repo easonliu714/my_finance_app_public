@@ -797,15 +797,33 @@
       "DoD_status": "REVIEWED_SUBSET",
       "closure": null,
       "source_evidence": {
-        "head": "a643d6259568bf39285216ebf4647f17ee8fc757",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7396561494",
+        "head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7411782667",
         "prior_channel_ci": 47141758483,
-        "successor_ci": "IN_PROGRESS",
-        "work_order": 7379673525
+        "successor_ci": {
+          "run": 47336522993,
+          "head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        "work_order": 7379673525,
+        "v58d_narrow_closure": {
+          "head": "f863c05abea22165c8bda256b98aa1c449877e2a",
+          "ci": 47264137152,
+          "comment": 7411790661,
+          "scope": "CODE/host TEST/exact CI only"
+        },
+        "prior_snapshot": {
+          "head": "a643d6259568bf39285216ebf4647f17ee8fc757",
+          "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7396561494",
+          "prior_channel_ci": 47141758483,
+          "successor_ci": "IN_PROGRESS",
+          "work_order": 7379673525
+        }
       },
-      "HOLD": "V5.8d dedicated channel adapter, actual native positive/global negative/resources/Owner UAT; no production activation",
+      "HOLD": "V5.8e UI exact CI and actual widget/device evidence; #50 real native positive/independent global negative/resource/UAT; production disabled",
       "responsibility": "Existing authorization; no reassignment",
-      "NEVER_RERUN": null,
+      "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
         "commit": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
@@ -816,7 +834,29 @@
         ]
       },
       "issue_body_snapshot": "## CURRENT — 2026-11-15 Asia/Taipei: #49 predecessor COMPLETED on Owner-attested source intake\n\n**Dependency status:** [#49](https://github.com/easonliu714/my_finance_app_public/issues/49) is CLOSED/completed after explicit Owner declaration that the two 115-05-06 NT$500 PDFs were downloaded from MOF official website, independent source-site publication/period/role crosscheck, full local ZIP CRC and dual PDF SHA256 checks. This is **OWNER_ATTESTED_SOURCE_ACCEPTED**, not an independently downloaded MOF byte-parity PASS. Do not repeat previous DNS download failure as a blocker to this diagnostic/Owner-attested development Gate.\n\nSorted SHA256 `1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe`; draw-order SHA256 `bd80ee884233f7f38ad9004622d2bb004204f2dca50de373788e022c7018dba6`. Both are Owner-delivered bytes with exact roles and immutable hashes.\n\n**Next #50 requirements, still HOLD:** match exact verified hash pair in isolated Lab runtime with explicit Owner-attested provenance and fail-closed wrong period/role/hash; full sorted sequence coverage/proof for any negative result, native Android direct full10 binary-search tests, bounded memory/process-exit/cancellation, exact-head CI+Lab APK and required Owner device acceptance. Keep old `L1_PERIOD_SOURCE_UNPINNED` fail-closed until intentional reviewed code/tests implement the approved specific source; #49 issue closure is not production activation. Official cloud500 release Scheme C/posting remains disabled.\n\n**The legacy body below is historical, and any independent official-host download prerequisite described there is superseded by #49's 2026-11-15 Owner-attestation acceptance decision.** The negative/global-coverage and device/safety requirements remain fully binding.\n\n---\n\n## Parent / dependencies\nParent #13; governance #47; depends on **C500-L1-SOURCE-1150506** Issue to be linked when assigned. Existing Lab branch `issue-13-cloud500-pdf-diagnostic-lab`, exact checkpoint `6bc1b8cf4c5baa133d32f66af51e7a29154f69d7`; #63 CI PASS is **not** real official oracle PASS.\n\n## Scope\nUse the exact official 115-year May–June cloud-only NT$500 sorted PDF as the **primary direct 10-character binary-search** source. Build an independent positive oracle from the distinct official draw-order PDF: two letters plus 8 numbers must match precisely. Lazy prefix page-range cache is optional and only accepted if benchmark shows real improvement; no 87k-page full in-memory index assumption.\n\n## DoD\n- [ ] Prerequisite distinct sorted/draw-order PDF actual full-byte SHA/size/period/tier/source authority separately pinned and verified.\n- [ ] Actual documented cloud-500 **positive** complete 10-character token independently extracted/verified from draw-order file and found with `matched=true` and correct page/text in sorted PDF.\n- [ ] True **negative** independently established through exhaustive/complete official coverage proof, not merely missing among first 72 pages or an arbitrary probe; no false positive/false negative.\n- [ ] Wrong period, wrong tier, matching prefix but different digits, first/last/cross-page boundary, failed PDF extraction, unsorted/partial source all fail closed `UNKNOWN/HOLD` rather than formal NOT_WIN.\n- [ ] Bounded Android performance benchmark: page-open counts, latency, PSS/RSS and process-exit/retry; regression under app kill/timeout/rollback; exact HEAD CI Native/Flutter/Lab signed artifact plus Owner real-device evidence when a new APK is actually ready.\n- [ ] Close only with exact SHA, source/Oracle sample details sanitized, CI and owner evidence; link further production integration Gate. Keep formal C500 Scheme C deferred, no automatic transaction or global NOT_WIN claim.\n\nSTATUS: **DEPENDENCY HOLD — official SOURCE gate unverified**. Every Writer attempt and independently attributed Watchdog audit record must be keyed and commented as in #47; no secrets or private invoice numbers in public Issue.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "subgate_candidate": [
+        {
+          "id": "V5.8d",
+          "state": "RECORDED_NARROW_CLOSURE",
+          "dependency": "V5.8c",
+          "evidence_comment": 7411790661,
+          "excluded": "real PDF/runtime/global negative/UAT"
+        },
+        {
+          "id": "V5.8e",
+          "state": "CODE_COMMITTED_CI_NOT_YET_VERIFIED",
+          "dependency": "V5.8d",
+          "head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
+          "checkpoint": 7411782667
+        },
+        {
+          "id": "REAL_PDF_AND_INDEPENDENT_NEGATIVE",
+          "state": "HOLD",
+          "dependency_mapping": "PENDING_FULL_SEMANTIC_GATE_REVIEW",
+          "excluded": "formal production activation"
+        }
+      ]
     },
     {
       "id": "issue51",
@@ -935,6 +975,8 @@
     "closure_comments_readback": 6,
     "exact_historical_ci_metadata_verified": 4,
     "explicit_parent_links": 5,
-    "explicit_predecessor_edges": 2
+    "explicit_predecessor_edges": 2,
+    "reader_review_records": 17,
+    "latest_lab_checkpoint": 7411782667
   }
 }

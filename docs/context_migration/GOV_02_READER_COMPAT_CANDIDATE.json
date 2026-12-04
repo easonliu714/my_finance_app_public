@@ -1,7 +1,7 @@
 {
   "status": "CANDIDATE_ONLY_NO_CUTOVER",
   "authority_head": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
-  "lab_head": "f863c05abea22165c8bda256b98aa1c449877e2a",
+  "lab_head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
   "method": "Exact SHA content review and literal scan, not exhaustive dependency analysis; no signing executed and no secrets accessed",
   "reader_records": [
     {
@@ -98,6 +98,247 @@
       "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
       "scan": "EXACT_CONTENT_LITERAL_PATH_SCAN",
       "direct_refs": []
+    },
+    {
+      "path": "tool/test_c500_witness_signer_verify.py",
+      "sha": "51f0334028c45c312accdc088ba550b083c0226e",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 6,
+          "text": "from c500_witness_signer_verify import ("
+        }
+      ],
+      "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility."
+    },
+    {
+      "path": "tool/run_c500_release_witness_android.sh",
+      "sha": "4bdc7913811013d34581f68a588c7ba5ae69356a",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "direct_refs": [],
+      "observed_reader_edges": [],
+      "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility."
+    },
+    {
+      "path": ".github/workflows/c500_g0_source_lab.yml",
+      "sha": "8056f3a9e8c85e1ca25ffdeb9242cf5da7ad323e",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 7,
+          "text": "- 'tool/c500_g0_acquire.dart'"
+        },
+        {
+          "line": 9,
+          "text": "- 'tool/c500_g0_android_renderer_lab.sh'"
+        },
+        {
+          "line": 10,
+          "text": "- 'tool/c500_g0_android_renderer_lab_contract_test.sh'"
+        },
+        {
+          "line": 11,
+          "text": "- 'tool/c500_g0_workflow_gate_contract_test.sh'"
+        },
+        {
+          "line": 12,
+          "text": "- 'tool/c500_g0_bounded_xref.dart'"
+        },
+        {
+          "line": 14,
+          "text": "- 'tool/c500_g0_content_glyph_probe.dart'"
+        },
+        {
+          "line": 16,
+          "text": "- 'tool/c500_g0_qpdf_preflight.sh'"
+        },
+        {
+          "line": 17,
+          "text": "- 'tool/c500_g0_qpdf_preflight_contract_test.sh'"
+        },
+        {
+          "line": 18,
+          "text": "- 'tool/c500_g0_mutool_spread_page_probe.sh'"
+        },
+        {
+          "line": 19,
+          "text": "- 'tool/c500_g0_mutool_spread_page_probe_contract_test.sh'"
+        },
+        {
+          "line": 20,
+          "text": "- 'tool/c500_g0_mutool_vm_recovery_probe.sh'"
+        },
+        {
+          "line": 21,
+          "text": "- 'tool/c500_g0_mutool_window_replay_probe.sh'"
+        },
+        {
+          "line": 22,
+          "text": "- 'tool/c500_g0_mutool_window_replay_contract_test.sh'"
+        },
+        {
+          "line": 23,
+          "text": "- 'tool/c500_g0_mutool_vm_recovery_contract_test.sh'"
+        },
+        {
+          "line": 24,
+          "text": "- 'tool/c500_g0_qpdf_resource_ladder.sh'"
+        },
+        {
+          "line": 25,
+          "text": "- 'tool/c500_g0_qpdf_resource_ladder_contract_test.sh'"
+        },
+        {
+          "line": 26,
+          "text": "- 'tool/c500_g0_object_boundary_probe.sh'"
+        },
+        {
+          "line": 27,
+          "text": "- 'tool/c500_g0_object_boundary_contract_test.sh'"
+        },
+        {
+          "line": 28,
+          "text": "- 'tool/c500_g0_recovery_isolation.sh'"
+        },
+        {
+          "line": 29,
+          "text": "- 'tool/c500_g0_recovery_isolation_contract_test.sh'"
+        },
+        {
+          "line": 30,
+          "text": "- 'tool/c500_g0_page_tree_stage_probe.sh'"
+        },
+        {
+          "line": 31,
+          "text": "- 'tool/c500_g0_page_tree_stage_contract_test.sh'"
+        },
+        {
+          "line": 32,
+          "text": "- 'tool/c500_g0_page_identity_stream.py'"
+        },
+        {
+          "line": 33,
+          "text": "- 'tool/c500_g0_page_identity_4g_probe.sh'"
+        },
+        {
+          "line": 34,
+          "text": "- 'tool/c500_g0_page_identity_4g_contract_test.sh'"
+        },
+        {
+          "line": 35,
+          "text": "- 'tool/c500_g0_page_content_graph_stream.py'"
+        },
+        {
+          "line": 36,
+          "text": "- 'tool/c500_g0_page_content_graph_4g_probe.sh'"
+        },
+        {
+          "line": 37,
+          "text": "- 'tool/c500_g0_page_content_graph_4g_contract_test.sh'"
+        },
+        {
+          "line": 38,
+          "text": "- 'tool/c500_g0_decoded_text_window_audit.py'"
+        },
+        {
+          "line": 39,
+          "text": "- 'tool/c500_g0_decoded_text_window_probe.sh'"
+        },
+        {
+          "line": 40,
+          "text": "- 'tool/c500_g0_decoded_text_window_contract_test.sh'"
+        },
+        {
+          "line": 41,
+          "text": "- 'tool/c500_g0_full_text_stream.py'"
+        },
+        {
+          "line": 42,
+          "text": "- 'tool/c500_g0_lexical_shape.py'"
+        },
+        {
+          "line": 43,
+          "text": "- 'tool/c500_g0_full_text_stream_contract_test.sh'"
+        },
+        {
+          "line": 100,
+          "text": "run: flutter test test/features/invoice/invoice_award_cloud_g0_acquire_contract_test.dart"
+        }
+      ],
+      "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility."
+    },
+    {
+      "path": ".github/workflows/c500_g1_official_source_audit.yml",
+      "sha": "91bdb25d22aece825ff7cd189f6b37641b4e36fc",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 6,
+          "text": "- 'tool/c500_g1_official_structured_source_audit.py'"
+        },
+        {
+          "line": 7,
+          "text": "- 'tool/test_c500_g1_official_structured_source_audit.py'"
+        },
+        {
+          "line": 37,
+          "text": "run: python3 -m unittest -v tool/test_c500_g1_official_structured_source_audit.py"
+        },
+        {
+          "line": 42,
+          "text": "python3 tool/c500_g1_official_structured_source_audit.py"
+        }
+      ],
+      "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility."
+    },
+    {
+      "path": ".github/workflows/b2_official_calendar_source_lab.yml",
+      "sha": "f752af234eb62c2ccb1afbed7ee172523a5afcfa",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 8,
+          "text": "- 'tool/b2_official_calendar_source_lab.py'"
+        },
+        {
+          "line": 9,
+          "text": "- 'tool/b2_official_calendar_source_lab_test.dart'"
+        },
+        {
+          "line": 16,
+          "text": "- 'tool/b2_official_calendar_publication_lab.py'"
+        },
+        {
+          "line": 17,
+          "text": "- 'tool/test_b2_official_calendar_publication_lab.py'"
+        },
+        {
+          "line": 44,
+          "text": "run: python3 tool/b2_official_calendar_source_lab.py"
+        },
+        {
+          "line": 48,
+          "text": "run: python3 -m unittest tool/test_b2_official_calendar_publication_lab.py -v"
+        },
+        {
+          "line": 50,
+          "text": "run: python3 tool/b2_official_calendar_publication_lab.py"
+        },
+        {
+          "line": 61,
+          "text": "run: flutter test tool/b2_official_calendar_source_lab_test.dart --reporter expanded"
+        }
+      ],
+      "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility."
     }
   ],
   "signing_contract": {
@@ -112,9 +353,10 @@
     "required_migration_rule": "Keep exact original path AND byte-identical blob; moving, rewriting, adding a heading, normalizing line endings or replacing with redirect would fail preflight. Candidate maps must not substitute for signer authority. Changing the pin requires separate explicit authorization. Pin parity is not device compatibility."
   },
   "remaining": [
-    "Full workflow/tool/test/source inventory including dynamic path references",
+    "Remaining workflows/tools/test/app readers including transitive and dynamic paths",
     "Full semantic subgate DAG and API/schema parity",
     "Actual old/new reader regression on authorized cutover candidate"
   ],
-  "cutover": "HOLD"
+  "cutover": "HOLD",
+  "last_review": "2026-12-04 Asia/Taipei"
 }
