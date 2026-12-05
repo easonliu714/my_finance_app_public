@@ -46,6 +46,10 @@ void main() {
         lessThan(action.indexOf('await fence.dispatchDualPositive(')));
     expect(action.indexOf('_mayJuneProbeUnresolved = false'),
         greaterThan(action.indexOf('await fence.dispatchDualPositive(')));
+    // Regression for CI140: regex replacement must not duplicate source suffix.
+    expect(action, contains(r"RegExp(r'^[A-Z]{2}[0-9]{8}$').hasMatch(candidate)"));
+    expect(RegExp(r'Widget build\(BuildContext context\)').allMatches(source).length, 2);
+    expect(RegExp(r'Future<void> _verifyMayJuneDualPositive\(\)').allMatches(source).length, 1);
     expect(action, contains('global NOT_WIN HOLD'));
     expect(source, contains('_verifyMayJuneDualPositive),'));
   });

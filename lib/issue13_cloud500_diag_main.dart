@@ -1223,7 +1223,36 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     final raw = _mayJunePageController.text.trim();
     final page = int.tryParse(raw);
     if (candidate.length != 10 ||
-        !RegExp(r'^[A-Z]{2}[0-9]{8}
+        !RegExp(r'^[A-Z]{2}[0-9]{8}$').hasMatch(candidate) ||
+        page == null || page < 1 || page > 77000 || raw != page.toString()) {
+      throw StateError('L1_OWNER_DUAL_COMMAND_HOLD');
+    }
+    final fence = LabL1DispatchFence(lab);
+    await fence.requireClear();
+    if (!mounted || !identical(session, _mayJuneEvidenceSession)) return;
+    setState(() => _mayJuneProbeUnresolved = true);
+    final requestId = DateTime.now().microsecondsSinceEpoch.toString();
+    await fence.dispatchDualPositive(
+      candidate: candidate,
+      drawPage: page,
+      requestId: requestId,
+      drawSource: File(draw),
+      sortedSource: File(sorted),
+      channel: _channel,
+    );
+    // Only validated retained positive evidence reaches this boundary.
+    if (!mounted || !identical(session, _mayJuneEvidenceSession)) return;
+    setState(() {
+      _mayJuneProbeUnresolved = false;
+      _mayJuneSortedDiagnostic = '雙 PDF 隔離診斷候選一致 $candidate；'
+          '開獎順序版第 $page 頁；'
+          '尚非正式中獎判定／global NOT_WIN HOLD';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final buttons = <Widget>[
       const Text('115-05-06 官方雙 PDF（僅來源驗證，尚未對獎）'),
       OutlinedButton(
         onPressed: _actionsDisabled ? null : () => _run(
@@ -1308,278 +1337,6 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
                 !_mayJuneOpenVerified || _mayJuneProbeUnresolved
             ? null : () => _run('雙 PDF 隔離正向診斷', _verifyMayJuneDualPositive),
         child: const Text('雙 PDF 隔離正向診斷（指定頁／完整10碼）'),
-      ),
-      if (_mayJuneSortedDiagnostic != null)
-        SelectableText(_mayJuneSortedDiagnostic!),
-      const Divider(),
-      FilledButton(
-        onPressed: _actionsDisabled
-            ? null
-            : () => _run('下載/驗證 115-07-08 \$500 PDF', () async {
-                  await _ensureExactPdf();
-                }),
-        child: const Text('1. 下載／驗證官方 PDF'),
-      ),
-      FilledButton.tonal(
-        onPressed:
-            _actionsDisabled ? null : () => _run('系統 PDF Viewer', _openSystemViewer),
-        child: const Text('2. 用系統 PDF Viewer 開啟'),
-      ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled
-            ? null
-            : () => _run(
-                  'Android PdfRenderer Open Only',
-                  _testPlatformOpenOnly,
-                ),
-        child: const Text('3. Android PdfRenderer Open + PageCount'),
-      ),
-      TextField(
-        controller: _candidateController,
-        textCapitalization: TextCapitalization.characters,
-        decoration: const InputDecoration(
-          labelText: '指定發票號碼',
-          hintText: '2 個英文字母 + 8 位數字',
-          border: OutlineInputBorder(),
-        ),
-      ),
-      FilledButton(
-        onPressed: _actionsDisabled
-            ? null
-            : () => _run(
-                  'Android PdfRenderer Binary Search',
-                  _platformBinarySearch,
-                ),
-        child: const Text('4. Android PdfRenderer 指定號碼二分搜尋'),
-      ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled ? null : () => _run(
-          'L1 API35 bounded page export', () async {
-            await _exportNextL1Batch();
-          }),
-        child: const Text('L1. 擷取下一批最多 4 頁（非完整判定）'),
-      ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled ? null : () => _run(
-          'L1 bounded multi-batch export', _exportBoundedL1Run),
-        child: const Text('L1. 有界連續擷取最多 32 頁（非官方驗收）'),
-      ),
-      OutlinedButton(
-        onPressed: _actionsDisabled ? null : () => _run(
-          'Share partial L1 JSONL', _shareL1Batch),
-        child: const Text('分享上一批 L1 JSONL'),
-      ),
-      TextField(
-        controller: _evidenceWindowController,
-        keyboardType: TextInputType.number,
-        decoration: const InputDecoration(
-          labelText: 'L1 證據匯出窗口編號（從 1 開始）',
-          helperText: '每包最多12批；18批可選第1包(1–48)、第2包(49–72)。'
-              '僅保留兩個輪替ZIP位置，請逐包分享保存。',
-          border: OutlineInputBorder(),
-        ),
-      ),
-      OutlinedButton(
-        onPressed: _actionsDisabled ? null : () => _run(
-          'Share bounded L1 evidence bundle',
-          widget.testHooks?.shareEvidenceBundle ?? _shareL1EvidenceBundle),
-        child: const Text('分包分享 JSONL＋SHA Manifest＋Debug Log'),
-      ),
-      const Text('每包僅包含有界JSONL、Manifest與Debug Log；'
-          '不含官方PDF或帳本。Log可能含輸入號碼，僅分享給可信對象。'),
-      const ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text('第三方 PDFium 2.0.1：已證實 native crash'),
-        subtitle: Text(
-          '已由實機 ApplicationExitInfo reason=5 / crash 證實。'
-          '直接 PDFium 與 Production worker 測試已停用，避免重複觸發已知 native crash。',
-        ),
-      ),
-      const Divider(),
-      OutlinedButton(
-        onPressed: _actionsDisabled ? null : () => _run('分享 Debug Log', _shareLogs),
-        child: const Text('分享完整 Debug Log'),
-      ),
-      OutlinedButton(
-        onPressed: _actionsDisabled ? null : () => _run('複製 Debug Log', _copyLogs),
-        child: const Text('複製完整 Debug Log'),
-      ),
-      TextButton(
-        onPressed: _actionsDisabled ? null : () => _run('清除 Log', _clearLogs),
-        child: const Text('清除 Log'),
-      ),
-    ];
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('115-07-08 Cloud500 PDF Lab')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: <Widget>[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: SelectableText(
-                  'Cloud500 PDF Lab $_runtimeVersion\n'
-                  'package: $_runtimePackage\n'
-                  'head: ${_labHead.length > 12 ? _labHead.substring(0, 12) : _labHead}\n'
-                  'branch: $_labBranch\n'
-                  'backend: $_labBackend',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _status,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            if (_searchResult != null) ...<Widget>[
-              LabSearchResultCard(result: _searchResult!),
-              const SizedBox(height: 8),
-            ],
-            SelectableText(
-              'Expected bytes: $_expectedBytes\n'
-              'SHA-256: $_expectedSha256\n'
-              'Lab path: ${_labDirectory?.path ?? '-'}\n'
-              'PDF path: ${_pdfFile?.path ?? '-'}',
-            ),
-            const SizedBox(height: 16),
-            ...buttons.map(
-              (button) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: button,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text('即時 Debug Log', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Container(
-              height: 360,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                border: Border.all(color: Theme.of(context).dividerColor),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: ListView.builder(
-                controller: _scrollController,
-                itemCount: _logLines.length,
-                itemBuilder: (context, index) => SelectableText(
-                  _logLines[index],
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-).hasMatch(candidate) ||
-        page == null || page < 1 || page > 77000 || raw != page.toString()) {
-      throw StateError('L1_OWNER_DUAL_COMMAND_HOLD');
-    }
-    final fence = LabL1DispatchFence(lab);
-    await fence.requireClear();
-    if (!mounted || !identical(session, _mayJuneEvidenceSession)) return;
-    setState(() => _mayJuneProbeUnresolved = true);
-    final requestId = DateTime.now().microsecondsSinceEpoch.toString();
-    await fence.dispatchDualPositive(
-      candidate: candidate,
-      drawPage: page,
-      requestId: requestId,
-      drawSource: File(draw),
-      sortedSource: File(sorted),
-      channel: _channel,
-    );
-    // Only validated retained positive evidence reaches this boundary.
-    if (!mounted || !identical(session, _mayJuneEvidenceSession)) return;
-    setState(() {
-      _mayJuneProbeUnresolved = false;
-      _mayJuneSortedDiagnostic = '雙 PDF 隔離診斷候選一致 $candidate；'
-          '開獎順序版第 $page 頁；'
-          '尚非正式中獎判定／global NOT_WIN HOLD';
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final buttons = <Widget>[
-      const Text('115-05-06 官方雙 PDF（僅來源驗證，尚未對獎）'),
-      OutlinedButton(
-        onPressed: _actionsDisabled ? null : () => _run(
-          '選擇 5–6 月排序版 PDF', () => _pickMayJunePdf(sorted: true)),
-        child: Text(_mayJuneSortedPath == null
-            ? '選擇排序版 PDF' : '已選排序版 PDF（重新選擇）'),
-      ),
-      OutlinedButton(
-        onPressed: _actionsDisabled ? null : () => _run(
-          '選擇 5–6 月開獎順序版 PDF', () => _pickMayJunePdf(sorted: false)),
-        child: Text(_mayJuneDrawPath == null
-            ? '選擇開獎順序版 PDF' : '已選開獎順序版 PDF（重新選擇）'),
-      ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled ||
-                _mayJuneSortedPath == null || _mayJuneDrawPath == null
-            ? null : () => _run('驗證 5–6 月雙 PDF', _verifyMayJunePair),
-        child: const Text('驗證 5–6 月雙 PDF'),
-      ),
-      Text(_mayJunePairVerified
-          ? '來源位元組 PASS（Owner-attested）；對獎仍 HOLD'
-          : '雙 PDF 來源 HOLD；對獎仍 HOLD'),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled || !_mayJunePairVerified ||
-                _mayJuneProbeUnresolved
-            ? null : () => _run('隔離解析雙 PDF 頁數', _openMayJunePairInWorker),
-        child: const Text('隔離解析雙 PDF 頁數'),
-      ),
-      Text(_mayJuneOpenVerified
-          ? '雙 PDF 隔離開啟 PASS（各 77000 頁）；對獎仍 HOLD'
-          : '隔離開啟 HOLD；對獎仍 HOLD'),
-      TextField(
-        controller: _mayJunePageController,
-        enabled: !_actionsDisabled && _mayJuneOpenVerified &&
-            !_mayJuneProbeUnresolved,
-        keyboardType: TextInputType.number,
-        decoration: const InputDecoration(
-          labelText: '開獎順序版指定頁（1–77000）',
-          border: OutlineInputBorder(),
-        ),
-      ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled || !_mayJunePairVerified ||
-                !_mayJuneOpenVerified || _mayJuneProbeUnresolved
-            ? null : () => _run('擷取開獎順序版指定頁', _extractMayJuneDrawPage),
-        child: const Text('擷取開獎順序版指定頁完整10碼'),
-      ),
-      if (_mayJuneDrawResultPage != null)
-        SelectableText(
-          '診斷頁 $_mayJuneDrawResultPage：${_mayJuneDrawTokens.length} 組；'
-          '尚非中獎判定／global NOT_WIN HOLD\n'
-          '${_mayJuneDrawTokens.join('、')}',
-        ),
-      TextField(
-        controller: _mayJuneSortedCandidateController,
-        enabled: !_actionsDisabled && _mayJuneOpenVerified &&
-            !_mayJuneProbeUnresolved,
-        textCapitalization: TextCapitalization.characters,
-        decoration: const InputDecoration(
-          labelText: '排序版完整10碼（AB12345678）',
-          border: OutlineInputBorder(),
-        ),
-        onChanged: (_) {
-          if (_mayJuneSortedDiagnostic != null) {
-            setState(() => _mayJuneSortedDiagnostic = null);
-          }
-        },
-      ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled || !_mayJunePairVerified ||
-                !_mayJuneOpenVerified || _mayJuneProbeUnresolved
-            ? null : () => _run('搜尋排序版完整10碼', _searchMayJuneSorted),
-        child: const Text('搜尋排序版完整10碼（診斷）'),
       ),
       if (_mayJuneSortedDiagnostic != null)
         SelectableText(_mayJuneSortedDiagnostic!),
