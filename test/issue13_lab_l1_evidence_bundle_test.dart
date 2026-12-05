@@ -7,6 +7,7 @@ import 'package:cryptography/cryptography.dart' as cryptography;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_finance_app/issue13_cloud500_diag_main.dart';
+import 'package:my_finance_app/issue13_lab_dual_positive_action.dart';
 import 'package:my_finance_app/issue13_lab_l1_evidence_bundle.dart';
 
 const head = 'cbaad08aa3709d098951797a841a98b43aa2c912';
@@ -336,6 +337,71 @@ void main() {
       log.writeAsString('ACTION_FAIL\n', mode: FileMode.append, flush: true),
       throwsA(isA<FileSystemException>()),
     );
+  });
+
+  testWidgets('V5.8e actual Lab page remains disabled before pair verification',
+      (tester) async {
+    final startup = Completer<void>();
+    final hooks = Cloud500DiagnosticTestHooks(initialize: () => startup.future);
+    await tester.pumpWidget(Cloud500DiagnosticApp(testHooks: hooks));
+    final button = find.byKey(
+      const ValueKey<String>('lab-may-june-dual-positive-action'),
+    );
+    await tester.scrollUntilVisible(button, 220.0,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    startup.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    await tester.pump();
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.textContaining('雙 PDF 隔離診斷候選一致'), findsNothing);
+  });
+
+  testWidgets('V5.8e real button routes only when every presentation gate permits',
+      (tester) async {
+    var dispatches = 0;
+    final button = find.byKey(
+      const ValueKey<String>('lab-may-june-dual-positive-action'),
+    );
+    Future<void> show({
+      bool disabled = false, bool pair = true, bool opened = true,
+      bool unresolved = false,
+    }) async {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: LabMayJuneDualPositiveAction(
+          actionsDisabled: disabled, pairVerified: pair,
+          openVerified: opened, probeUnresolved: unresolved,
+          onPressed: () { dispatches++; },
+        ),
+      )));
+      await tester.pump();
+    }
+    await show(disabled: true);
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    await show(pair: false);
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    await show(opened: false);
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    await show(unresolved: true);
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.tap(button);
+    expect(dispatches, 0);
+    await show();
+    expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+    await tester.tap(button);
+    await tester.pump();
+    expect(dispatches, 1);
+    await show(unresolved: true);
+    await tester.tap(button);
+    await tester.pump();
+    expect(dispatches, 1);
   });
 
   testWidgets('unwritable Lab log cannot suppress share failure feedback', (tester) async {

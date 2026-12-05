@@ -18,6 +18,7 @@ import 'features/invoice/invoice_award_cloud_publication_parser.dart';
 import 'issue13_lab_l1_cursor.dart';
 import 'issue13_lab_l1_bounded_run.dart';
 import 'issue13_lab_l1_dispatch_fence.dart';
+import 'issue13_lab_dual_positive_action.dart';
 import 'issue13_lab_l1_evidence_bundle.dart';
 import 'issue13_lab_search_result.dart';
 
@@ -1332,11 +1333,12 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
             ? null : () => _run('搜尋排序版完整10碼', _searchMayJuneSorted),
         child: const Text('搜尋排序版完整10碼（診斷）'),
       ),
-      FilledButton.tonal(
-        onPressed: _actionsDisabled || !_mayJunePairVerified ||
-                !_mayJuneOpenVerified || _mayJuneProbeUnresolved
-            ? null : () => _run('雙 PDF 隔離正向診斷', _verifyMayJuneDualPositive),
-        child: const Text('雙 PDF 隔離正向診斷（指定頁／完整10碼）'),
+      LabMayJuneDualPositiveAction(
+        actionsDisabled: _actionsDisabled,
+        pairVerified: _mayJunePairVerified,
+        openVerified: _mayJuneOpenVerified,
+        probeUnresolved: _mayJuneProbeUnresolved,
+        onPressed: () => _run('雙 PDF 隔離正向診斷', _verifyMayJuneDualPositive),
       ),
       if (_mayJuneSortedDiagnostic != null)
         SelectableText(_mayJuneSortedDiagnostic!),
