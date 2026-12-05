@@ -844,12 +844,12 @@
       "DoD_status": "SIX_EXPLICIT_CLAUSES_MAPPED_CANDIDATE_NOT_FULL_ACCEPTANCE",
       "closure": null,
       "source_evidence": {
-        "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7434682391",
+        "head": "48f8456e644649a0c695a9104811687a7942d3cf",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7439745718",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
-          "run": 47497743166,
+          "head": "48f8456e644649a0c695a9104811687a7942d3cf",
+          "run": 47531716636,
           "status": "in_progress",
           "conclusion": null
         },
@@ -884,9 +884,18 @@
           "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
           "run": 47483969570,
           "conclusion": "success"
+        },
+        "failed_page_ci": {
+          "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
+          "run": 47497743166,
+          "job": 145604575112,
+          "conclusion": "failure",
+          "passed": 77,
+          "failed": 2,
+          "first_failure": "first picker tap timeout before native dispatch"
         }
       },
-      "HOLD": "CI143 synthetic page channel, actual Android real PDF positive and independent negative/resource/UAT",
+      "HOLD": "CI144 synthetic page-channel; actual Android real PDF positive/independent negative/resource/UAT",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -910,10 +919,10 @@
         },
         {
           "id": "V5.8e",
-          "state": "PAGE_CHANNEL_SYNTHETIC_SOURCE_TEST_COMMITTED_CI_PENDING",
+          "state": "CI143_FAILED_TEST_HARNESS_REPAIR_COMMITTED_CI144_PENDING",
           "dependency": "V5.8d",
-          "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
-          "checkpoint": 7434682391
+          "head": "48f8456e644649a0c695a9104811687a7942d3cf",
+          "checkpoint": 7439745718
         },
         {
           "id": "REAL_PDF_AND_INDEPENDENT_NEGATIVE",
@@ -1256,12 +1265,31 @@
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7434682391,
+    "latest_lab_checkpoint": 7439745718,
     "api_schema_subset_records": 16,
     "schema_test_crosswalk_records": 7,
     "issue50_dod_clauses_mapped": 6,
     "issue50_dod_nodes": 8,
     "issue50_dod_edges": 10,
-    "issue50_dod_subset_acyclic": true
+    "issue50_dod_subset_acyclic": true,
+    "latest_canonical_sync": {
+      "head": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+      "checkpoint": 7439772642,
+      "old_locators_preserved": true,
+      "new_current_locators": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "start": 11,
+          "end": 20,
+          "blob": "ab9a8f3e287403d424957ca5df8409d46c8298fc"
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "start": 1,
+          "end": 10,
+          "blob": "c4916dcfcc6778ee5cc55d304348bb7468619720"
+        }
+      ]
+    }
   }
 }
