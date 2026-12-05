@@ -1,4 +1,8 @@
-## CURRENT — 2026-12-05 22:36 Asia/Taipei | #50 V5.8e CI143 host-clock repair
+## CURRENT — 2026-12-05 22:45 Asia/Taipei | #50 V5.8e CI144 viewport hit-test repair
+
+Owner-direct TEST_ONLY parent 48f8456e644649a0c695a9104811687a7942d3cf CI144 run47531716636 job145710170563 FAILURE 77 pass/2 fail. First four page actions and role-open command assertion progressed beyond CI143; both fail at dual-action tap line539 with explicit hit-test warning (clipped offset 400,80), empty action log. Center target with Scrollable.ensureVisible alignment 0.5 after reveal, dismiss focus after text entry, assert hitTestable before each action tap. No warning suppression, no removed tests/timeout increase or native/runtime changes. Local NOT_RUN, exact successor CI required. Real PDF/negative/resource/UAT HOLD. A formal CURRENT synced at 34ad6e3f checkpoint7439772642, G candidate delta e4b16fdc checkpoint7439824587; latest repair follow-up documented here and #50. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-05 22:36 Asia/Taipei | #50 V5.8e CI143 host-clock repair
 
 Owner-direct TEST_ONLY parent 5d66fbef75249232831a0fa578b656bdef1aac80 exact CI143 run47497743166 job145604575112 FAILURE at L1 cursor recovery regression: 77 passed/2 failed, both 8s timeout at first sorted picker tap (line512, action await line503), not native PDF. Cross-zone waiting on fake-clock Completer inside tester.runAsync is consistent with failure before any channel dispatch; replace with bounded fake-clock pumps and short real I/O yields, inspect per-action log slice, preserve positive/negative marker/receipt and channel assertions. No production source change, no timeout increase, no tests removed. Local NOT_RUN, exact successor CI required; real PDF/device/independent negative/resource HOLD. A formal sync pending. OWNER_ACTION=NONE.
 

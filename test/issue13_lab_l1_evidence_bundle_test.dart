@@ -486,12 +486,18 @@ void main() {
       ));
       await waitForLabStatus(tester, '就緒');
       Future<void> reveal(Finder finder) async {
+        // The long ListView can retain a built but clipped control after
+        // TextField focus scrolls it. Center the actual render target.
         await tester.scrollUntilVisible(finder, 180.0,
             scrollable: find.byType(Scrollable).first);
+        await tester.pump();
+        await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
         await tester.pump();
       }
       Future<void> action(Finder finder, {bool succeeds = true}) async {
         await reveal(finder);
+        expect(finder.hitTestable(), findsOneWidget,
+            reason: 'Action target must receive pointer events before tap');
         final offset = actionLogs.length;
         // CI143: awaiting a fake-zone Completer in runAsync stalled even
         // the first picker tap. Drive the widget clock outside runAsync,
@@ -533,6 +539,8 @@ void main() {
       final candidate = find.widgetWithText(TextField, '排序版完整10碼（AB12345678）');
       await reveal(candidate);
       await tester.enterText(candidate, 'AA00000000');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
       final button = find.byKey(const ValueKey<String>('lab-may-june-dual-positive-action'));
       await reveal(button);
       expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
