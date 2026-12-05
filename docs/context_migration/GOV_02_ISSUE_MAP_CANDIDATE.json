@@ -446,10 +446,10 @@
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "REVIEWED_SUBSET",
+      "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": null,
+      "HOLD": "Schema freeze, encryption, full cross-version signed recovery; no key handling or migration",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Freeze accepted scope Roadmap L85",
       "Archive": {
@@ -462,7 +462,46 @@
         ]
       },
       "issue_body_snapshot": "Migrated from legacy private issue #590 on 2026-08-18.\n\n## Position\nThis is a final engineering phase, not current P4.18 work.\n\n## Start gate\nBegin only after production transaction types, invoice/product recognition, migrations, backup/restore scope and signed-device behavior are stable and no key accounting tables/fields are expected to change.\n\n## Scope\n- Canonical schema inventory and user-owned table/index/FK/uniqueness audit.\n- Backup/restore round-trip and cross-version verification.\n- Declare schema freeze only after the above gates pass.\n- Design reversible plaintext-to-encrypted migration.\n- Introduce SQLCipher or a validated equivalent.\n- Keep encryption key material behind platform secure key storage; never source/log/SharedPreferences/backup.\n- Validate upgrade, restore, interruption rollback and wrong-key behavior.\n\n## Acceptance\nMigration preserves counts/relationships, interruption rolls back safely, wrong key cannot open the DB, and signed release upgrade/regression passes.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "subgate_candidate": [
+        {
+          "id": "SCHEMA_AUDIT",
+          "state": "STATIC_AND_SYNTHETIC_TEST_EVIDENCE_SUBSET",
+          "test_paths": [
+            "test/production_database_opener_contract_test.dart",
+            "test/production_schema_audit_test.dart"
+          ],
+          "remaining": "Complete current physical schema inventory and user-owned columns/FK/index coverage"
+        },
+        {
+          "id": "BACKUP_RESTORE",
+          "state": "EXISTING_SCOPE9_REGRESSION_EVIDENCE_SUBSET",
+          "test_paths": [
+            "test/expense_category_full_backup_scope_v9_test.dart",
+            "test/full_restore_current_scope_column_custody_ffi_test.dart",
+            "test/full_restore_current_scope_row_value_parity_ffi_test.dart",
+            "test/full_backup_atomic_snapshot_ffi_test.dart"
+          ],
+          "remaining": "Full cross-version/disaster recovery and signed device regression"
+        },
+        {
+          "id": "SCHEMA_FREEZE",
+          "state": "HOLD",
+          "depends_on": [
+            "SCHEMA_AUDIT",
+            "BACKUP_RESTORE"
+          ],
+          "basis": "#18 explicit scope order"
+        },
+        {
+          "id": "ENCRYPTION",
+          "state": "HOLD_NOT_AUTHORIZED_IMPLEMENTATION",
+          "depends_on": [
+            "SCHEMA_FREEZE"
+          ],
+          "basis": "#18 final phase start gate; encryption migration/rollback/wrong key/signed acceptance remain"
+        }
+      ]
     },
     {
       "id": "issue19",
@@ -797,12 +836,12 @@
       "DoD_status": "REVIEWED_SUBSET",
       "closure": null,
       "source_evidence": {
-        "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7428273477",
+        "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7432646487",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "run": 47454537794,
-          "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
+          "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
+          "run": 47483969570,
           "status": "in_progress",
           "conclusion": null
         },
@@ -827,9 +866,14 @@
           "autonomous_checkpoint": 7426960907,
           "ref_completion": "OWNER_DIRECT",
           "first_error": "unterminated Dart raw regex; duplicated suffix"
+        },
+        "repair_ci": {
+          "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
+          "run": 47454537794,
+          "conclusion": "success"
         }
       },
-      "HOLD": "V5.8e CI141 successor and actual widget/device; real positive/independent negative/resource/UAT; production disabled",
+      "HOLD": "V5.8e widget presentation successor CI, complete positive page/native route, actual PDF/independent negative/resource/UAT",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -853,10 +897,10 @@
         },
         {
           "id": "V5.8e",
-          "state": "CI140_FAILED_REPAIR_COMMITTED_SUCCESSOR_PENDING",
+          "state": "WIDGET_PRESENTATION_SOURCE_TEST_COMMITTED_CI_PENDING",
           "dependency": "V5.8d",
-          "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
-          "checkpoint": 7428273477
+          "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
+          "checkpoint": 7432646487
         },
         {
           "id": "REAL_PDF_AND_INDEPENDENT_NEGATIVE",
@@ -920,7 +964,7 @@
       ],
       "dependency_mapping": "NARROW_PREDECESSOR_ONLY; #18 coordination not blanket start prerequisite",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "REVIEWED_SUBSET",
+      "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": {
         "head": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
@@ -940,7 +984,27 @@
         ]
       },
       "issue_body_snapshot": "## CURRENT — 2026-11-24 20:20 Asia/Taipei | Owner local-first scope decision\n\n**OPEN: local bookkeeping consistency only; external authority scope NOT_PLANNED, not technical PASS.** Owner states invoice checking is supplementary; prize receipt and actual amount require explicit user confirmation, related invoice information is recorded on the income entry, cancellation affects accounting only, and existing local/cloud scheduled backups are the data preservation mechanism. The prior external provider option is superseded. No external provider research, fees, new cloud database, external signed consent or antirollback anchor required. No automatic prize claiming, bank transfer or unattended formal posting. See canonical decision [04146225](https://github.com/easonliu714/my_finance_app_public/commit/04146225d3ac6804d9c434dede76c0d649795816) and both formal CURRENT docs.\n\n## Remaining local DoD (crosswalk first; no duplicate development)\n- Verify actual existing confirmation, formal SQLite posting, stable transaction ID, invoice linkage, receipt observation, cancellation/correction and backup/restore paths; preserve accepted historical +500/+200 and #18 Scope9.\n- Explicit actual amount/account/date confirmation; local transaction uniqueness and atomicity; repeat/cancel/manual refresh/scheduler no-write unless explicitly confirmed. Local correction/repost must follow existing user-confirmed ledger workflow, no automatic resurrection; restored ledger state is authoritative after explicit restoration.\n- Focused positive/negative and regression tests for confirmed local gaps only; preserve existing privacy, official source and cloud500 Scheme C guards; C13/C17/C18 HOLD for deferred feature. No new production activation, data migration or deletion without reviewed need.\n- Exact-head Analyze/full Flutter/Android API35/AOT CI, separate Signed/Owner device/merge gates. No actual owner ledger mutation. Existing synthetic remote trust research parked, retain history/tests; fix any real CI failure without weakening assertions.\n- Update both canonical documents in controlled PR #45 with expected SHA; no main push, force, auto merge or new Writer.\n\n## Historical scope — superseded, retained for audit\n\n## PRIOR DECISION — 2026-11-23 Asia/Taipei | Owner approved security-reviewed external anti-rollback authority OPTION\n\n**AUTHORIZED_OPTION / NOT PRODUCTION ACTIVATION:** Owner explicitly approved considering an external trusted verification service for formally authorized anti-rollback revisions. Permitted now: security architecture research, vendor assessment and synthetic/test-only provider-neutral adapter + positive/negative tests. Still requires separate approval of actual vendor, cost, jurisdiction, privacy/data scope, device credentials, trust keys, signed receipt/replay protection and live production behavior. Prohibit transferring real financial/invoice/user-identifying data without specific consent; local-first normal ledger must work offline. Protected claim/revoke/restore actions fail-closed when trusted authority missing; never promote restored SQLite or SharedPreferences to remote revision authority. No production ledger mutation or activation, no bypass of Trusted Signed/Owner Device/Merge gates. Owner decision-only docs commit `133d6081700d41aaac5c14415627529ecb97ca83` and evidence [7100221913](https://github.com/easonliu714/my_finance_app_public/issues/52#issuecomment-7100221913) remain binding. **Current engineering baseline (2026-11-24 09:48 +08):** last SOURCE+TEST V25-V `b4610e61d594cb700b8a819cb9486e87dd6d9fcf`, [CI #1547](https://github.com/easonliu714/my_finance_app_public/actions/runs/45287334503) FAIL only Analyze/Test/Build first-fail `unawaited_return_in_try_block` replay lab line 86, API35/AOT PASS, Flutter tests blocked. V25-L through U already implemented in their isolated scope; #48 closed. Governance-only anti-repeat checkpoint [1d2041954503](https://github.com/easonliu714/my_finance_app_public/commit/1d2041954503ae67bb90f298f5de047612c09f2a) indexes exact prior CI and both canonical CURRENT sections. NEXT V25-W: fresh HEAD, complete await-before-unlock/resource lifecycle + nonduplicate regression then exact new CI. If already fixed, skip W; continue distinct-process signed replay/crash boundary, provider security review, coordinated local SQLite+remote authority. No actual provider or production authorization. **Gate remains OPEN/HOLD, `canActivateProduction=false`.**\n\n---\nParent #13; predecessor #48 isolated CAS (exact-head CI #1471). Dependency #18 schema/backup. Governance #47. This is **production integration HOLD**, not authorization to write Owner data.\n\n## Scope / DoD\n- [ ] Fresh crosswalk formal posting service, consent SharedPreferences, ledger SQLite, backup/restore, schema version, ownership and historical 200/500/700.\n- [ ] Design a single durable **local SQLite consent/claim/revoke transaction authority** (no competing SharedPreferences authority) coordinated with a separately authenticated, monotonic **external trusted anti-rollback revision authority**, if/when a specific provider passes review. Prove cross-process fencing, failure recovery and consistency: a remote service + SQLite is not one atomic ACID transaction.\n- [ ] Focused positive/negative tests: independent processes and connections; revoke-vs-claim race, stale/replay, crash/restart, migration rollback, backup/restore replay and fail-closed no-write; preserve historical ledger and LKG.\n- [ ] Exact-head Analyze, focused/full Flutter, Android API35 native and release-AOT CI; security/privacy assertions unchanged.\n- [ ] Trusted signed/Owner device/production activation remain separately HOLD unless explicitly authorized and verified; do not merge PR45 or modify live SQLite.\n- [ ] Complete closure evidence and update both canonical CURRENT docs in same legal SOURCE+TEST PR45 commit.\n\nOnly Primary Writer may modify PR45 with expected-SHA fast-forward. No main push, force, auto-merge, production ledger operations or synthetic-as-official claims.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "subgate_candidate": [
+        {
+          "id": "LOCAL_CONSENT_LIFETIME",
+          "state": "EXISTING_SYNTHETIC_REGRESSION",
+          "test_paths": [
+            "test/features/transaction/transaction_ledger_consent_overlap_test.dart"
+          ],
+          "remaining": "Actual correction/restore transaction overlap and cross-process not proven"
+        },
+        {
+          "id": "LOCAL_POSTING_AND_CORRECTION",
+          "state": "OPEN_REVIEWED_SUBSET",
+          "remaining": "#52 explicit actual amount/account/date, stable ID/linkage/atomicity/idempotence, no automatic resurrection"
+        },
+        {
+          "id": "EXTERNAL_AUTHORITY",
+          "state": "NOT_PLANNED",
+          "basis": "#52 current Owner decision supersedes historical scope"
+        }
+      ]
     }
   ],
   "validation": {
@@ -985,7 +1049,8 @@
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7428273477,
-    "api_schema_subset_records": 16
+    "latest_lab_checkpoint": 7432646487,
+    "api_schema_subset_records": 16,
+    "schema_test_crosswalk_records": 7
   }
 }

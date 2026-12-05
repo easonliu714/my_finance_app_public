@@ -261,5 +261,66 @@
     "External API consent, request/response and error parity",
     "Full semantic Issue/Gate/Sub-Gate DoD graph and actual migration compatibility"
   ],
-  "cutover": "HOLD"
+  "cutover": "HOLD",
+  "test_crosswalk": {
+    "status": "EXACT_SOURCE_AND_AGGREGATE_CI_STEP_VERIFIED",
+    "head": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+    "ci_run": 46244328739,
+    "job": 141287934320,
+    "step": "Run tests",
+    "step_conclusion": "success",
+    "per_test_log": "NOT_INDIVIDUALLY_READ",
+    "workflow_sha": "a952c7b31cfeed064f5cefbd92dcb9c51345798e",
+    "records": [
+      {
+        "path": "test/production_database_opener_contract_test.dart",
+        "sha": "71e472c354ec1ccc040b442d987448c4710847d3",
+        "coverage": "V24 opener, transaction/merchant no competing opener; lib recursive literal quarantine AppDatabase.instance/DBHelper.instance",
+        "limit": "Static source guard; no dynamic call graph or actual device DB proof"
+      },
+      {
+        "path": "test/production_schema_audit_test.dart",
+        "sha": "606eeac7d35a7e9e58fd8482a30131bb84856eaa",
+        "coverage": "Synthetic FFI schema inventory, composite FK/partial unique index, no financial rows",
+        "limit": "Not current physical V24 database inventory"
+      },
+      {
+        "path": "test/expense_category_full_backup_scope_v9_test.dart",
+        "sha": "89997017992abbb474c2a5c0adeceda886fed411",
+        "coverage": "V9 category roundtrip incl lazy destination, V8 merchant compatibility, unknown/tampered table rejection",
+        "limit": "No real Owner backup accessed"
+      },
+      {
+        "path": "test/full_restore_current_scope_column_custody_ffi_test.dart",
+        "sha": "0c8244e81ecfe04737a5f282182f7d1c11317b87",
+        "coverage": "Reject unknown authority, table/column omissions and preserve rows",
+        "limit": "Synthetic FFI"
+      },
+      {
+        "path": "test/full_restore_current_scope_row_value_parity_ffi_test.dart",
+        "sha": "afb8dcb07e2697e677f5cc7a643cc754ee3b924d",
+        "coverage": "Exact row-value parity and rollback on triggers/hook mutations",
+        "limit": "Synthetic FFI"
+      },
+      {
+        "path": "test/full_backup_atomic_snapshot_ffi_test.dart",
+        "sha": "bd888d849f5a15cc29301652d60302e358504c62",
+        "coverage": "Coherent snapshot across writers and no nested transaction",
+        "limit": "Synthetic FFI"
+      },
+      {
+        "path": "test/features/transaction/transaction_ledger_consent_overlap_test.dart",
+        "sha": "18b3b32b89040c87c0ddb59d0b3905c0c8837d7a",
+        "coverage": "Overlap/failure invalidates old in-isolate consent",
+        "limit": "Not actual concurrent DB correction/restore or cross-process evidence"
+      }
+    ]
+  },
+  "legacy_database_quarantine": {
+    "evidence_test": "test/production_database_opener_contract_test.dart",
+    "sha": "71e472c354ec1ccc040b442d987448c4710847d3",
+    "scope": "recursive lib .dart literal checks of AppDatabase.instance and DBHelper.instance, excluding their definitions",
+    "status": "STATIC_GUARD_EXISTS_AGGREGATE_CI_SUCCESS",
+    "limit": "Not complete dynamic reachability or device proof"
+  }
 }
