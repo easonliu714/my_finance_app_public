@@ -1,0 +1,265 @@
+{
+  "status": "CANDIDATE_ONLY_STATIC_SUBSET_NO_CUTOVER",
+  "authority_head": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+  "architecture_source": {
+    "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+    "blob": "1b9de518a86b75677151c0240bbb0d47d7ea1975",
+    "excerpt_lines": [
+      2634,
+      2794
+    ]
+  },
+  "records": [
+    {
+      "path": "lib/database/production_database_coordinator.dart",
+      "sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        7,
+        24
+      ],
+      "observation": "canonical shared DB delegates to AccountRepository.instance.database"
+    },
+    {
+      "path": "lib/features/account/account_repository.dart",
+      "sha": "12d27590e2dd1403c7822407217652f153bb7181",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        38,
+        105
+      ],
+      "observation": "open my_finance_app.db at canonicalProductionSchemaVersion, FK ON, create core tables and V24, explicit versioned upgrade through V24"
+    },
+    {
+      "path": "lib/features/transaction/transaction_repository.dart",
+      "sha": "162ec05482c8afdc7bac9982dc4c6c1ef4ee3824",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        13,
+        24
+      ],
+      "observation": "uses shared production coordinator; not independent DB creator"
+    },
+    {
+      "path": "lib/database/production_schema_v24.dart",
+      "sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        3,
+        35
+      ],
+      "observation": "v24 calls v23, official detail cache composite PK, 8-digit ID, cascading snapshot FK"
+    },
+    {
+      "path": "lib/database/production_schema_v23.dart",
+      "sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        15,
+        110
+      ],
+      "observation": "v22 dependency and entity-type upgrade"
+    },
+    {
+      "path": "lib/database/production_schema_audit.dart",
+      "sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        8,
+        115
+      ],
+      "observation": "runtime inspection uses user_version, sqlite_master, table_info, foreign_key_list, index_list/info; not executed here"
+    },
+    {
+      "path": "lib/database/app_database.dart",
+      "sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        5,
+        33
+      ],
+      "observation": "legacy v1 uses same DB filename/path; do not list legacy DDL as current V24 nor assume safe reachability; full caller graph pending"
+    },
+    {
+      "path": "lib/features/backup/full_backup_scope.dart",
+      "sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        3,
+        145
+      ],
+      "observation": "format2 scope9 schema24, explicit user vs cache table allow/exclusion"
+    },
+    {
+      "path": "lib/features/category/expense_category_schema.dart",
+      "sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        18,
+        52
+      ],
+      "observation": "user expense_categories table with stable ID, unique name, archived state, seed ignore"
+    },
+    {
+      "path": "lib/features/category/expense_category_repository.dart",
+      "sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        1,
+        80
+      ],
+      "observation": "category repository source inspected; schema initialization locator"
+    },
+    {
+      "path": "lib/routing/app_router.dart",
+      "sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        155,
+        225
+      ],
+      "observation": "award check route resolves production page, cloud review to inbox, transaction entry seeds/records, private lab route conditional"
+    },
+    {
+      "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+      "sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        52,
+        205
+      ],
+      "observation": "canonical local ledger POSTED authority, generation and confirmed receipt guard"
+    },
+    {
+      "path": "lib/features/transaction/transaction_ledger_refresh_signal.dart",
+      "sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        15,
+        36
+      ],
+      "observation": "in-isolate generation invalidation, not durable authority"
+    },
+    {
+      "path": "lib/features/backup/full_restore_service.dart",
+      "sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        44,
+        95
+      ],
+      "observation": "confirmation, pre-restore backup and transaction under consent invalidation"
+    },
+    {
+      "path": "lib/features/invoice/invoice_award_official_acquisition.dart",
+      "sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        200,
+        215
+      ],
+      "observation": "official HTTPS GET; host allowlist L21–23; source declaration, not observed request"
+    },
+    {
+      "path": "lib/features/invoice/gemini/gemini_invoice_review_client.dart",
+      "sha": "954bce9f8069179275260f422180fe08c398a2bd",
+      "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+      "range": [
+        116,
+        151
+      ],
+      "observation": "Gemini HTTPS POST client; consent/UI/call graph separate and not validated"
+    }
+  ],
+  "backup_scope": {
+    "format": 2,
+    "scope": 9,
+    "schema": 24,
+    "required": [
+      "accounts",
+      "transactions"
+    ],
+    "included": [
+      "accounts",
+      "merchants",
+      "account_events",
+      "transactions",
+      "credit_card_statement_events",
+      "credit_card_bank_rule_profiles",
+      "credit_card_bank_rule_assignments",
+      "credit_card_installment_plans",
+      "credit_card_installment_schedule_items",
+      "cloud_invoice_drafts",
+      "cloud_invoice_metadata_links",
+      "cloud_invoice_operations",
+      "cloud_invoice_before_images",
+      "cloud_invoice_audits",
+      "cloud_invoice_draft_promotions",
+      "cloud_invoice_detail_enrichments",
+      "debit_card_profiles",
+      "debit_card_settlements",
+      "debit_card_authorization_audits",
+      "debit_card_settlement_confirmation_audits",
+      "wallet_top_up_profiles",
+      "wallet_top_up_suggestions",
+      "wallet_top_up_audits",
+      "wallet_top_up_executions",
+      "merchant_brands",
+      "merchant_brand_aliases",
+      "merchant_legal_entities",
+      "merchant_branches_or_outlets",
+      "merchant_brand_legal_links",
+      "merchant_identity_observations",
+      "expense_categories"
+    ],
+    "excluded": [
+      "production_migration_markers",
+      "app_settings",
+      "android_metadata",
+      "taiwan_business_calendar_days",
+      "business_registry_snapshots",
+      "business_registry_entities",
+      "business_registry_official_details",
+      "business_registry_negative_lookups"
+    ],
+    "static_checks": {
+      "included_unique": true,
+      "required_subset": true,
+      "excluded_disjoint": true
+    },
+    "category_repository_evidence": [
+      {
+        "line": 29,
+        "text": "final db = await ProductionDatabaseCoordinator.instance.database;"
+      },
+      {
+        "line": 30,
+        "text": "await ensureExpenseCategorySchema(db);"
+      },
+      {
+        "line": 37,
+        "text": "'expense_categories',"
+      },
+      {
+        "line": 49,
+        "text": "'expense_categories',"
+      },
+      {
+        "line": 67,
+        "text": "'SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM expense_categories',"
+      },
+      {
+        "line": 77,
+        "text": "'expense_categories',"
+      }
+    ],
+    "limits": "Allowlist size is not physical table count. No live DB, PRAGMA execution, restore test or completeness assertion."
+  },
+  "unresolved": [
+    "Full route/service/provider reachability and legacy DB v1 caller audit",
+    "Complete per-table/column/index/foreign-key/schema-version/backup restore coverage and actual runtime audit",
+    "External API consent, request/response and error parity",
+    "Full semantic Issue/Gate/Sub-Gate DoD graph and actual migration compatibility"
+  ],
+  "cutover": "HOLD"
+}

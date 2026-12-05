@@ -797,12 +797,12 @@
       "DoD_status": "REVIEWED_SUBSET",
       "closure": null,
       "source_evidence": {
-        "head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7411782667",
+        "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7428273477",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "run": 47336522993,
-          "head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
+          "run": 47454537794,
+          "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
           "status": "in_progress",
           "conclusion": null
         },
@@ -819,9 +819,17 @@
           "prior_channel_ci": 47141758483,
           "successor_ci": "IN_PROGRESS",
           "work_order": 7379673525
+        },
+        "repair": {
+          "failed_head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
+          "failed_run": 47336522993,
+          "source_blob": "593a1c596acdc38209db1b87b88480b87aa8a07c",
+          "autonomous_checkpoint": 7426960907,
+          "ref_completion": "OWNER_DIRECT",
+          "first_error": "unterminated Dart raw regex; duplicated suffix"
         }
       },
-      "HOLD": "V5.8e UI exact CI and actual widget/device evidence; #50 real native positive/independent global negative/resource/UAT; production disabled",
+      "HOLD": "V5.8e CI141 successor and actual widget/device; real positive/independent negative/resource/UAT; production disabled",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -845,10 +853,10 @@
         },
         {
           "id": "V5.8e",
-          "state": "CODE_COMMITTED_CI_NOT_YET_VERIFIED",
+          "state": "CI140_FAILED_REPAIR_COMMITTED_SUCCESSOR_PENDING",
           "dependency": "V5.8d",
-          "head": "1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098",
-          "checkpoint": 7411782667
+          "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
+          "checkpoint": 7428273477
         },
         {
           "id": "REAL_PDF_AND_INDEPENDENT_NEGATIVE",
@@ -977,6 +985,7 @@
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7411782667
+    "latest_lab_checkpoint": 7428273477,
+    "api_schema_subset_records": 16
   }
 }

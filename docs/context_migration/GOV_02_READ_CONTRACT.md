@@ -1,7 +1,7 @@
 # GOV-02 candidate read contract — NOT ACTIVE
 
 - L0: V1.1 effective policy, archive 2fee26f15ed112b5b48d4d833cbde8e2593b0cd3; newest Owner work-order-first selection applies.
-- L1: Fresh main/A/B/CI. Formal canonical docs remain on A. Roadmap L3–9 binding decision, L11–13 CURRENT, L83–85 frozen scope, L108 audit (at 3bdd07ad769a1a4617cfeddbec605ad308ae5be8); check live drift. B #50 assigned comment7379673525; B 1ef9e2286ed687cf19ba0e4e7bf9666d5aa29098 checkpoint7411782667; predecessor f863c05a CI139 SUCCESS, narrow V5.8d work order closure7411790661; V5.8e CI140 in progress at observation. A #52 local overlap residual, signed version HOLD.
+- L1: Fresh main/A/B/CI. Formal canonical docs remain on A. Roadmap L3–9 binding decision, L11–13 CURRENT, L83–85 frozen scope, L108 audit (at 3bdd07ad769a1a4617cfeddbec605ad308ae5be8); check live drift. B #50 assigned comment7379673525; B 9960bd485bd0b0b8f4ded69896593f19edba136d checkpoint7428273477, predecessor 1ef9e228 CI140 FAILURE first Dart compile error; autonomous source blob593a1c59 checkpoint7426960907 reused unchanged by Owner-direct ref completion; CI141 in_progress at observation. V5.8d narrow closure7411790661 unchanged. A #52 local overlap residual, signed version HOLD.
 - L2: target source/direct dependencies/tests only; L3: original immutable history via GOV_02_HEADING_LOCATORS.json, key/range only; L4: full tool-side bytes/diff/log/hash validation.
 - Model UTF-8 budget 48 KiB soft /96 KiB checkpoint; navigation1, Roadmap/Architecture2 each, Issue3, PR1, function12, diff8, CI PASS1 FAIL4, evidence2, snapshot2. Necessary safety fields not truncated. No full API JSON/Base64.
 - Issue map and architecture excerpt are candidate-only, not new state authority. Full semantic subgate DAG, closure locators, schema/API delta and direct-reader compatibility remain pending. No atomic switch until verified + authorized.
@@ -14,3 +14,6 @@
 
 ## 2026-12-04 20:37 reader review increment
 Five further exact A reader candidates checked; cumulative unique path/blob records 17. Record actual source edges, not a claim of all indirect compatibility. No canonical literal reference in these five; signing preflight original path/blob restriction unchanged. #50 narrow V5.8d accepted on exact CI139; V5.8e successor pending. Full semantic subgate DAG, API/schema and all reader parity still HOLD; no canonical cutover.
+
+## 2026-12-05 08:25 API/schema subset
+GOV_02_API_SCHEMA_CANDIDATE.json records 16 exact-source locators, canonical V24 open path vs legacy v1 same filename, local formal posting/restore consent boundary, declared external endpoints and backup allowlist 31 user tables / 8 explicit exclusions, two required. Static uniqueness/subset/disjoint checks pass; not a physical schema count or runtime/API parity. No canonical cutover. Autonomous partial source checkpoint consumed without regeneration; successor CI remains independent.
