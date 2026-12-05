@@ -6,6 +6,7 @@ import 'debit_card_purchase_authorization.dart';
 import 'debit_card_purchase_authorization_service.dart';
 import 'debit_card_settlement_confirmation.dart';
 import 'transaction_record.dart';
+import 'transaction_ledger_refresh_signal.dart';
 import 'transaction_store.dart';
 import 'transaction_type.dart';
 
@@ -91,19 +92,32 @@ class TransactionRepository implements TransactionStore {
     await _ensureTransactionCurrencyColumns(db);
     await _ensureRepaymentGroupColumn(db);
     await _requireMutableTransaction(db, record.id);
-    await db.update(
+    Future<int> updateRecord() => db.update(
       'transactions',
       record.toMap(),
       where: 'id = ?',
       whereArgs: [record.id],
     );
+    if (record.id.startsWith('invoice-award-income:')) {
+      await TransactionLedgerRefreshSignal.instance
+          .withConsentInvalidatingMutation(updateRecord);
+    } else {
+      await updateRecord();
+    }
   }
 
   @override
   Future<void> deleteById(String id) async {
     final db = await database;
     await _requireMutableTransaction(db, id);
-    await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+    Future<int> deleteRecord() =>
+        db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+    if (id.startsWith('invoice-award-income:')) {
+      await TransactionLedgerRefreshSignal.instance
+          .withConsentInvalidatingMutation(deleteRecord);
+    } else {
+      await deleteRecord();
+    }
   }
 
   @override
@@ -179,7 +193,7 @@ class TransactionRepository implements TransactionStore {
     final rows = await db.query(
       'transactions',
       orderBy: 'occurred_at DESC, created_at DESC',
-      limit: limit,
+      limit: limit > 0 ? limit : null,
     );
     return rows.map(TransactionRecord.fromMap).toList();
   }
