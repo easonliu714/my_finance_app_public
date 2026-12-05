@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:cryptography/cryptography.dart' as cryptography;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
+import 'package:my_finance_app/issue13_lab_l1_dispatch_fence.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_finance_app/issue13_cloud500_diag_main.dart';
 import 'package:my_finance_app/issue13_lab_dual_positive_action.dart';
@@ -403,6 +405,144 @@ void main() {
     await tester.pump();
     expect(dispatches, 1);
   });
+
+  // A real page tap drives the real Dart fence and MethodChannel codec;
+  // only platform file selection and the Android worker are synthetic.
+  for (final positive in <bool>[true, false]) {
+    testWidgets('V5.8e page to channel retains custody (positive=$positive)',
+        (tester) async {
+      const channel = MethodChannel('pdf_text');
+      final messenger = TestDefaultBinaryMessengerBinding
+          .instance.defaultBinaryMessenger;
+      final draw = File('${lab.path}/draw-fixture.pdf')..writeAsStringSync('draw');
+      final sorted = File('${lab.path}/sorted-fixture.pdf')..writeAsStringSync('sorted');
+      final marker = File('${lab.path}/l1-native-inflight.json');
+      final commands = <String>[];
+      File? dualReceipt;
+      Completer<String>? completed;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final args = Map<String, dynamic>.from(call.arguments as Map);
+        if (call.method == 'verifyLabOwnerPdfPair') {
+          expect(args, {'sortedPath': sorted.path, 'drawPath': draw.path});
+          return {
+            'authority': 'LAB_OWNER_ATTESTED_BYTES_ONLY',
+            'drawSha256': LabL1DispatchFence.mayJuneDrawSha256,
+            'sortedSha256': LabL1DispatchFence.mayJuneSortedSha256,
+          };
+        }
+        expect(call.method, 'startPlatformPdfProbe');
+        final command = args['candidate'] as String;
+        final request = args['requestId'] as String;
+        commands.add(command);
+        expect(marker.existsSync(), isTrue);
+        final reservation = jsonDecode(marker.readAsStringSync()) as Map;
+        expect(reservation['request_id'], request);
+        final result = File(args['resultPath'] as String);
+        expect(result.existsSync(), isFalse);
+        if (command.startsWith('LAB_MAY_JUNE_OPEN:')) {
+          final role = command.split(':').last;
+          expect(args['path'], role == 'sorted' ? sorted.path : draw.path);
+          expect(args.containsKey('sorted_pdf_path'), isFalse);
+          result.writeAsStringSync(jsonEncode({
+            'request_id': request, 'status': 'complete',
+            'stage': 'L1_OWNER_RENDERER_OPEN_COMPLETE',
+            'role': role, 'page_count': 77000,
+            'authority': 'LAB_OWNER_ATTESTED_BYTES_ONLY',
+            'global_not_win': 'HOLD',
+          }), flush: true);
+          return true;
+        }
+        expect(command, 'LAB_MAY_JUNE_DUAL_POSITIVE:AA00000000:7');
+        expect(args['path'], draw.absolute.path);
+        expect(args['sorted_pdf_path'], sorted.absolute.path);
+        expect(reservation['candidate'], 'AA00000000');
+        final tokens = List<String>.generate(
+          50, (i) => 'AA${i.toString().padLeft(8, '0')}',
+        );
+        dualReceipt = result;
+        result.writeAsStringSync(jsonEncode({
+          'request_id': request, 'candidate': 'AA00000000', 'draw_page': 7,
+          'draw_sha256': LabL1DispatchFence.mayJuneDrawSha256,
+          'sorted_sha256': LabL1DispatchFence.mayJuneSortedSha256,
+          'status': positive ? 'complete' : 'failure',
+          'stage': positive ? 'L1_OWNER_DUAL_POSITIVE_COMPLETE' : 'L1_OWNER_DUAL_HOLD',
+          'authority': 'LAB_DIAGNOSTIC_ONLY', 'global_not_win': 'HOLD',
+          'page_count': 77000, 'draw_pages_read': 1, 'sorted_page': 8,
+          'sorted_pages_read': 17, 'draw_extraction_complete': true,
+          'sorted_extraction_complete': true,
+          'draw_tokens': tokens.reversed.toList(), 'sorted_tokens': tokens,
+        }), flush: true);
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await tester.pumpWidget(Cloud500DiagnosticApp(testHooks:
+        Cloud500DiagnosticTestHooks(
+          initialize: () async {}, labDirectory: lab,
+          pickMayJunePath: (isSorted) async => isSorted ? sorted.path : draw.path,
+          writeLog: (line) async {
+            final pending = completed;
+            if (pending != null && !pending.isCompleted &&
+                (line.contains('ACTION_OK name=') || line.contains('ACTION_FAIL name='))) {
+              pending.complete(line);
+            }
+          },
+        ),
+      ));
+      await waitForLabStatus(tester, '就緒');
+      Future<void> reveal(Finder finder) async {
+        await tester.scrollUntilVisible(finder, 180.0,
+            scrollable: find.byType(Scrollable).first);
+        await tester.pump();
+      }
+      Future<void> action(Finder finder, {bool succeeds = true}) async {
+        await reveal(finder);
+        final done = Completer<String>();
+        completed = done;
+        final line = await tester.runAsync(() async {
+          await tester.tap(finder);
+          final result = await done.future.timeout(const Duration(seconds: 8));
+          // Allow _run's finally to release its UI busy flag in the real zone.
+          await Future<void>.delayed(Duration.zero);
+          return result;
+        });
+        completed = null;
+        expect(line, contains(succeeds ? 'ACTION_OK name=' : 'ACTION_FAIL name='));
+        await tester.pump();
+      }
+      await action(find.text('選擇排序版 PDF'));
+      await action(find.text('選擇開獎順序版 PDF'));
+      await action(find.text('驗證 5–6 月雙 PDF'));
+      await action(find.text('隔離解析雙 PDF 頁數'));
+      expect(commands, ['LAB_MAY_JUNE_OPEN:sorted', 'LAB_MAY_JUNE_OPEN:draw_order']);
+      final page = find.widgetWithText(TextField, '開獎順序版指定頁（1–77000）');
+      await reveal(page);
+      await tester.enterText(page, '7');
+      final candidate = find.widgetWithText(TextField, '排序版完整10碼（AB12345678）');
+      await reveal(candidate);
+      await tester.enterText(candidate, 'AA00000000');
+      final button = find.byKey(const ValueKey<String>('lab-may-june-dual-positive-action'));
+      await reveal(button);
+      expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+      await action(button, succeeds: positive);
+      expect(commands.length, 3);
+      expect(dualReceipt?.existsSync(), isTrue);
+      expect(marker.existsSync(), !positive);
+      await reveal(button);
+      expect(tester.widget<FilledButton>(button).onPressed,
+          positive ? isNotNull : isNull);
+      if (positive) {
+        final result = find.textContaining('雙 PDF 隔離診斷候選一致 AA00000000');
+        await reveal(result);
+        expect(result, findsOneWidget);
+        expect(find.textContaining('尚非正式中獎判定／global NOT_WIN HOLD'), findsWidgets);
+      } else {
+        expect(find.textContaining('雙 PDF 隔離診斷候選一致'), findsNothing);
+        await tester.tap(button);
+        await tester.pump();
+        expect(commands.length, 3);
+      }
+    });
+  }
 
   testWidgets('unwritable Lab log cannot suppress share failure feedback', (tester) async {
     var logWritable = true;

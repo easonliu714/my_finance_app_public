@@ -31,11 +31,15 @@ void main() {
 // The production entry point always uses the original platform-backed paths.
 class Cloud500DiagnosticTestHooks {
   // The optional shorter timeout is a test seam; production retains 30 seconds.
-  const Cloud500DiagnosticTestHooks({this.initialize, this.writeLog, this.shareEvidenceBundle, this.initializationTimeout});
+  const Cloud500DiagnosticTestHooks({this.initialize, this.writeLog, this.shareEvidenceBundle, this.initializationTimeout,
+    this.labDirectory, this.pickMayJunePath});
   final Duration? initializationTimeout;
   final Future<void> Function()? initialize;
   final Future<void> Function(String)? writeLog;
   final Future<void> Function()? shareEvidenceBundle;
+  // Synthetic host fixture locations only; never inject verified state or receipts.
+  final Directory? labDirectory;
+  final Future<String?> Function(bool sorted)? pickMayJunePath;
 }
 
 class Cloud500DiagnosticApp extends StatelessWidget {
@@ -146,7 +150,11 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       } else {
         await testStartup().timeout(startupTimeout);
         if (mounted && !_initializationExpired) {
-          setState(() { _initialized = true; _status = '就緒'; });
+          setState(() {
+            _labDirectory = widget.testHooks?.labDirectory;
+            _initialized = true;
+            _status = '就緒';
+          });
         }
       }
     } catch (_) {
@@ -1024,13 +1032,15 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
         _mayJuneDrawPath = null;
       }
     });
-    final selection = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const <String>['pdf'],
-      withData: false,
-    );
+    final testPicker = widget.testHooks?.pickMayJunePath;
+    final path = testPicker != null
+        ? await testPicker(sorted)
+        : (await FilePicker.platform.pickFiles(
+            type: FileType.custom,
+            allowedExtensions: const <String>['pdf'],
+            withData: false,
+          ))?.files.single.path;
     if (!mounted) return;
-    final path = selection?.files.single.path;
     if (path == null) throw StateError('L1_OWNER_PAIR_SELECTION_CANCELLED');
     setState(() {
       if (sorted) {
