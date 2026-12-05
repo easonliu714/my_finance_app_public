@@ -1,4 +1,8 @@
-## CURRENT — 2026-12-05 16:08 Asia/Taipei | #50 V5.8e page to MethodChannel synthetic custody regression
+## CURRENT — 2026-12-05 22:36 Asia/Taipei | #50 V5.8e CI143 host-clock repair
+
+Owner-direct TEST_ONLY parent 5d66fbef75249232831a0fa578b656bdef1aac80 exact CI143 run47497743166 job145604575112 FAILURE at L1 cursor recovery regression: 77 passed/2 failed, both 8s timeout at first sorted picker tap (line512, action await line503), not native PDF. Cross-zone waiting on fake-clock Completer inside tester.runAsync is consistent with failure before any channel dispatch; replace with bounded fake-clock pumps and short real I/O yields, inspect per-action log slice, preserve positive/negative marker/receipt and channel assertions. No production source change, no timeout increase, no tests removed. Local NOT_RUN, exact successor CI required; real PDF/device/independent negative/resource HOLD. A formal sync pending. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-05 16:08 Asia/Taipei | #50 V5.8e page to MethodChannel synthetic custody regression
 
 Owner-direct SOURCE+TEST parent a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f exact CI142 run47483969570 SUCCESS job145561198279, native JVM/focused Flutter/analyze/build/signer steps passed. Add test-only fixture directory/picker seams (no injected verified flags), positive and failure actual page actions through pair verification, sequential owner-open, real Dart fence and mocked pdf_text MethodChannel; check marker before dispatch, role arguments, retained terminal and positive-only release/relock. Existing production entry uses platform-backed paths, no native or formal ledger change. Synthetic host mock is not real Android PDF evidence; local NOT_RUN, successor exact CI required (including test harness timing). #50 full real PDF/independent negative/resource/UAT HOLD. A canonical sync pending. OWNER_ACTION=NONE.
 

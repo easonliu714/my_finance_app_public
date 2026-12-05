@@ -419,7 +419,7 @@ void main() {
       final marker = File('${lab.path}/l1-native-inflight.json');
       final commands = <String>[];
       File? dualReceipt;
-      Completer<String>? completed;
+      final actionLogs = <String>[];
       messenger.setMockMethodCallHandler(channel, (call) async {
         final args = Map<String, dynamic>.from(call.arguments as Map);
         if (call.method == 'verifyLabOwnerPdfPair') {
@@ -480,11 +480,7 @@ void main() {
           initialize: () async {}, labDirectory: lab,
           pickMayJunePath: (isSorted) async => isSorted ? sorted.path : draw.path,
           writeLog: (line) async {
-            final pending = completed;
-            if (pending != null && !pending.isCompleted &&
-                (line.contains('ACTION_OK name=') || line.contains('ACTION_FAIL name='))) {
-              pending.complete(line);
-            }
+            actionLogs.add(line);
           },
         ),
       ));
@@ -496,17 +492,34 @@ void main() {
       }
       Future<void> action(Finder finder, {bool succeeds = true}) async {
         await reveal(finder);
-        final done = Completer<String>();
-        completed = done;
-        final line = await tester.runAsync(() async {
-          await tester.tap(finder);
-          final result = await done.future.timeout(const Duration(seconds: 8));
-          // Allow _run's finally to release its UI busy flag in the real zone.
-          await Future<void>.delayed(Duration.zero);
-          return result;
-        });
-        completed = null;
-        expect(line, contains(succeeds ? 'ACTION_OK name=' : 'ACTION_FAIL name='));
+        final offset = actionLogs.length;
+        // CI143: awaiting a fake-zone Completer in runAsync stalled even
+        // the first picker tap. Drive the widget clock outside runAsync,
+        // and yield briefly to real file I/O without waiting on UI futures.
+        await tester.tap(finder);
+        final wall = Stopwatch()..start();
+        String? terminal;
+        while (wall.elapsed < const Duration(seconds: 8)) {
+          await tester.pump(const Duration(milliseconds: 50));
+          await tester.runAsync(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          });
+          await tester.pump();
+          final newLogs = actionLogs.skip(offset);
+          for (final line in newLogs) {
+            if (line.contains('ACTION_OK name=') ||
+                line.contains('ACTION_FAIL name=')) {
+              terminal = line;
+              break;
+            }
+          }
+          if (terminal != null) break;
+        }
+        expect(terminal, isNotNull,
+            reason: 'Action did not finish: ${actionLogs.skip(offset).join(" | ")}');
+        expect(terminal, contains(succeeds ? 'ACTION_OK name=' : 'ACTION_FAIL name='));
+        // Drain _run's status update/finally before the next interaction.
+        await tester.pump();
         await tester.pump();
       }
       await action(find.text('選擇排序版 PDF'));
