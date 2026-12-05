@@ -803,7 +803,15 @@
         "verification": "CLOSURE_COMMENT_READ_BACK",
         "ci": null
       },
-      "source_evidence": null,
+      "source_evidence": {
+        "head": "0bf78345bdadfc9ad158be36bcd55e5a2ffcebce",
+        "ci": 43646762085,
+        "ci_conclusion": "success",
+        "closure_comment": 6890910759,
+        "scope": "OWNER_ATTESTED_SOURCE_ACCEPTED",
+        "independent_https_byte_equality": "NOT_VERIFIED",
+        "local_host_positive_comment": 6879090366
+      },
       "HOLD": null,
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Owner-attested source intake only; independent official-host parity NOT_VERIFIED",
@@ -833,15 +841,15 @@
       ],
       "dependency_mapping": "EXPLICIT #49 source predecessor; owner attestation",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "REVIEWED_SUBSET",
+      "DoD_status": "SIX_EXPLICIT_CLAUSES_MAPPED_CANDIDATE_NOT_FULL_ACCEPTANCE",
       "closure": null,
       "source_evidence": {
-        "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7432646487",
+        "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7434682391",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
-          "run": 47483969570,
+          "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
+          "run": 47497743166,
           "status": "in_progress",
           "conclusion": null
         },
@@ -871,9 +879,14 @@
           "head": "9960bd485bd0b0b8f4ded69896593f19edba136d",
           "run": 47454537794,
           "conclusion": "success"
+        },
+        "widget_ci": {
+          "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
+          "run": 47483969570,
+          "conclusion": "success"
         }
       },
-      "HOLD": "V5.8e widget presentation successor CI, complete positive page/native route, actual PDF/independent negative/resource/UAT",
+      "HOLD": "CI143 synthetic page channel, actual Android real PDF positive and independent negative/resource/UAT",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -897,10 +910,10 @@
         },
         {
           "id": "V5.8e",
-          "state": "WIDGET_PRESENTATION_SOURCE_TEST_COMMITTED_CI_PENDING",
+          "state": "PAGE_CHANNEL_SYNTHETIC_SOURCE_TEST_COMMITTED_CI_PENDING",
           "dependency": "V5.8d",
-          "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
-          "checkpoint": 7432646487
+          "head": "5d66fbef75249232831a0fa578b656bdef1aac80",
+          "checkpoint": 7434682391
         },
         {
           "id": "REAL_PDF_AND_INDEPENDENT_NEGATIVE",
@@ -908,7 +921,201 @@
           "dependency_mapping": "PENDING_FULL_SEMANTIC_GATE_REVIEW",
           "excluded": "formal production activation"
         }
-      ]
+      ],
+      "dod_crosswalk": {
+        "status": "CANDIDATE_COMPLETE_ISSUE_BODY_SIX_CLAUSES_NOT_GATE_PASS",
+        "issue_url": "https://github.com/easonliu714/my_finance_app_public/issues/50",
+        "source_updated_at": "2026-12-05T08:10:43Z",
+        "clauses": [
+          {
+            "text": "- [ ] Prerequisite distinct sorted/draw-order PDF actual full-byte SHA/size/period/tier/source authority separately pinned and verified.",
+            "nodes": [
+              "SOURCE_INTAKE",
+              "RUNTIME_SOURCE_ADMISSION"
+            ]
+          },
+          {
+            "text": "- [ ] Actual documented cloud-500 **positive** complete 10-character token independently extracted/verified from draw-order file and found with `matched=true` and correct page/text in sorted PDF.",
+            "nodes": [
+              "REAL_POSITIVE"
+            ]
+          },
+          {
+            "text": "- [ ] True **negative** independently established through exhaustive/complete official coverage proof, not merely missing among first 72 pages or an arbitrary probe; no false positive/false negative.",
+            "nodes": [
+              "INDEPENDENT_NEGATIVE"
+            ]
+          },
+          {
+            "text": "- [ ] Wrong period, wrong tier, matching prefix but different digits, first/last/cross-page boundary, failed PDF extraction, unsorted/partial source all fail closed `UNKNOWN/HOLD` rather than formal NOT_WIN.",
+            "nodes": [
+              "FAIL_CLOSED_BOUNDARIES"
+            ]
+          },
+          {
+            "text": "- [ ] Bounded Android performance benchmark: page-open counts, latency, PSS/RSS and process-exit/retry; regression under app kill/timeout/rollback; exact HEAD CI Native/Flutter/Lab signed artifact plus Owner real-device evidence when a new APK is actually ready.",
+            "nodes": [
+              "PERFORMANCE_AND_LIFECYCLE",
+              "OWNER_DEVICE_RELEASE_EVIDENCE"
+            ]
+          },
+          {
+            "text": "- [ ] Close only with exact SHA, source/Oracle sample details sanitized, CI and owner evidence; link further production integration Gate. Keep formal C500 Scheme C deferred, no automatic transaction or global NOT_WIN claim.",
+            "nodes": [
+              "ISSUE50_CLOSURE"
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "SOURCE_INTAKE",
+            "depends_on": [],
+            "state": "OWNER_ATTESTED_ACCEPTED",
+            "issue": 49,
+            "evidence": {
+              "comment": 6890910759,
+              "ci": 43646762085,
+              "head": "0bf78345bdadfc9ad158be36bcd55e5a2ffcebce"
+            },
+            "limits": "independent official HTTPS byte equality NOT_VERIFIED; runtime admission separate"
+          },
+          {
+            "id": "RUNTIME_SOURCE_ADMISSION",
+            "depends_on": [
+              "SOURCE_INTAKE"
+            ],
+            "state": "HOST_CONTRACT_SUBSET_RUNTIME_HOLD",
+            "test_indices": [
+              0,
+              5
+            ],
+            "remaining": "real Android role-pinned bytes and page count; no repeated owner upload"
+          },
+          {
+            "id": "REAL_POSITIVE",
+            "depends_on": [
+              "RUNTIME_SOURCE_ADMISSION"
+            ],
+            "state": "OFFLINE_HOST_5_OF_5_ACCEPTED_ANDROID_HOLD",
+            "evidence": {
+              "comment": 6879090366,
+              "scope": "separate PyMuPDF host evaluator only, do not republish tokens"
+            },
+            "test_indices": [
+              1,
+              2,
+              3
+            ],
+            "remaining": "actual Android independent draw-order token and sorted matched page/text"
+          },
+          {
+            "id": "INDEPENDENT_NEGATIVE",
+            "depends_on": [
+              "RUNTIME_SOURCE_ADMISSION"
+            ],
+            "state": "HOLD",
+            "test_indices": [
+              2,
+              3
+            ],
+            "remaining": "independently verified complete real coverage; sampled miss not proof"
+          },
+          {
+            "id": "FAIL_CLOSED_BOUNDARIES",
+            "depends_on": [
+              "RUNTIME_SOURCE_ADMISSION"
+            ],
+            "state": "HOST_TEST_SUBSET_RUNTIME_HOLD",
+            "test_indices": [
+              0,
+              1,
+              2,
+              3,
+              5
+            ],
+            "remaining": "actual wrong period/tier/prefix mismatch/first-last-cross-page/extraction/unsorted/partial cases; UNKNOWN/HOLD"
+          },
+          {
+            "id": "PERFORMANCE_AND_LIFECYCLE",
+            "depends_on": [
+              "RUNTIME_SOURCE_ADMISSION"
+            ],
+            "state": "HOST_LEASE_SUBSET_RUNTIME_HOLD",
+            "test_indices": [
+              1,
+              4,
+              5
+            ],
+            "remaining": "actual page counts/latency/PSS/RSS/process-exit/retry/kill/timeout/rollback"
+          },
+          {
+            "id": "OWNER_DEVICE_RELEASE_EVIDENCE",
+            "depends_on": [
+              "REAL_POSITIVE",
+              "INDEPENDENT_NEGATIVE",
+              "FAIL_CLOSED_BOUNDARIES",
+              "PERFORMANCE_AND_LIFECYCLE"
+            ],
+            "state": "HOLD",
+            "remaining": "exact HEAD CI and independently checked Lab APK/signer/version/package/permissions/ZIP/SHA and Owner UAT; no production activation"
+          },
+          {
+            "id": "ISSUE50_CLOSURE",
+            "depends_on": [
+              "OWNER_DEVICE_RELEASE_EVIDENCE"
+            ],
+            "state": "OPEN_HOLD",
+            "remaining": "sanitized exact source/CI/Owner evidence and next integration link; Scheme C deferred"
+          }
+        ],
+        "host_test_locators": [
+          {
+            "path": "packages/flutter_pdf_text/android/src/test/kotlin/me/movenext/flutter_pdf_text/LabL1MayJuneOwnerAttestedBytePairTest.kt",
+            "sha": "65d112dc97ea9638d19736388236dfd9d08e68ae",
+            "ref": "5d66fbef75249232831a0fa578b656bdef1aac80",
+            "coverage": "role/digest/length and synthetic-vs-real fail closed"
+          },
+          {
+            "path": "packages/flutter_pdf_text/android/src/test/kotlin/me/movenext/flutter_pdf_text/LabL1MayJunePlatformPositiveSessionTest.kt",
+            "sha": "1f5478536ec5d1ebf4afc2348aedc31f223e2b17",
+            "ref": "5d66fbef75249232831a0fa578b656bdef1aac80",
+            "coverage": "bounded role collectors and complete positive-only receipt"
+          },
+          {
+            "path": "packages/flutter_pdf_text/android/src/test/kotlin/me/movenext/flutter_pdf_text/LabL1MayJuneDualPdfOracleTest.kt",
+            "sha": "a67837b0bce35abb5c4c05b54b0b8e74c39f8b37",
+            "ref": "5d66fbef75249232831a0fa578b656bdef1aac80",
+            "coverage": "full10 and complete proof; synthetic negative diagnostic only"
+          },
+          {
+            "path": "packages/flutter_pdf_text/android/src/test/kotlin/me/movenext/flutter_pdf_text/LabL1MayJuneSortedSearchTest.kt",
+            "sha": "d7f34ca3877185e765dba1c1df8b665f745dc28d",
+            "ref": "5d66fbef75249232831a0fa578b656bdef1aac80",
+            "coverage": "first/middle/last and incomplete/unsorted/miss HOLD"
+          },
+          {
+            "path": "packages/flutter_pdf_text/android/src/test/kotlin/me/movenext/flutter_pdf_text/LabL1NativeProbeLeaseTest.kt",
+            "sha": "febd3895b67525a1cdba96fb659154fd407f219d",
+            "ref": "5d66fbef75249232831a0fa578b656bdef1aac80",
+            "coverage": "host lease overlap and terminal release ordering; not actual process death"
+          },
+          {
+            "path": "packages/flutter_pdf_text/android/src/test/kotlin/me/movenext/flutter_pdf_text/LabL1MayJuneDualDispatchTest.kt",
+            "sha": "87e16c41e6784e9a8cda42c87eb3f5ce46639957",
+            "ref": "5d66fbef75249232831a0fa578b656bdef1aac80",
+            "coverage": "strict command/marker/receipt and legacy isolation"
+          }
+        ],
+        "declared_subset_acyclic": true,
+        "edge_semantics": "candidate conservative acceptance dependencies, not newly authorized implementation order",
+        "parent_exact_ci": {
+          "head": "a5cd6dc7350cc7b1e7de35a1a422c0a7916f9c9f",
+          "run": 47483969570,
+          "job": 145561198279,
+          "conclusion": "success",
+          "scope": "aggregate JVM/focused Flutter, not individual raw logs or actual PDF runtime"
+        }
+      }
     },
     {
       "id": "issue51",
@@ -1045,12 +1252,16 @@
       "exact_id_set_match": true
     },
     "closure_comments_readback": 6,
-    "exact_historical_ci_metadata_verified": 4,
+    "exact_historical_ci_metadata_verified": 5,
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7432646487,
+    "latest_lab_checkpoint": 7434682391,
     "api_schema_subset_records": 16,
-    "schema_test_crosswalk_records": 7
+    "schema_test_crosswalk_records": 7,
+    "issue50_dod_clauses_mapped": 6,
+    "issue50_dod_nodes": 8,
+    "issue50_dod_edges": 10,
+    "issue50_dod_subset_acyclic": true
   }
 }
