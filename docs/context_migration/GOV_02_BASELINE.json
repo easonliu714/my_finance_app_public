@@ -167,8 +167,8 @@
     ],
     "ci": {
       "run": 47616583772,
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     "source_runtime_unchanged": true
   },

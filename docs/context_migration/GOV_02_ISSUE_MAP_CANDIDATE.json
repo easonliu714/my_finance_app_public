@@ -128,18 +128,18 @@
       "title": "Roadmap residual: debit-card pending settlement and expected debit lifecycle",
       "github_state": "open",
       "scope": "Roadmap residual: debit-card pending settlement and expected debit lifecycle",
-      "status": "UNKNOWN_FULL_GATE_COVERAGE",
+      "status": "OPEN_REVIEWED_SUBSET",
       "parent": null,
       "parent_mapping": "PENDING_OR_NOT_APPLICABLE",
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "PENDING",
+      "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": null,
+      "HOLD": "Full actual lifecycle, cancellation/failure regression and device acceptance; no inferred bank confirmation",
       "responsibility": "Existing authorization; no reassignment",
-      "NEVER_RERUN": null,
+      "NEVER_RERUN": "Existing shared-funds/available balance and explicit settlement confirmation foundation; no reimplementation",
       "Archive": {
         "commit": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
@@ -150,7 +150,85 @@
         ]
       },
       "issue_body_snapshot": "Migrated residual backlog from legacy private issue #93 on 2026-08-18.\n\n## Current-state note\nAvailable-balance/shared-funds foundations already exist in the production code and must not be reimplemented here.\n\n## Residual scope\n- Model pending debit authorization/settlement separately from posted bank balance.\n- Track expected settlement date and lifecycle: pending / confirmed / cancelled / failed.\n- Prevent double spending against already-reserved funds without silently posting a bank transaction early.\n- Require explicit user confirmation or governed evidence before final settlement write.\n- Surface pending items and reminders without inventing bank confirmation.\n\n## Acceptance\n- A debit-card purchase can reserve available funds without prematurely changing posted balance.\n- Confirmation settles exactly once.\n- Cancellation/failure releases reservation safely.\n- Existing shared-funds and account calculations do not regress.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "REVIEWED_SCOPE_AND_ACCEPTANCE_SUBSET",
+        "test_locators": [
+          {
+            "path": "test/p4_12_30_debit_card_settlement_test.dart",
+            "sha": "bc9971c5466a9f18ea5bd6c4028c0c7f728e2bab",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "expected business-day settlement; active reservation and over-capacity; confirmed terminal releases"
+          },
+          {
+            "path": "test/p4_13_0_debit_card_available_balance_snapshot_test.dart",
+            "sha": "3620d5811ae9f9f4db906f037d66ddf1ae52ee15",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "shared bank reserves, currency rounding, negative balance visible, invalid identity/amount/archived fail closed"
+          },
+          {
+            "path": "test/p4_13_1_debit_card_available_balance_read_service_test.dart",
+            "sha": "7dd910107384bf4016f2c189a6cb49e1024540ed",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "repo inputs and linked bank identity fail closed"
+          },
+          {
+            "path": "test/p4_13_2_debit_card_available_balance_panel_test.dart",
+            "sha": "ad158af7c6fbef01d2cf71434b6870b47d56898c",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "ledger/reserved/available, shared cards and over-reserved warning"
+          },
+          {
+            "path": "test/p4_13_5_explicit_debit_card_settlement_confirmation_test.dart",
+            "sha": "cd3a2f4a75918f69e54e3254314c586129f6c2c0",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "atomic transfer/status/audit, rollback, replay once, changed key rejection and immutable transfer"
+          }
+        ],
+        "aggregate_ci": {
+          "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+          "run": 47616583772,
+          "conclusion": "success",
+          "individual_test_logs": "NOT_INDIVIDUALLY_READ"
+        },
+        "nodes": [
+          {
+            "id": "PENDING_RESERVATION",
+            "state": "EXISTING_SYNTHETIC_TEST_SUBSET",
+            "remaining": "full actual purchase-to-pending persistence and posted-balance nonmutation"
+          },
+          {
+            "id": "EXPLICIT_CONFIRMATION",
+            "state": "EXISTING_SYNTHETIC_ATOMIC_IDEMPOTENT_TEST_SUBSET",
+            "depends_on": [
+              "PENDING_RESERVATION"
+            ],
+            "remaining": "actual device confirmation/correction and persisted ledger parity"
+          },
+          {
+            "id": "CANCEL_FAIL_RELEASE",
+            "state": "PARTIAL_REVIEW",
+            "depends_on": [
+              "PENDING_RESERVATION"
+            ],
+            "remaining": "exact cancellation/failure lifecycle and rollback coverage not independently verified here"
+          },
+          {
+            "id": "SHARED_FUNDS_REGRESSION",
+            "state": "EXISTING_TEST_SUBSET",
+            "remaining": "full real account and multi-currency device scope"
+          },
+          {
+            "id": "PARENT_ACCEPTANCE",
+            "state": "HOLD",
+            "depends_on": [
+              "EXPLICIT_CONFIRMATION",
+              "CANCEL_FAIL_RELEASE",
+              "SHARED_FUNDS_REGRESSION"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "issue7",
@@ -1019,8 +1097,14 @@
         "successor_ci": {
           "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
           "run": 47616371048,
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success",
+          "focused_tests": 82,
+          "startup_cases": [
+            "missing",
+            "complete",
+            "legacy"
+          ]
         },
         "work_order": 7379673525,
         "v58d_narrow_closure": {
@@ -1064,6 +1148,47 @@
           "first_failure": "first picker tap timeout before native dispatch"
         },
         "artifact_validation": {
+          "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+          "ci_run": 47616371048,
+          "job": 145977310158,
+          "artifact_id": 15974130709,
+          "expires_at": "2026-12-11T06:16:47Z",
+          "version": "0.4.146+900146",
+          "zip_sha256": "5047a83e67bf62f43f9695d2010eadd529e10267aa613c8c167502c7e42ad6b9",
+          "apk_sha256": "e9060008e31e97e69ce6b2c3a60ab05a02d958734542f2f4923b391c19b26521",
+          "scheduled": {
+            "comment": 7454310103,
+            "result_path": "docs/context_migration/evidence/CI146_scheduled_result.json",
+            "result_blob": "31958ac6416d897f729053d7907eeec26dc26786",
+            "source_reported_git_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
+            "source_reported_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207",
+            "source_independent_readback": "NOT_AVAILABLE",
+            "scope": "autonomous partial evidence, original source not retrieved; independent verification agrees"
+          },
+          "owner_direct": {
+            "script": {
+              "path": "docs/context_migration/evidence/verify_ci146_lab.py",
+              "blob": "b80b148b4887ec33f2ca9dcac44ecba041481f41",
+              "sha256": "d1f74d39d3ac46a41ac8bb6b51047c5f98e614a40e2ee9142dbf46bfd1c96ff7"
+            },
+            "result": {
+              "path": "docs/context_migration/evidence/CI146_independent_verification.json",
+              "blob": "3d3ebae0e2ade34504f3ebad9a14b9e35418c8f4",
+              "sha256": "ad20f0f6f5a0333c4e96a1b9d12eebcb97d4bb8d6cc6ac942a2a7f95da16b118"
+            },
+            "local_crypto": "PASS_EXACT_ARTIFACT",
+            "local_manifest": "PASS_EXACT_ARTIFACT",
+            "negative_tamper_wrong_pin": "REJECTED",
+            "official_local_tools": "NOT_RUN",
+            "source_local_git_blob_match": true
+          },
+          "official_ci_tools": "PASS",
+          "device_upgrade": "HOLD",
+          "actual_pdf": "HOLD",
+          "scope": "narrow exact APK static verification only; no general apksigner equivalence or production/device authorization"
+        },
+        "prior_verified_artifact_head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+        "prior_artifact_validation": {
           "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
           "ci_run": 47532430123,
           "job": 145712372946,
@@ -1091,10 +1216,9 @@
           "upgrade_device": "HOLD",
           "actual_pdf": "HOLD",
           "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
-        },
-        "prior_verified_artifact_head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc"
+        }
       },
-      "HOLD": "Exact CI146 and new artifact, real Android PDF/independent negative/resource/kill/upgrade/UAT",
+      "HOLD": "actual real PDF/independent negative/resource/process kill/upgrade/Owner device",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -1131,7 +1255,7 @@
         },
         {
           "id": "G07_STARTUP_FENCE",
-          "state": "SOURCE_TEST_COMMITTED_SUCCESSOR_PENDING",
+          "state": "SYNTHETIC_STARTUP_CI_PASS_STATIC_ARTIFACT_VERIFIED_DEVICE_HOLD",
           "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
           "checkpoint": 7452764458,
           "depends_on": [
@@ -1275,35 +1399,46 @@
               "PERFORMANCE_AND_LIFECYCLE"
             ],
             "state": "STATIC_ARTIFACT_VERIFIED_DEVICE_HOLD",
-            "remaining": "Real Android PDF, resource/kill/retry, actual device upgrade compatibility and Owner UAT; do not treat static verification as device or closure",
+            "remaining": "actual real PDF/independent negative/resource/process kill/upgrade/Owner device",
             "evidence": {
-              "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
-              "ci_run": 47532430123,
-              "job": 145712372946,
-              "artifact_id": 15937349110,
-              "expires_at": "2026-12-10T14:54:02Z",
-              "scope": "OWNER_DIRECT exact artifact offline narrow verification; not autonomous; no actual Android",
-              "zip_sha256": "f0ce583ae7b7ac29a754a286164cf93d9f8e09a3a10aefce21cbd01a4d1bf453",
-              "apk_sha256": "59b638adb097525b654b1a6580490c10cd1c2bcf60bd48f2bcece365142fa67d",
-              "script": {
-                "path": "docs/context_migration/evidence/verify_ci145_lab.py",
-                "blob": "a4af8d02ac7bd0b285ed2cc8651fa20ddf3ba83d",
-                "sha256": "d202594d92df477c34ba932e4d6e729a7c4e40d7271903d1af6ced3c542df351"
+              "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+              "ci_run": 47616371048,
+              "job": 145977310158,
+              "artifact_id": 15974130709,
+              "expires_at": "2026-12-11T06:16:47Z",
+              "version": "0.4.146+900146",
+              "zip_sha256": "5047a83e67bf62f43f9695d2010eadd529e10267aa613c8c167502c7e42ad6b9",
+              "apk_sha256": "e9060008e31e97e69ce6b2c3a60ab05a02d958734542f2f4923b391c19b26521",
+              "scheduled": {
+                "comment": 7454310103,
+                "result_path": "docs/context_migration/evidence/CI146_scheduled_result.json",
+                "result_blob": "31958ac6416d897f729053d7907eeec26dc26786",
+                "source_reported_git_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
+                "source_reported_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207",
+                "source_independent_readback": "NOT_AVAILABLE",
+                "scope": "autonomous partial evidence, original source not retrieved; independent verification agrees"
               },
-              "result": {
-                "path": "docs/context_migration/evidence/CI145_independent_verification.json",
-                "blob": "6dfaa308978988a6e4d03a7f4663202a6e65815a",
-                "sha256": "a7000525d00a9362acecc4a423d8412aeb960997c14f767b5a8602bb88d75f0d"
+              "owner_direct": {
+                "script": {
+                  "path": "docs/context_migration/evidence/verify_ci146_lab.py",
+                  "blob": "b80b148b4887ec33f2ca9dcac44ecba041481f41",
+                  "sha256": "d1f74d39d3ac46a41ac8bb6b51047c5f98e614a40e2ee9142dbf46bfd1c96ff7"
+                },
+                "result": {
+                  "path": "docs/context_migration/evidence/CI146_independent_verification.json",
+                  "blob": "3d3ebae0e2ade34504f3ebad9a14b9e35418c8f4",
+                  "sha256": "ad20f0f6f5a0333c4e96a1b9d12eebcb97d4bb8d6cc6ac942a2a7f95da16b118"
+                },
+                "local_crypto": "PASS_EXACT_ARTIFACT",
+                "local_manifest": "PASS_EXACT_ARTIFACT",
+                "negative_tamper_wrong_pin": "REJECTED",
+                "official_local_tools": "NOT_RUN",
+                "source_local_git_blob_match": true
               },
-              "version": "0.4.145+900145",
-              "local_crypto": "PASS_EXACT_ARTIFACT",
-              "local_manifest": "PASS_EXACT_ARTIFACT",
-              "negative_tamper_wrong_pin": "REJECTED",
               "official_ci_tools": "PASS",
-              "local_official_tools": "NOT_RUN",
-              "upgrade_device": "HOLD",
+              "device_upgrade": "HOLD",
               "actual_pdf": "HOLD",
-              "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
+              "scope": "narrow exact APK static verification only; no general apksigner equivalence or production/device authorization"
             }
           },
           {
@@ -1532,16 +1667,56 @@
     "latest_lab_exact_ci": {
       "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
       "run": 47616371048,
-      "status": "in_progress",
-      "conclusion": null
+      "conclusion": "success",
+      "focused_tests": 82
     },
     "latest_a_exact_ci": {
       "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
       "run": 47616583772,
-      "status": "in_progress",
-      "conclusion": null
+      "conclusion": "success"
     },
     "artifact_independent_verification": {
+      "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+      "ci_run": 47616371048,
+      "job": 145977310158,
+      "artifact_id": 15974130709,
+      "expires_at": "2026-12-11T06:16:47Z",
+      "version": "0.4.146+900146",
+      "zip_sha256": "5047a83e67bf62f43f9695d2010eadd529e10267aa613c8c167502c7e42ad6b9",
+      "apk_sha256": "e9060008e31e97e69ce6b2c3a60ab05a02d958734542f2f4923b391c19b26521",
+      "scheduled": {
+        "comment": 7454310103,
+        "result_path": "docs/context_migration/evidence/CI146_scheduled_result.json",
+        "result_blob": "31958ac6416d897f729053d7907eeec26dc26786",
+        "source_reported_git_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
+        "source_reported_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207",
+        "source_independent_readback": "NOT_AVAILABLE",
+        "scope": "autonomous partial evidence, original source not retrieved; independent verification agrees"
+      },
+      "owner_direct": {
+        "script": {
+          "path": "docs/context_migration/evidence/verify_ci146_lab.py",
+          "blob": "b80b148b4887ec33f2ca9dcac44ecba041481f41",
+          "sha256": "d1f74d39d3ac46a41ac8bb6b51047c5f98e614a40e2ee9142dbf46bfd1c96ff7"
+        },
+        "result": {
+          "path": "docs/context_migration/evidence/CI146_independent_verification.json",
+          "blob": "3d3ebae0e2ade34504f3ebad9a14b9e35418c8f4",
+          "sha256": "ad20f0f6f5a0333c4e96a1b9d12eebcb97d4bb8d6cc6ac942a2a7f95da16b118"
+        },
+        "local_crypto": "PASS_EXACT_ARTIFACT",
+        "local_manifest": "PASS_EXACT_ARTIFACT",
+        "negative_tamper_wrong_pin": "REJECTED",
+        "official_local_tools": "NOT_RUN",
+        "source_local_git_blob_match": true
+      },
+      "official_ci_tools": "PASS",
+      "device_upgrade": "HOLD",
+      "actual_pdf": "HOLD",
+      "scope": "narrow exact APK static verification only; no general apksigner equivalence or production/device authorization"
+    },
+    "account_calendar_test_crosswalk_records": 9,
+    "prior_artifact_independent_verification": {
       "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
       "ci_run": 47532430123,
       "job": 145712372946,
@@ -1570,6 +1745,6 @@
       "actual_pdf": "HOLD",
       "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
     },
-    "account_calendar_test_crosswalk_records": 9
+    "debit_settlement_test_crosswalk_records": 5
   }
 }

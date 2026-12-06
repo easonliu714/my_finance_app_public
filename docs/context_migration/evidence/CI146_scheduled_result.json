@@ -1,0 +1,18 @@
+{
+  "artifact": 15974130709,
+  "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+  "zip_sha256": "5047a83e67bf62f43f9695d2010eadd529e10267aa613c8c167502c7e42ad6b9",
+  "apk_sha256": "e9060008e31e97e69ce6b2c3a60ab05a02d958734542f2f4923b391c19b26521",
+  "zip_crc": "PASS",
+  "apk_crc": "PASS",
+  "v2": [
+    {
+      "algorithm": "0x103",
+      "chunks": 241,
+      "content_digest": "1e932971302ed82f80ea93212b04dbd825e2513ddf50a9ed632674221012db8c",
+      "certificate_sha256": "51c7fc93ef3d2a04bcd993e6e716b37949efdb74be9af7f48689cfc7ff5c3c53",
+      "signature_verified": true
+    }
+  ],
+  "verifier_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207"
+}
