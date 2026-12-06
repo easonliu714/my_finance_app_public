@@ -844,14 +844,16 @@
       "DoD_status": "SIX_EXPLICIT_CLAUSES_MAPPED_CANDIDATE_NOT_FULL_ACCEPTANCE",
       "closure": null,
       "source_evidence": {
-        "head": "48f8456e644649a0c695a9104811687a7942d3cf",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7439745718",
+        "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7439856372",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "head": "48f8456e644649a0c695a9104811687a7942d3cf",
-          "run": 47531716636,
-          "status": "in_progress",
-          "conclusion": null
+          "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+          "run": 47532430123,
+          "status": "completed",
+          "conclusion": "success",
+          "focused_tests": 79,
+          "actual_page_channel_positive_and_failure": "PASS"
         },
         "work_order": 7379673525,
         "v58d_narrow_closure": {
@@ -893,9 +895,38 @@
           "passed": 77,
           "failed": 2,
           "first_failure": "first picker tap timeout before native dispatch"
+        },
+        "artifact_validation": {
+          "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+          "ci_run": 47532430123,
+          "job": 145712372946,
+          "artifact_id": 15937349110,
+          "expires_at": "2026-12-10T14:54:02Z",
+          "scope": "OWNER_DIRECT exact artifact offline narrow verification; not autonomous; no actual Android",
+          "zip_sha256": "f0ce583ae7b7ac29a754a286164cf93d9f8e09a3a10aefce21cbd01a4d1bf453",
+          "apk_sha256": "59b638adb097525b654b1a6580490c10cd1c2bcf60bd48f2bcece365142fa67d",
+          "script": {
+            "path": "docs/context_migration/evidence/verify_ci145_lab.py",
+            "blob": "a4af8d02ac7bd0b285ed2cc8651fa20ddf3ba83d",
+            "sha256": "d202594d92df477c34ba932e4d6e729a7c4e40d7271903d1af6ced3c542df351"
+          },
+          "result": {
+            "path": "docs/context_migration/evidence/CI145_independent_verification.json",
+            "blob": "6dfaa308978988a6e4d03a7f4663202a6e65815a",
+            "sha256": "a7000525d00a9362acecc4a423d8412aeb960997c14f767b5a8602bb88d75f0d"
+          },
+          "version": "0.4.145+900145",
+          "local_crypto": "PASS_EXACT_ARTIFACT",
+          "local_manifest": "PASS_EXACT_ARTIFACT",
+          "negative_tamper_wrong_pin": "REJECTED",
+          "official_ci_tools": "PASS",
+          "local_official_tools": "NOT_RUN",
+          "upgrade_device": "HOLD",
+          "actual_pdf": "HOLD",
+          "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
         }
       },
-      "HOLD": "CI144 synthetic page-channel; actual Android real PDF positive/independent negative/resource/UAT",
+      "HOLD": "Actual Android role-pinned PDF positive, independent complete negative, resource/lifecycle, upgrade/device and UAT; no formal activation",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -919,10 +950,10 @@
         },
         {
           "id": "V5.8e",
-          "state": "CI143_FAILED_TEST_HARNESS_REPAIR_COMMITTED_CI144_PENDING",
+          "state": "SYNTHETIC_PAGE_CHANNEL_EXACT_CI_PASS_STATIC_ARTIFACT_VALIDATED_DEVICE_HOLD",
           "dependency": "V5.8d",
-          "head": "48f8456e644649a0c695a9104811687a7942d3cf",
-          "checkpoint": 7439745718
+          "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+          "checkpoint": 7439856372
         },
         {
           "id": "REAL_PDF_AND_INDEPENDENT_NEGATIVE",
@@ -1065,8 +1096,37 @@
               "FAIL_CLOSED_BOUNDARIES",
               "PERFORMANCE_AND_LIFECYCLE"
             ],
-            "state": "HOLD",
-            "remaining": "exact HEAD CI and independently checked Lab APK/signer/version/package/permissions/ZIP/SHA and Owner UAT; no production activation"
+            "state": "STATIC_ARTIFACT_VERIFIED_DEVICE_HOLD",
+            "remaining": "Real Android PDF, resource/kill/retry, actual device upgrade compatibility and Owner UAT; do not treat static verification as device or closure",
+            "evidence": {
+              "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+              "ci_run": 47532430123,
+              "job": 145712372946,
+              "artifact_id": 15937349110,
+              "expires_at": "2026-12-10T14:54:02Z",
+              "scope": "OWNER_DIRECT exact artifact offline narrow verification; not autonomous; no actual Android",
+              "zip_sha256": "f0ce583ae7b7ac29a754a286164cf93d9f8e09a3a10aefce21cbd01a4d1bf453",
+              "apk_sha256": "59b638adb097525b654b1a6580490c10cd1c2bcf60bd48f2bcece365142fa67d",
+              "script": {
+                "path": "docs/context_migration/evidence/verify_ci145_lab.py",
+                "blob": "a4af8d02ac7bd0b285ed2cc8651fa20ddf3ba83d",
+                "sha256": "d202594d92df477c34ba932e4d6e729a7c4e40d7271903d1af6ced3c542df351"
+              },
+              "result": {
+                "path": "docs/context_migration/evidence/CI145_independent_verification.json",
+                "blob": "6dfaa308978988a6e4d03a7f4663202a6e65815a",
+                "sha256": "a7000525d00a9362acecc4a423d8412aeb960997c14f767b5a8602bb88d75f0d"
+              },
+              "version": "0.4.145+900145",
+              "local_crypto": "PASS_EXACT_ARTIFACT",
+              "local_manifest": "PASS_EXACT_ARTIFACT",
+              "negative_tamper_wrong_pin": "REJECTED",
+              "official_ci_tools": "PASS",
+              "local_official_tools": "NOT_RUN",
+              "upgrade_device": "HOLD",
+              "actual_pdf": "HOLD",
+              "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
+            }
           },
           {
             "id": "ISSUE50_CLOSURE",
@@ -1265,7 +1325,7 @@
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7439745718,
+    "latest_lab_checkpoint": 7439856372,
     "api_schema_subset_records": 16,
     "schema_test_crosswalk_records": 7,
     "issue50_dod_clauses_mapped": 6,
@@ -1290,6 +1350,46 @@
           "blob": "c4916dcfcc6778ee5cc55d304348bb7468619720"
         }
       ]
+    },
+    "latest_lab_exact_ci": {
+      "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+      "run": 47532430123,
+      "conclusion": "success"
+    },
+    "latest_a_exact_ci": {
+      "head": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+      "run": 47531902649,
+      "conclusion": "success",
+      "scope": "Analyze/full Flutter/build/API35/AOT"
+    },
+    "artifact_independent_verification": {
+      "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+      "ci_run": 47532430123,
+      "job": 145712372946,
+      "artifact_id": 15937349110,
+      "expires_at": "2026-12-10T14:54:02Z",
+      "scope": "OWNER_DIRECT exact artifact offline narrow verification; not autonomous; no actual Android",
+      "zip_sha256": "f0ce583ae7b7ac29a754a286164cf93d9f8e09a3a10aefce21cbd01a4d1bf453",
+      "apk_sha256": "59b638adb097525b654b1a6580490c10cd1c2bcf60bd48f2bcece365142fa67d",
+      "script": {
+        "path": "docs/context_migration/evidence/verify_ci145_lab.py",
+        "blob": "a4af8d02ac7bd0b285ed2cc8651fa20ddf3ba83d",
+        "sha256": "d202594d92df477c34ba932e4d6e729a7c4e40d7271903d1af6ced3c542df351"
+      },
+      "result": {
+        "path": "docs/context_migration/evidence/CI145_independent_verification.json",
+        "blob": "6dfaa308978988a6e4d03a7f4663202a6e65815a",
+        "sha256": "a7000525d00a9362acecc4a423d8412aeb960997c14f767b5a8602bb88d75f0d"
+      },
+      "version": "0.4.145+900145",
+      "local_crypto": "PASS_EXACT_ARTIFACT",
+      "local_manifest": "PASS_EXACT_ARTIFACT",
+      "negative_tamper_wrong_pin": "REJECTED",
+      "official_ci_tools": "PASS",
+      "local_official_tools": "NOT_RUN",
+      "upgrade_device": "HOLD",
+      "actual_pdf": "HOLD",
+      "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
     }
   }
 }

@@ -1,0 +1,103 @@
+{
+  "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+  "ci_run": 47532430123,
+  "artifact_id": 15937349110,
+  "zip_sha256": "f0ce583ae7b7ac29a754a286164cf93d9f8e09a3a10aefce21cbd01a4d1bf453",
+  "zip_crc": "PASS",
+  "apk_sha256": "59b638adb097525b654b1a6580490c10cd1c2bcf60bd48f2bcece365142fa67d",
+  "apk_crc": "PASS",
+  "apk_bytes": 250015447,
+  "manifest": {
+    "package": "com.easonliu.cloud500diag",
+    "version_code": 900145,
+    "version_name": "0.4.145",
+    "permissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+      "android.permission.INTERNET",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.VIBRATE",
+      "com.easonliu.cloud500diag.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "sdk": [
+      {
+        "minSdkVersion": 24,
+        "targetSdkVersion": 36
+      }
+    ],
+    "services": [
+      {
+        "name": "com.google.android.gms.metadata.ModuleDependencies",
+        "process": null,
+        "exported": false,
+        "foregroundServiceType": null
+      },
+      {
+        "name": "com.baseflow.geolocator.GeolocatorLocationService",
+        "process": null,
+        "exported": false,
+        "foregroundServiceType": 8
+      },
+      {
+        "name": "androidx.camera.core.impl.MetadataHolderService",
+        "process": null,
+        "exported": false,
+        "foregroundServiceType": null
+      },
+      {
+        "name": "com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+        "process": null,
+        "exported": false,
+        "foregroundServiceType": null
+      },
+      {
+        "name": "me.movenext.flutter_pdf_text.PdfiumCandidateWorkerService",
+        "process": ":pdfium_candidate_worker",
+        "exported": false,
+        "foregroundServiceType": 1
+      },
+      {
+        "name": "me.movenext.flutter_pdf_text.PlatformPdfProbeService",
+        "process": ":platform_pdf_probe",
+        "exported": false,
+        "foregroundServiceType": null
+      },
+      {
+        "name": "me.movenext.flutter_pdf_text.PdfiumOpenProbeService",
+        "process": ":pdfium_open_probe",
+        "exported": false,
+        "foregroundServiceType": null
+      },
+      {
+        "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+        "process": null,
+        "exported": false,
+        "foregroundServiceType": null
+      },
+      {
+        "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+        "process": null,
+        "exported": false,
+        "foregroundServiceType": null
+      }
+    ],
+    "required_hardware": []
+  },
+  "v2": {
+    "algorithm": "RSA_PKCS1_SHA256_0x103",
+    "signer_sha256": "51c7fc93ef3d2a04bcd993e6e716b37949efdb74be9af7f48689cfc7ff5c3c53",
+    "chunks": 241,
+    "content_digest_sha256": "e5586e360f715c0470b9afd2e34f6300dc191727d0b6c9cf8e255beab55cd002",
+    "signed_trailing_hex": "00000000",
+    "signed_data_sha256": "888a73f890243cdfad6eb99cf32e7f3d112fb62b82bc4aa3abdb7aadfd62fe51",
+    "signature_verified": true,
+    "signing_block_start": 249936225
+  },
+  "negative_content_tamper": "REJECTED",
+  "negative_wrong_pin": "REJECTED",
+  "official_local_apksigner": "NOT_RUN",
+  "device_upgrade": "HOLD",
+  "actual_android_pdf": "HOLD",
+  "production_activation": false
+}
