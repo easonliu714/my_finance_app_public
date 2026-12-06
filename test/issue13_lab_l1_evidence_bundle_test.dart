@@ -327,6 +327,11 @@ void main() {
           find.text('LAB_INIT_HOLD').evaluate().isNotEmpty) {
         fail('Lab initialization entered HOLD instead of $status');
       }
+      // Fixture-backed startup now exercises the real durable fence.
+      // Yield to filesystem I/O without awaiting widget-zone futures.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      });
     }
     expect(find.text(status), findsOneWidget);
   }
@@ -562,6 +567,97 @@ void main() {
         await tester.pump();
         expect(commands.length, 3);
       }
+    });
+  }
+
+  // G07: actual new page state over a retained on-disk reservation.
+  // This models UI restart, not Android process kill or APK upgrade.
+  for (final scenario in <String>['missing', 'complete', 'legacy']) {
+    testWidgets('G07 startup reconciles retained fence ($scenario)',
+        (tester) async {
+      const channel = MethodChannel('pdf_text');
+      const request = '1234567890123456';
+      const candidate = 'AA00000000';
+      final marker = File('${lab.path}/l1-native-inflight.json');
+      final receipt = File('${lab.path}/platform_probe_$request.json');
+      final cursor = File('${lab.path}/l1-next-page.txt');
+      cursor.writeAsStringSync('73\n', flush: true);
+      await tester.runAsync(() async {
+        final fence = LabL1DispatchFence(lab);
+        if (scenario == 'legacy') {
+          await fence.begin(
+            firstPage: 73, requestId: request,
+            pdfSha256: LabL1EvidenceBundle.officialSha256,
+          );
+        } else {
+          await fence.beginDualPositive(
+            candidate: candidate, drawPage: 7, requestId: request,
+          );
+        }
+        if (scenario == 'complete') {
+          final tokens = List<String>.generate(
+            50, (i) => 'AA${i.toString().padLeft(8, '0')}',
+          );
+          await receipt.writeAsString(jsonEncode({
+            'request_id': request, 'candidate': candidate, 'draw_page': 7,
+            'draw_sha256': LabL1DispatchFence.mayJuneDrawSha256,
+            'sorted_sha256': LabL1DispatchFence.mayJuneSortedSha256,
+            'status': 'complete', 'stage': 'L1_OWNER_DUAL_POSITIVE_COMPLETE',
+            'authority': 'LAB_DIAGNOSTIC_ONLY', 'global_not_win': 'HOLD',
+            'page_count': 77000, 'draw_pages_read': 1, 'sorted_page': 8,
+            'sorted_pages_read': 17, 'draw_extraction_complete': true,
+            'sorted_extraction_complete': true,
+            'draw_tokens': tokens.reversed.toList(), 'sorted_tokens': tokens,
+          }), flush: true);
+        }
+      });
+      final originalMarker = marker.readAsBytesSync();
+      final originalReceipt = receipt.existsSync() ? receipt.readAsBytesSync() : null;
+      final messenger = TestDefaultBinaryMessengerBinding
+          .instance.defaultBinaryMessenger;
+      var calls = 0;
+      messenger.setMockMethodCallHandler(channel, (_) async {
+        calls++;
+        throw StateError('Unexpected startup channel dispatch');
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await tester.pumpWidget(Cloud500DiagnosticApp(testHooks:
+        Cloud500DiagnosticTestHooks(initialize: () async {}, labDirectory: lab),
+      ));
+      final held = scenario != 'complete';
+      await waitForLabStatus(tester, held ? 'L1_NATIVE_RECOVERY_HOLD' : '就緒');
+      expect(find.text(held ? '就緒' : 'L1_NATIVE_RECOVERY_HOLD'), findsNothing);
+      expect(marker.existsSync(), held);
+      if (held) {
+        expect(marker.readAsBytesSync(), originalMarker);
+      } else {
+        expect(receipt.readAsBytesSync(), originalReceipt);
+      }
+      expect(cursor.readAsStringSync(), '73\n');
+      final banner = find.byKey(const ValueKey<String>('lab-startup-fence-hold'));
+      if (held) {
+        await tester.scrollUntilVisible(banner, 180.0,
+            scrollable: find.byType(Scrollable).first);
+        await tester.pump();
+        expect(banner, findsOneWidget);
+      }
+      final open = find.widgetWithText(FilledButton, '隔離解析雙 PDF 頁數');
+      await tester.scrollUntilVisible(open, 180.0,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(open).onPressed, isNull);
+      final dual = find.byKey(const ValueKey<String>('lab-may-june-dual-positive-action'));
+      await tester.scrollUntilVisible(dual, 180.0,
+          scrollable: find.byType(Scrollable).first);
+      await Scrollable.ensureVisible(tester.element(dual), alignment: 0.5);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(dual).onPressed, isNull);
+      expect(dual.hitTestable(), findsOneWidget);
+      await tester.tap(dual);
+      await tester.pump();
+      expect(calls, 0);
+      expect(find.textContaining('雙 PDF 隔離診斷候選一致'), findsNothing);
+      if (held) expect(marker.readAsBytesSync(), originalMarker);
     });
   }
 

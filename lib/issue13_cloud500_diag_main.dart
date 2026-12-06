@@ -109,6 +109,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   bool _mayJunePairVerified = false;
   bool _mayJuneOpenVerified = false;
   bool _mayJuneProbeUnresolved = false;
+  bool _startupFenceHold = false;
   bool _busy = false;
   bool _initialized = false;
   bool _initializationExpired = false;
@@ -148,14 +149,20 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       if (testStartup == null) {
         await _initialize().timeout(startupTimeout);
       } else {
-        await testStartup().timeout(startupTimeout);
-        if (mounted && !_initializationExpired) {
-          setState(() {
-            _labDirectory = widget.testHooks?.labDirectory;
-            _initialized = true;
-            _status = '就緒';
-          });
-        }
+        await (() async {
+          await testStartup();
+          final lab = widget.testHooks?.labDirectory;
+          final held = lab != null && await _reconcileStartupFence(lab);
+          if (mounted && !_initializationExpired) {
+            setState(() {
+              _labDirectory = lab;
+              _startupFenceHold = held;
+              _mayJuneProbeUnresolved = held;
+              _initialized = true;
+              _status = held ? 'L1_NATIVE_RECOVERY_HOLD' : '就緒';
+            });
+          }
+        })().timeout(startupTimeout);
       }
     } catch (_) {
       _initializationExpired = true;
@@ -192,24 +199,36 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     await _log('LAB_DIR=${lab.path}');
     await _log('EXPECTED_SHA256=$_expectedSha256');
     await _log('EXPECTED_BYTES=$_expectedBytes');
-    // A prior UI may have died after the native renderer closed but before
-    // consuming its terminal receipt. Reconcile before enabling actions;
-    // never restore pair verification or automatically dispatch a new task.
-    try {
-      if (await LabL1DispatchFence(lab).recoverOwnerOpen()) {
-        await _log('L1_OWNER_OPEN_TERMINAL_RECOVERED global_not_win=HOLD');
-      }
-    } on StateError {
-      await _log('L1_OWNER_OPEN_RECOVERY_HOLD');
-    }
+    // Reconcile before enabling actions; never restore a verified session
+    // or automatically dispatch a new task on restart.
+    final held = await _reconcileStartupFence(lab);
     if (await pdf.exists()) {
       await _log('LOCAL_PDF_PRESENT path=${pdf.path} bytes=${await pdf.length()}');
     }
     if (mounted && !_initializationExpired) {
       setState(() {
+        _startupFenceHold = held;
+        _mayJuneProbeUnresolved = held;
         _initialized = true;
-        _status = '就緒';
+        _status = held ? 'L1_NATIVE_RECOVERY_HOLD' : '就緒';
       });
+    }
+  }
+
+  // Use the same durable fence on production startup and fixture startup.
+  // Legacy V1 is not consumed by recoverOwnerOpen; requireClear also
+  // identifies that retained marker without deleting or interpreting it.
+  Future<bool> _reconcileStartupFence(Directory lab) async {
+    final fence = LabL1DispatchFence(lab);
+    try {
+      if (await fence.recoverOwnerOpen()) {
+        await _log('L1_OWNER_OPEN_TERMINAL_RECOVERED global_not_win=HOLD');
+      }
+      await fence.requireClear();
+      return false;
+    } on StateError {
+      await _log('L1_OWNER_OPEN_RECOVERY_HOLD');
+      return true;
     }
   }
 
@@ -1265,6 +1284,12 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   Widget build(BuildContext context) {
     final buttons = <Widget>[
       const Text('115-05-06 官方雙 PDF（僅來源驗證，尚未對獎）'),
+      if (_startupFenceHold)
+        const Text(
+          '上次 Native 派送尚未解除 HOLD；保留證據，請勿重複派送。'
+          '重新啟動後仍須核對終態，不代表可自動解除。',
+          key: ValueKey<String>('lab-startup-fence-hold'),
+        ),
       OutlinedButton(
         onPressed: _actionsDisabled ? null : () => _run(
           '選擇 5–6 月排序版 PDF', () => _pickMayJunePdf(sorted: true)),
