@@ -14,7 +14,7 @@
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "REVIEWED_SUBSET",
+      "DoD_status": "PARTIAL_SOURCE_TEST_OWNER_CROSSWALK",
       "closure": null,
       "source_evidence": {
         "accepted_slices": [
@@ -36,7 +36,61 @@
         ]
       },
       "issue_body_snapshot": "Migrated residual backlog from legacy private `my_finance_app` issue #16 on 2026-08-18.\n\n## Goal\nPreserve only the still-relevant account browsing UX work after the public-source migration.\n\n## Scope\n- Account detail year/month summaries should follow the first visible transaction period rather than stay fixed to the current system month.\n- Account list should support collapsible grouping by account type where this remains useful.\n- Group summaries must use clear balance/net semantics, especially for credit-card, loan, investment and multi-currency accounts.\n- Preserve existing account, credit-card and loan behavior already implemented; do not reintroduce obsolete Phase 2 model work.\n\n## Acceptance\n- Scrolling historical account detail updates the summary period deterministically.\n- Account grouping does not change account balances or transaction semantics.\n- Multi-currency and liability semantics remain explicit.\n- Analyze, full tests and device UX regression pass.\n\n## Migration note\nThis is a residual rewrite, not a verbatim copy of the legacy issue. Completed credit-card/loan model work is intentionally excluded.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "REVIEWED_SCOPE_AND_ACCEPTANCE_SUBSET",
+        "test_locators": [
+          {
+            "path": "test/account_detail_visible_period_b1_widget_test.dart",
+            "sha": "76f81f9ba7daf92b30b17ca16cc345cf477298b5",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "period-bound summary; 360px large-text Dec/Jan reverse scroll; reused empty route; all enumerated account types; ledger detail"
+          },
+          {
+            "path": "test/account_group_balance_semantics_test.dart",
+            "sha": "633fec3620314c233a04cc10f77418ea73676eb5",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "asset versus net worth, credit/loan/investment booked semantics, currency reference not live quote"
+          }
+        ],
+        "aggregate_ci": {
+          "head": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+          "run": 47531902649,
+          "conclusion": "success",
+          "individual_test_logs": "NOT_INDIVIDUALLY_READ"
+        },
+        "owner_evidence": [
+          6147519708,
+          6150686494,
+          6158691917
+        ],
+        "nodes": [
+          {
+            "id": "VISIBLE_PERIOD",
+            "state": "NARROW_OWNER_PASS_PLUS_EXISTING_SYNTHETIC_ROLLOVER",
+            "remaining": "Same-month repeated scrolling, complete real-device rollover/switching regression; no redoing accepted compact geometry/full year label"
+          },
+          {
+            "id": "ACCOUNT_GROUPING",
+            "state": "NARROW_OWNER_PASS",
+            "remaining": "Remaining account types and nonmutating grouping behavior, no duplicate redesign"
+          },
+          {
+            "id": "BALANCE_CURRENCY_LIABILITY",
+            "state": "EXISTING_TEST_SUBSET",
+            "remaining": "All types, multi-currency and liability semantics on device; preserve ledger"
+          },
+          {
+            "id": "FULL_DEVICE_REGRESSION",
+            "state": "HOLD",
+            "depends_on": [
+              "VISIBLE_PERIOD",
+              "ACCOUNT_GROUPING",
+              "BALANCE_CURRENCY_LIABILITY"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "issue5",
@@ -515,9 +569,17 @@
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "REVIEWED_SUBSET",
+      "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
-      "source_evidence": null,
+      "source_evidence": {
+        "narrow_b237": {
+          "issue": 51,
+          "comment": 6854424761,
+          "head": "9f021e3341559d894c80e08f59f7665a586b57a9",
+          "ci": 43160299444,
+          "scope": "internal code/test/CI only"
+        }
+      },
       "HOLD": null,
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Freeze accepted scope Roadmap L85",
@@ -531,7 +593,114 @@
         ]
       },
       "issue_body_snapshot": "Migrated from legacy private issue #608 on 2026-08-18.\n\n## Goal\nKeep official Taiwan business-day data current without guessing unpublished holidays.\n\n## Authority\nUse only official HTTPS data from the Directorate-General of Personnel Administration or an approved official government open-data mirror.\n\n## Scope\n- On first foreground launch on/after the first business day of December, check for the next-year official package.\n- Download to staging, validate full 365/366-day continuity, duplicates, explicit workday/holiday states, makeup workdays, revision/source and SHA-256.\n- Install transactionally and preserve previous revision for rollback/audit.\n- On network/source/parser/integrity failure, keep current package unchanged.\n- Provide manual official-CSV import using the same validation path.\n- Missing year returns an explicit not-installed state; weekend-only approximation may only be labeled as an estimate.\n\n## Acceptance\nIdempotent annual trigger, malformed/wrong-year/lower-revision/checksum rejection, transactional rollback, manual recovery and cross-year calculations all have tests.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "REVIEWED_SCOPE_AND_ACCEPTANCE_SUBSET",
+        "test_locators": [
+          {
+            "path": "test/features/transaction/taiwan_business_calendar_annual_check_receipt_test.dart",
+            "sha": "76ad1f1bc51fdc735660726e561525916ed9f414",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "same Taipei day, digest/year/tampered/corrupt receipt and B2.37 UTC strictness"
+          },
+          {
+            "path": "test/features/transaction/taiwan_business_calendar_annual_source_check_test.dart",
+            "sha": "52756c40212bba872a4fd78b06ada7a8fdf9f493",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "no constructor GET, corrupt/oversized and stalled bounded stream"
+          },
+          {
+            "path": "test/features/transaction/taiwan_business_calendar_foreground_notice_test.dart",
+            "sha": "98a321e57ed178a6bdb432f9e079bca6f98c4f6b",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "manual foreground check, idempotence, digest/revision/day change and no auto GET/writes"
+          },
+          {
+            "path": "test/features/transaction/taiwan_business_calendar_pinned_116_install_test.dart",
+            "sha": "7b2692bd51b556d35dceffdc766c045747dc6758",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "explicit consent and pinned source required"
+          },
+          {
+            "path": "test/taiwan_business_calendar_csv_import_test.dart",
+            "sha": "7747bc616b445afd6b4dd2ca3864a250b1f48e99",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "365/366 continuity, malformed/duplicate/host/UTF8 rejection, manual rollback"
+          },
+          {
+            "path": "test/taiwan_business_calendar_package_service_test.dart",
+            "sha": "ccc8071cdc35edd30e3195d75eb03a3a7c17f2e4",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "transactional install/revisions/idempotence/forgery/metadata tamper/concurrent LKG and rollback"
+          },
+          {
+            "path": "test/p4_12_32_taiwan_business_calendar_test.dart",
+            "sha": "5bd0c0a74cfc1ba7d7f5d45bb5c70217443c3130",
+            "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+            "coverage": "cross-year business-day/holiday and unsupported range fail closed"
+          }
+        ],
+        "aggregate_ci": {
+          "head": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+          "run": 47531902649,
+          "conclusion": "success",
+          "individual_test_logs": "NOT_INDIVIDUALLY_READ"
+        },
+        "nodes": [
+          {
+            "id": "ANNUAL_FOREGROUND",
+            "state": "EXISTING_MANUAL_NOTICE_READONLY_TESTS",
+            "remaining": "Compare original annual trigger with later explicit-user action contract; no unattended GET or authority change"
+          },
+          {
+            "id": "OFFICIAL_STAGE_VALIDATION",
+            "state": "EXISTING_HOST_TEST_SUBSET",
+            "remaining": "Live official source/current-year/next-year provenance and revisions; no guessed holidays"
+          },
+          {
+            "id": "TRANSACTIONAL_INSTALL_LKG",
+            "state": "EXISTING_HOST_TEST_SUBSET",
+            "depends_on": [
+              "OFFICIAL_STAGE_VALIDATION"
+            ],
+            "remaining": "Actual complete installed revision and recovery; no production DB writes here"
+          },
+          {
+            "id": "MANUAL_CSV_RECOVERY",
+            "state": "EXISTING_HOST_TEST_SUBSET",
+            "depends_on": [
+              "OFFICIAL_STAGE_VALIDATION"
+            ],
+            "remaining": "Explicit Owner acceptance when needed"
+          },
+          {
+            "id": "CROSS_YEAR_CALCULATION",
+            "state": "EXISTING_HOST_TEST_SUBSET",
+            "depends_on": [
+              "TRANSACTIONAL_INSTALL_LKG"
+            ],
+            "remaining": "Actual installed authority and signed-device regression"
+          },
+          {
+            "id": "B2.37",
+            "state": "NARROW_INTERNAL_CLOSED",
+            "issue": 51,
+            "evidence_comment": 6854424761,
+            "ci": 43160299444
+          },
+          {
+            "id": "FULL_PARENT_ACCEPTANCE",
+            "state": "HOLD",
+            "depends_on": [
+              "ANNUAL_FOREGROUND",
+              "TRANSACTIONAL_INSTALL_LKG",
+              "MANUAL_CSV_RECOVERY",
+              "CROSS_YEAR_CALCULATION",
+              "B2.37"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "issue20",
@@ -844,16 +1013,14 @@
       "DoD_status": "SIX_EXPLICIT_CLAUSES_MAPPED_CANDIDATE_NOT_FULL_ACCEPTANCE",
       "closure": null,
       "source_evidence": {
-        "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7439856372",
+        "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7452764458",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
-          "run": 47532430123,
-          "status": "completed",
-          "conclusion": "success",
-          "focused_tests": 79,
-          "actual_page_channel_positive_and_failure": "PASS"
+          "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+          "run": 47616371048,
+          "status": "in_progress",
+          "conclusion": null
         },
         "work_order": 7379673525,
         "v58d_narrow_closure": {
@@ -924,9 +1091,10 @@
           "upgrade_device": "HOLD",
           "actual_pdf": "HOLD",
           "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
-        }
+        },
+        "prior_verified_artifact_head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc"
       },
-      "HOLD": "Actual Android role-pinned PDF positive, independent complete negative, resource/lifecycle, upgrade/device and UAT; no formal activation",
+      "HOLD": "Exact CI146 and new artifact, real Android PDF/independent negative/resource/kill/upgrade/UAT",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -960,6 +1128,16 @@
           "state": "HOLD",
           "dependency_mapping": "PENDING_FULL_SEMANTIC_GATE_REVIEW",
           "excluded": "formal production activation"
+        },
+        {
+          "id": "G07_STARTUP_FENCE",
+          "state": "SOURCE_TEST_COMMITTED_SUCCESSOR_PENDING",
+          "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+          "checkpoint": 7452764458,
+          "depends_on": [
+            "V5.8e"
+          ],
+          "excluded": "actual Android kill/upgrade/resources and real PDF evidence"
         }
       ],
       "dod_crosswalk": {
@@ -1325,7 +1503,7 @@
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7439856372,
+    "latest_lab_checkpoint": 7452764458,
     "api_schema_subset_records": 16,
     "schema_test_crosswalk_records": 7,
     "issue50_dod_clauses_mapped": 6,
@@ -1333,34 +1511,35 @@
     "issue50_dod_edges": 10,
     "issue50_dod_subset_acyclic": true,
     "latest_canonical_sync": {
-      "head": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
-      "checkpoint": 7439772642,
+      "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+      "checkpoint": 7452793577,
       "old_locators_preserved": true,
       "new_current_locators": [
         {
           "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
           "start": 11,
           "end": 20,
-          "blob": "ab9a8f3e287403d424957ca5df8409d46c8298fc"
+          "blob": "034576b8c364450cebbd1c317fe18553d8d17e4a"
         },
         {
           "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
           "start": 1,
           "end": 10,
-          "blob": "c4916dcfcc6778ee5cc55d304348bb7468619720"
+          "blob": "c4cc77a363bb3713d46f2fe173e6c71144de067a"
         }
       ]
     },
     "latest_lab_exact_ci": {
-      "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
-      "run": 47532430123,
-      "conclusion": "success"
+      "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
+      "run": 47616371048,
+      "status": "in_progress",
+      "conclusion": null
     },
     "latest_a_exact_ci": {
-      "head": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
-      "run": 47531902649,
-      "conclusion": "success",
-      "scope": "Analyze/full Flutter/build/API35/AOT"
+      "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+      "run": 47616583772,
+      "status": "in_progress",
+      "conclusion": null
     },
     "artifact_independent_verification": {
       "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
@@ -1390,6 +1569,7 @@
       "upgrade_device": "HOLD",
       "actual_pdf": "HOLD",
       "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
-    }
+    },
+    "account_calendar_test_crosswalk_records": 9
   }
 }
