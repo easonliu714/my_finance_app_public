@@ -98,16 +98,16 @@
       "title": "Backlog: account and merchant selectors with favorites and grouping",
       "github_state": "open",
       "scope": "Backlog: account and merchant selectors with favorites and grouping",
-      "status": "UNKNOWN_FULL_GATE_COVERAGE",
+      "status": "OPEN_REVIEWED_SUBSET",
       "parent": null,
       "parent_mapping": "PENDING_OR_NOT_APPLICABLE",
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "PENDING",
+      "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": null,
+      "HOLD": "Favorites/recents implementation and transfer selector tests not yet crosswalked; large-list device UX HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -120,7 +120,63 @@
         ]
       },
       "issue_body_snapshot": "Migrated residual backlog from legacy private issues #85 and #86 on 2026-08-18.\n\n## Goal\nImprove high-frequency selection UX without changing underlying account or merchant authority.\n\n## Scope\n- Frequently used accounts and merchants may appear in a clearly labeled favorites/recent section.\n- Accounts remain grouped by meaningful account type.\n- Merchant list remains complete; favorites are only a presentation aid.\n- Transfer source/destination selectors must not regress.\n- Any learned/pinned ordering remains local-first and reversible.\n\n## Acceptance\n- Favorites never hide or duplicate canonical entities.\n- Selection writes the same stable account/merchant identifier as today.\n- Transfer and regular transaction selectors pass regression tests.\n- Device UX remains usable with large lists.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "REVIEWED_SCOPE_AND_ACCEPTANCE_SUBSET",
+        "issue_scope": "https://github.com/easonliu714/my_finance_app_public/issues/5",
+        "test_locators": [
+          {
+            "path": "test/p4_20_4_461_transaction_merchant_choice_catalog_test.dart",
+            "sha": "47085d4a984cebc080d6060c9d1510aaf4de2f3b",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "canonical merchant choice projection, recognized binding visible, read-only no formal write"
+          },
+          {
+            "path": "test/p4_19_8_invoice_transaction_entry_boundary_test.dart",
+            "sha": "c6286c176fe2a03b1d1245eb9f900fd520415455",
+            "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+            "coverage": "static explicit-save and stable identity lookup before formal insert; not complete selector regression"
+          }
+        ],
+        "aggregate_ci": {
+          "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+          "run": 47616583772,
+          "conclusion": "success",
+          "individual_test_logs": "NOT_INDIVIDUALLY_READ"
+        },
+        "nodes": [
+          {
+            "id": "CANONICAL_ENTITY_PROJECTION",
+            "state": "EXISTING_MERCHANT_CATALOG_TEST_SUBSET",
+            "remaining": "Account grouping, duplicate/hide prevention and full merchant catalog UI"
+          },
+          {
+            "id": "STABLE_SELECTION_IDENTITY",
+            "state": "EXISTING_ENTRY_BOUNDARY_STATIC_TEST_SUBSET",
+            "remaining": "Real account and merchant selector stable ID assertions"
+          },
+          {
+            "id": "LOCAL_FAVORITES_RECENTS",
+            "state": "UNKNOWN_REQUIRES_SOURCE_CROSSWALK",
+            "remaining": "Find actual local reversible ordering, do not implement duplicates"
+          },
+          {
+            "id": "TRANSFER_AND_REGULAR_SELECTOR_REGRESSION",
+            "state": "HOLD",
+            "remaining": "Actual selector tests not identified; transfer migration smoke is not selector coverage"
+          },
+          {
+            "id": "DEVICE_LARGE_LIST_ACCEPTANCE",
+            "state": "HOLD",
+            "depends_on": [
+              "CANONICAL_ENTITY_PROJECTION",
+              "STABLE_SELECTION_IDENTITY",
+              "LOCAL_FAVORITES_RECENTS",
+              "TRANSFER_AND_REGULAR_SELECTOR_REGRESSION"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "issue6",
@@ -1091,20 +1147,14 @@
       "DoD_status": "SIX_EXPLICIT_CLAUSES_MAPPED_CANDIDATE_NOT_FULL_ACCEPTANCE",
       "closure": null,
       "source_evidence": {
-        "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
-        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7452764458",
+        "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+        "checkpoint": "https://github.com/easonliu714/my_finance_app_public/issues/50#issuecomment-7468930416",
         "prior_channel_ci": 47141758483,
         "successor_ci": {
-          "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
-          "run": 47616371048,
-          "status": "completed",
-          "conclusion": "success",
-          "focused_tests": 82,
-          "startup_cases": [
-            "missing",
-            "complete",
-            "legacy"
-          ]
+          "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+          "run": 47729433356,
+          "status": "in_progress",
+          "conclusion": null
         },
         "work_order": 7379673525,
         "v58d_narrow_closure": {
@@ -1162,8 +1212,12 @@
             "result_blob": "31958ac6416d897f729053d7907eeec26dc26786",
             "source_reported_git_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
             "source_reported_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207",
-            "source_independent_readback": "NOT_AVAILABLE",
-            "scope": "autonomous partial evidence, original source not retrieved; independent verification agrees"
+            "source_independent_readback": "EXACT_BLOB_AND_COMMIT_VERIFIED",
+            "scope": "autonomous persistence completed; original source retrieved, no new validation or runtime change; reported source SHA256 not independently recomputed this round",
+            "source_path": "docs/context_migration/evidence/verify_ci146_scheduled.py",
+            "source_commit": "1e24c5e8ee60d2c7cd3967c19d45fdafaea42ddd",
+            "blob_checkpoint": 7458913445,
+            "commit_checkpoint": 7466031501
           },
           "owner_direct": {
             "script": {
@@ -1187,7 +1241,7 @@
           "actual_pdf": "HOLD",
           "scope": "narrow exact APK static verification only; no general apksigner equivalence or production/device authorization"
         },
-        "prior_verified_artifact_head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
+        "prior_verified_artifact_head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
         "prior_artifact_validation": {
           "head": "ab4a41f968b74bbaeffec18a5fbe90bfb490dffc",
           "ci_run": 47532430123,
@@ -1218,7 +1272,7 @@
           "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
         }
       },
-      "HOLD": "actual real PDF/independent negative/resource/process kill/upgrade/Owner device",
+      "HOLD": "Exact successor CI147/new artifact static checks, actual real PDF/independent negative/resource/process kill/upgrade/Owner device",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Accepted #49 source pair and V5.8d narrow code/host CI unless new counterevidence; accepted July-August cursor unchanged",
       "Archive": {
@@ -1262,6 +1316,16 @@
             "V5.8e"
           ],
           "excluded": "actual Android kill/upgrade/resources and real PDF evidence"
+        },
+        {
+          "id": "G06_G07_RESOURCE_OBSERVATION",
+          "state": "SOURCE_TEST_COMMITTED_SUCCESSOR_PENDING",
+          "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+          "checkpoint": 7468930416,
+          "depends_on": [
+            "G07_STARTUP_FENCE"
+          ],
+          "excluded": "real Android metrics, process exit, negative coverage and UAT"
         }
       ],
       "dod_crosswalk": {
@@ -1382,13 +1446,21 @@
             "depends_on": [
               "RUNTIME_SOURCE_ADMISSION"
             ],
-            "state": "HOST_LEASE_SUBSET_RUNTIME_HOLD",
+            "state": "RESOURCE_OBSERVATION_SOURCE_TEST_COMMITTED_CI_PENDING",
             "test_indices": [
               1,
               4,
               5
             ],
-            "remaining": "actual page counts/latency/PSS/RSS/process-exit/retry/kill/timeout/rollback"
+            "remaining": "Actual Android role/page attempt and session/cleanup samples, elapsed and PSS/RSS including instrumentation overhead; actual kill/retry/timeout/process exit/upgrade; complete independent negative coverage",
+            "new_evidence": {
+              "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+              "checkpoint": 7468930416,
+              "source": "PlatformPdfProbeService.kt and LabL1NativeMemoryEvidence.kt",
+              "test": "LabL1NativeMemoryEvidenceTest.kt",
+              "ci_run": 47729433356,
+              "ci_status": "in_progress"
+            }
           },
           {
             "id": "OWNER_DEVICE_RELEASE_EVIDENCE",
@@ -1398,8 +1470,8 @@
               "FAIL_CLOSED_BOUNDARIES",
               "PERFORMANCE_AND_LIFECYCLE"
             ],
-            "state": "STATIC_ARTIFACT_VERIFIED_DEVICE_HOLD",
-            "remaining": "actual real PDF/independent negative/resource/process kill/upgrade/Owner device",
+            "state": "PREDECESSOR_STATIC_VERIFIED_SUCCESSOR_HOLD",
+            "remaining": "Exact successor CI147/new artifact static checks, actual real PDF/independent negative/resource/process kill/upgrade/Owner device",
             "evidence": {
               "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
               "ci_run": 47616371048,
@@ -1415,8 +1487,12 @@
                 "result_blob": "31958ac6416d897f729053d7907eeec26dc26786",
                 "source_reported_git_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
                 "source_reported_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207",
-                "source_independent_readback": "NOT_AVAILABLE",
-                "scope": "autonomous partial evidence, original source not retrieved; independent verification agrees"
+                "source_independent_readback": "EXACT_BLOB_AND_COMMIT_VERIFIED",
+                "scope": "autonomous persistence completed; original source retrieved, no new validation or runtime change; reported source SHA256 not independently recomputed this round",
+                "source_path": "docs/context_migration/evidence/verify_ci146_scheduled.py",
+                "source_commit": "1e24c5e8ee60d2c7cd3967c19d45fdafaea42ddd",
+                "blob_checkpoint": 7458913445,
+                "commit_checkpoint": 7466031501
               },
               "owner_direct": {
                 "script": {
@@ -1638,7 +1714,7 @@
     "explicit_parent_links": 5,
     "explicit_predecessor_edges": 2,
     "reader_review_records": 17,
-    "latest_lab_checkpoint": 7452764458,
+    "latest_lab_checkpoint": 7468930416,
     "api_schema_subset_records": 16,
     "schema_test_crosswalk_records": 7,
     "issue50_dod_clauses_mapped": 6,
@@ -1646,34 +1722,35 @@
     "issue50_dod_edges": 10,
     "issue50_dod_subset_acyclic": true,
     "latest_canonical_sync": {
-      "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
-      "checkpoint": 7452793577,
+      "head": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+      "checkpoint": 7468958856,
       "old_locators_preserved": true,
       "new_current_locators": [
         {
           "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
           "start": 11,
           "end": 20,
-          "blob": "034576b8c364450cebbd1c317fe18553d8d17e4a"
+          "blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d"
         },
         {
           "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
           "start": 1,
           "end": 10,
-          "blob": "c4cc77a363bb3713d46f2fe173e6c71144de067a"
+          "blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac"
         }
       ]
     },
     "latest_lab_exact_ci": {
-      "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
-      "run": 47616371048,
-      "conclusion": "success",
-      "focused_tests": 82
+      "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+      "run": 47729433356,
+      "status": "in_progress",
+      "conclusion": null
     },
     "latest_a_exact_ci": {
-      "head": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
-      "run": 47616583772,
-      "conclusion": "success"
+      "head": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+      "run": 47729645848,
+      "status": "in_progress",
+      "conclusion": null
     },
     "artifact_independent_verification": {
       "head": "da0f4e6e626dba799cd42933dcbf0cdfb5f3d639",
@@ -1690,8 +1767,12 @@
         "result_blob": "31958ac6416d897f729053d7907eeec26dc26786",
         "source_reported_git_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
         "source_reported_sha256": "52337c90c02e25dfed0038207e7478f5e22501b4846ef08a1f95947b7483e207",
-        "source_independent_readback": "NOT_AVAILABLE",
-        "scope": "autonomous partial evidence, original source not retrieved; independent verification agrees"
+        "source_independent_readback": "EXACT_BLOB_AND_COMMIT_VERIFIED",
+        "scope": "autonomous persistence completed; original source retrieved, no new validation or runtime change; reported source SHA256 not independently recomputed this round",
+        "source_path": "docs/context_migration/evidence/verify_ci146_scheduled.py",
+        "source_commit": "1e24c5e8ee60d2c7cd3967c19d45fdafaea42ddd",
+        "blob_checkpoint": 7458913445,
+        "commit_checkpoint": 7466031501
       },
       "owner_direct": {
         "script": {
@@ -1745,6 +1826,14 @@
       "actual_pdf": "HOLD",
       "limitations": "Exact known V2 RSA 0x103 single-signer candidate only; four authenticated trailing zero bytes observed, not generalized spec; no official local apksigner or actual device/upgrade/resources, no release grant. Script/result Git blob equal to locally executed bytes. Artifact APK not committed."
     },
-    "debit_settlement_test_crosswalk_records": 5
+    "debit_settlement_test_crosswalk_records": 5,
+    "selector_test_crosswalk_records": 2,
+    "autonomous_persistence": {
+      "commit": "1e24c5e8ee60d2c7cd3967c19d45fdafaea42ddd",
+      "source_blob": "86de68ab51733d6cf382e47ee7a42ed9acc8cdf7",
+      "checkpoint": 7466031501,
+      "source_ref_readback": true,
+      "scope": "persistence only; no new validation/runtime; latest 09:15 zero API"
+    }
   }
 }
