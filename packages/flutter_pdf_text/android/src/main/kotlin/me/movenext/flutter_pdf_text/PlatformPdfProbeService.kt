@@ -208,6 +208,9 @@ class PlatformPdfProbeService : Service() {
       if (dual != null) {
         stage.set("L1_OWNER_DUAL_SNAPSHOT")
         snapshot("running")
+        val dualStartedAt = SystemClock.elapsedRealtime()
+        var drawReadAttempts = 0
+        var sortedReadAttempts = 0
         val (outcome, receipt) = LabL1MayJunePlatformPositiveSession.executeForReceipt(
           source, File(sortedPdfPath), applicationContext.filesDir,
           applicationContext.cacheDir, requestId, dual.candidate, dual.drawPage
@@ -215,9 +218,28 @@ class PlatformPdfProbeService : Service() {
           currentPage.set(number)
           stage.set(if (role == LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER)
             "L1_OWNER_DUAL_DRAW_READ" else "L1_OWNER_DUAL_SORTED_READ")
-          pagesRead.incrementAndGet()
+          val totalAttempts = pagesRead.incrementAndGet()
+          if (role == LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER) {
+            drawReadAttempts++
+          } else {
+            sortedReadAttempts++
+          }
+          // Sample at the real role/page entry; this is an attempt, not
+          // completed extraction, and never logs tokens or source paths.
+          appendLog("L1_OWNER_DUAL_PAGE_BEGIN", source,
+            "request=$requestId role=${role.name} page=$number " +
+              "read_attempt=$totalAttempts elapsed_ms=" +
+              (SystemClock.elapsedRealtime() - dualStartedAt))
           snapshot("running")
         }
+        // executeForReceipt returned after both admitted role handles closed
+        // (or a bounded HOLD). Do not infer process exit or complete coverage.
+        val positive = outcome is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate &&
+          receipt != null
+        appendLog("L1_OWNER_DUAL_SESSION_RETURNED", source,
+          "request=$requestId " + LabL1NativeMemoryEvidence.dualSessionDetail(
+            drawReadAttempts, sortedReadAttempts,
+            SystemClock.elapsedRealtime() - dualStartedAt, positive))
         if (outcome is LabL1MayJuneDualPdfOracle.Outcome.PositiveCandidate && receipt != null) {
           stage.set("L1_OWNER_DUAL_POSITIVE_COMPLETE")
           snapshot("complete", JSONObject(receipt))
@@ -594,6 +616,13 @@ class PlatformPdfProbeService : Service() {
         } finally {
           descriptor?.close()
         }
+      }
+      // Reached only after heartbeat join and handle cleanup succeeded.
+      // This remains pre-lease-release evidence, not OS process death.
+      if (dual != null) {
+        appendLog("L1_OWNER_DUAL_CLEANUP_COMPLETE", source,
+          "request=$requestId elapsed_ms=" +
+            (SystemClock.elapsedRealtime() - startedAt))
       }
     }
   }

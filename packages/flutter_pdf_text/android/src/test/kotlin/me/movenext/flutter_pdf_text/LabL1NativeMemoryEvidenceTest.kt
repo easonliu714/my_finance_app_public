@@ -20,6 +20,25 @@ class LabL1NativeMemoryEvidenceTest {
       "VmRSS: 9999999999999999999999999999999999999 kB"))
   }
 
+  @Test fun dualSessionSamplesAreBoundedAndNeverGrantGlobalAbsence() {
+    assertEquals(
+      "draw_read_attempts=1 sorted_read_attempts=17 session_elapsed_ms=123 " +
+        "outcome=DIAGNOSTIC_POSITIVE global_not_win=HOLD",
+      LabL1NativeMemoryEvidence.dualSessionDetail(1, 17, 123L, true))
+    assertEquals(
+      "draw_read_attempts=1 sorted_read_attempts=0 session_elapsed_ms=0 " +
+        "outcome=HOLD global_not_win=HOLD",
+      LabL1NativeMemoryEvidence.dualSessionDetail(1, 0, 0L, false))
+    assertEquals(
+      "draw_read_attempts=UNKNOWN sorted_read_attempts=UNKNOWN session_elapsed_ms=UNKNOWN " +
+        "outcome=HOLD global_not_win=HOLD",
+      LabL1NativeMemoryEvidence.dualSessionDetail(2, 18, -1L, true))
+    assertTrue(LabL1NativeMemoryEvidence.dualSessionDetail(0, 1, 2L, true)
+      .contains("outcome=HOLD global_not_win=HOLD"))
+    assertTrue(LabL1NativeMemoryEvidence.dualSessionDetail(1, 0, 2L, true)
+      .contains("outcome=HOLD global_not_win=HOLD"))
+  }
+
   @Test fun observedMemoryNeverClaimsNativeProcessExit() {
     val observed = LabL1NativeMemoryEvidence.format(1234, 5678L)
     assertEquals(

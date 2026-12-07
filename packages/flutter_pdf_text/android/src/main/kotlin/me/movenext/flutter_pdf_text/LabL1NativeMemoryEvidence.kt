@@ -18,6 +18,23 @@ internal object LabL1NativeMemoryEvidence {
     return null
   }
 
+  /** Only read attempts, elapsed monotonic time and a diagnostic outcome.
+   * Unknown or out-of-budget values are never converted into zero or PASS.
+   */
+  fun dualSessionDetail(drawAttempts: Int, sortedAttempts: Int,
+                        elapsedMs: Long, positive: Boolean): String {
+    val draw = drawAttempts.takeIf { it in 0..1 }?.toString() ?: "UNKNOWN"
+    val sorted = sortedAttempts.takeIf {
+      it in 0..LabL1MayJuneSortedSearch.maxPagesRead
+    }?.toString() ?: "UNKNOWN"
+    val elapsed = elapsedMs.takeIf { it >= 0L }?.toString() ?: "UNKNOWN"
+    val label = if (positive && drawAttempts == 1 &&
+      sortedAttempts in 1..LabL1MayJuneSortedSearch.maxPagesRead &&
+      elapsedMs >= 0L) "DIAGNOSTIC_POSITIVE" else "HOLD"
+    return "draw_read_attempts=$draw sorted_read_attempts=$sorted " +
+      "session_elapsed_ms=$elapsed outcome=$label global_not_win=HOLD"
+  }
+
   fun format(pssKb: Int?, rssKb: Long?): String {
     val pss = pssKb?.takeIf { it > 0 }?.toString() ?: "UNKNOWN"
     val rss = rssKb?.takeIf { it > 0L }?.toString() ?: "UNKNOWN"
