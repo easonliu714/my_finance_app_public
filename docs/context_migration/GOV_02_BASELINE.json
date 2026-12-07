@@ -167,8 +167,9 @@
     ],
     "ci": {
       "run": 47729645848,
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_success": 3
     },
     "source_runtime_unchanged": true
   },
@@ -257,5 +258,16 @@
       },
       "source_runtime_unchanged": true
     }
-  ]
+  ],
+  "latest_lab_validation": {
+    "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+    "run": 47729433356,
+    "conclusion": "success",
+    "artifact": 16020889981,
+    "independent_verifier_blob": "fd3d5b3861141a182fa9f1ff7b8880c3146705f9",
+    "independent_result_blob": "a28c0f70f256b3c893bcdaf842cbdcff074cdc7f",
+    "scope": "ZIP/APK SHA/CRC, V2 and negative tamper/wrong pin; independent AXML and device HOLD",
+    "writer": "OWNER_DIRECT",
+    "cutover": false
+  }
 }

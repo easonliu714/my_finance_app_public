@@ -1,0 +1,22 @@
+{
+  "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+  "run": 47729433356,
+  "artifact": 16020889981,
+  "zip_sha256": "cdcdc2094dcdeb3a8946fe9d290c55b7e1d1d3e6d97c63b22be36917b03e4c0a",
+  "apk_sha256": "89c1f05bb7dd9cf0553a0724d26cc76e907d7fbe4415f97c3315d9245ff01b91",
+  "apk_bytes": 250032499,
+  "zip_crc": "PASS",
+  "apk_crc": "PASS",
+  "v2": {
+    "signer_sha256": "51c7fc93ef3d2a04bcd993e6e716b37949efdb74be9af7f48689cfc7ff5c3c53",
+    "algorithm": "RSA_PKCS1_SHA256_0x103",
+    "chunks": 241,
+    "content_digest": "05a1175eec39fede849e3ff51a03614470db92f94b41fc01f89a09d839c63054"
+  },
+  "negative_tamper": "REJECTED",
+  "negative_wrong_pin": "REJECTED",
+  "binary_manifest": "NOT_RUN",
+  "official_local_apksigner": "NOT_RUN",
+  "device": "HOLD",
+  "production_activation": false
+}
