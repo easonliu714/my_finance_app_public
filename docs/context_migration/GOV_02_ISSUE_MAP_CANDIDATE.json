@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Favorites/recents implementation and transfer selector tests not yet crosswalked; large-list device UX HOLD",
+      "HOLD": "Q06 narrow source/test crosswalk complete; favorites/recents elsewhere UNKNOWN; page transfer integration and duplicate display-name persistence unverified; large-list device HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -136,6 +136,12 @@
             "sha": "c6286c176fe2a03b1d1245eb9f900fd520415455",
             "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
             "coverage": "static explicit-save and stable identity lookup before formal insert; not complete selector regression"
+          },
+          {
+            "path": "test/grouped_account_choice_sheet_test.dart",
+            "sha": "dd90da497c1124d17cfb2209755922f10b23456e",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "coverage": "Four existing widget cases: grouping/ID selection, duplicate label ID highlighting, no inferred ambiguous ID, archived excluded. Source read only; successor CI pending."
           }
         ],
         "aggregate_ci": {
@@ -148,12 +154,12 @@
           {
             "id": "CANONICAL_ENTITY_PROJECTION",
             "state": "EXISTING_MERCHANT_CATALOG_TEST_SUBSET",
-            "remaining": "Account grouping, duplicate/hide prevention and full merchant catalog UI"
+            "remaining": "Grouped account UI and archived filter mapped; favorites no-hide/no-duplicate and full merchant projection residual"
           },
           {
             "id": "STABLE_SELECTION_IDENTITY",
             "state": "EXISTING_ENTRY_BOUNDARY_STATIC_TEST_SUBSET",
-            "remaining": "Real account and merchant selector stable ID assertions"
+            "remaining": "Grouped sheet preserves AccountRecord id, entry page discards it for displayName; trace repository duplicate-name safeguards before any fix; integration test pending"
           },
           {
             "id": "LOCAL_FAVORITES_RECENTS",
@@ -163,7 +169,7 @@
           {
             "id": "TRANSFER_AND_REGULAR_SELECTOR_REGRESSION",
             "state": "HOLD",
-            "remaining": "Actual selector tests not identified; transfer migration smoke is not selector coverage"
+            "remaining": "Four grouped widget tests mapped; page-level choose/cancel/swap/explicit-save test still needed"
           },
           {
             "id": "DEVICE_LARGE_LIST_ACCEPTANCE",
@@ -174,6 +180,58 @@
               "LOCAL_FAVORITES_RECENTS",
               "TRANSFER_AND_REGULAR_SELECTOR_REGRESSION"
             ]
+          }
+        ],
+        "source_locators": [
+          {
+            "path": "lib/features/transaction/transaction_entry_page.dart",
+            "sha": "886996e5ea312634c2d2edeea009114000eb731a",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "lines": [
+              301,
+              306
+            ],
+            "coverage": "Regular/from/to account callbacks share grouped sheet; swap callback separate"
+          },
+          {
+            "path": "lib/features/transaction/transaction_entry_page.dart",
+            "sha": "886996e5ea312634c2d2edeea009114000eb731a",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "lines": [
+              489,
+              527
+            ],
+            "coverage": "Selection and swap update display-name state and currency; no formal write"
+          },
+          {
+            "path": "lib/features/transaction/transaction_entry_page.dart",
+            "sha": "886996e5ea312634c2d2edeea009114000eb731a",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "lines": [
+              815,
+              855
+            ],
+            "coverage": "Grouped sheet returns AccountRecord; caller forwards displayName only, no selectedAccountId supplied; cancellation returns before mutation; merchant merges canonical display names with existing labels, catches repository error"
+          },
+          {
+            "path": "lib/features/transaction/transaction_entry_page.dart",
+            "sha": "886996e5ea312634c2d2edeea009114000eb731a",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "lines": [
+              900,
+              968
+            ],
+            "coverage": "TransactionRecord stores account/from/to display names; explicit save calls ledger notifier, stable seed id for duplicate check; duplicate display-name integration identity remains unverified"
+          },
+          {
+            "path": "lib/features/transaction/grouped_account_choice_sheet.dart",
+            "sha": "5e8102544bbb0ce3ff3f2fa3ca5f4cb01c7b8f14",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "lines": [
+              5,
+              79
+            ],
+            "coverage": "Active records grouped by type, sorted by order/name, list key id, selected id preferred or unique name only, returns exact AccountRecord; no favorites/recents in this function"
           }
         ]
       }

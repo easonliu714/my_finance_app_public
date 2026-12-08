@@ -132,16 +132,16 @@
   ],
   "latest_authority_delta": {
     "status": "CANDIDATE_DELTA_NO_CUTOVER",
-    "previous_ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
-    "current_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
-    "checkpoint": 7468958856,
+    "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+    "current_ref": "698e7b780f24442c32d1bba7805033f09e800279",
+    "checkpoint": 7516358552,
     "records": [
       {
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
-        "previous_ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
-        "previous_blob": "034576b8c364450cebbd1c317fe18553d8d17e4a",
-        "ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
-        "blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d",
+        "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+        "previous_blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d",
+        "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+        "blob": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
         "inserted_lines": 10,
         "current_start": 11,
         "current_end": 20,
@@ -149,15 +149,16 @@
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 48558,
-        "computed_blob_sha": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d"
+        "returned_utf8_bytes": 50775,
+        "computed_blob_sha": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
+        "verified_heading_count": 20
       },
       {
         "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
-        "previous_ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
-        "previous_blob": "c4cc77a363bb3713d46f2fe173e6c71144de067a",
-        "ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
-        "blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac",
+        "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+        "previous_blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac",
+        "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+        "blob": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
         "inserted_lines": 10,
         "current_start": 1,
         "current_end": 10,
@@ -165,15 +166,15 @@
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 1059724,
-        "computed_blob_sha": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac"
+        "returned_utf8_bytes": 1061941,
+        "computed_blob_sha": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
+        "verified_heading_count": 342
       }
     ],
     "ci": {
-      "run": 47729645848,
-      "status": "completed",
-      "conclusion": "success",
-      "jobs_success": 3
+      "run": 48056204062,
+      "status": "in_progress",
+      "conclusion": null
     },
     "source_runtime_unchanged": true
   },
@@ -259,6 +260,53 @@
         "run": 47616583772,
         "status": "completed",
         "conclusion": "success"
+      },
+      "source_runtime_unchanged": true
+    },
+    {
+      "status": "CANDIDATE_DELTA_NO_CUTOVER",
+      "previous_ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+      "current_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+      "checkpoint": 7468958856,
+      "records": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "previous_ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+          "previous_blob": "034576b8c364450cebbd1c317fe18553d8d17e4a",
+          "ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+          "blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d",
+          "inserted_lines": 10,
+          "current_start": 11,
+          "current_end": 20,
+          "previous_content_preserved_except_current_label": true,
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 48558,
+          "computed_blob_sha": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d"
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "previous_ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+          "previous_blob": "c4cc77a363bb3713d46f2fe173e6c71144de067a",
+          "ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+          "blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac",
+          "inserted_lines": 10,
+          "current_start": 1,
+          "current_end": 10,
+          "previous_content_preserved_except_current_label": true,
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 1059724,
+          "computed_blob_sha": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac"
+        }
+      ],
+      "ci": {
+        "run": 47729645848,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_success": 3
       },
       "source_runtime_unchanged": true
     }
