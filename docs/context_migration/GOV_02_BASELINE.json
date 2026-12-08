@@ -148,7 +148,9 @@
         "previous_content_preserved_except_current_label": true,
         "original_locators_retained": true,
         "full_blob_readback": true,
-        "independent_sha_recompute": "NOT_RUN"
+        "independent_sha_recompute": "PASS",
+        "returned_utf8_bytes": 48558,
+        "computed_blob_sha": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d"
       },
       {
         "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
@@ -162,7 +164,9 @@
         "previous_content_preserved_except_current_label": true,
         "original_locators_retained": true,
         "full_blob_readback": true,
-        "independent_sha_recompute": "NOT_RUN"
+        "independent_sha_recompute": "PASS",
+        "returned_utf8_bytes": 1059724,
+        "computed_blob_sha": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac"
       }
     ],
     "ci": {
@@ -268,6 +272,16 @@
     "independent_result_blob": "a28c0f70f256b3c893bcdaf842cbdcff074cdc7f",
     "scope": "ZIP/APK SHA/CRC, V2 and negative tamper/wrong pin; independent AXML and device HOLD",
     "writer": "OWNER_DIRECT",
-    "cutover": false
+    "cutover": false,
+    "independent_manifest": {
+      "source_blob": "6f3bce843be4fca40316a46757009f6591ab568c",
+      "test_blob": "e79b4c0d8a901cbbe5f227a80613b40c332bcb39",
+      "test_log_blob": "6223e7456fe182b716e84fe9ced15f0db519d93e",
+      "result_blob": "4304ff28195c8fcaaca6efd73d5f6f8c03d61af8",
+      "unit_tests": 7,
+      "status": "STATIC_PASS",
+      "writer": "OWNER_DIRECT",
+      "device": "HOLD"
+    }
   }
 }

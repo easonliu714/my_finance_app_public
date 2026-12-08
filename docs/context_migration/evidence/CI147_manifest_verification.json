@@ -1,0 +1,79 @@
+{
+  "head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+  "run": 47729433356,
+  "artifact": 16020889981,
+  "zip_sha256": "cdcdc2094dcdeb3a8946fe9d290c55b7e1d1d3e6d97c63b22be36917b03e4c0a",
+  "apk_sha256": "89c1f05bb7dd9cf0553a0724d26cc76e907d7fbe4415f97c3315d9245ff01b91",
+  "manifest": {
+    "package": "com.easonliu.cloud500diag",
+    "version_code": 900147,
+    "version_name": "0.4.147",
+    "permissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+      "android.permission.INTERNET",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.VIBRATE",
+      "com.easonliu.cloud500diag.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "sdk": [
+      {
+        "minSdkVersion": 24,
+        "targetSdkVersion": 36
+      }
+    ],
+    "services": [
+      {
+        "name": "com.google.android.gms.metadata.ModuleDependencies",
+        "process": null,
+        "exported": false
+      },
+      {
+        "name": "com.baseflow.geolocator.GeolocatorLocationService",
+        "process": null,
+        "exported": false
+      },
+      {
+        "name": "androidx.camera.core.impl.MetadataHolderService",
+        "process": null,
+        "exported": false
+      },
+      {
+        "name": "com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+        "process": null,
+        "exported": false
+      },
+      {
+        "name": "me.movenext.flutter_pdf_text.PdfiumCandidateWorkerService",
+        "process": ":pdfium_candidate_worker",
+        "exported": false
+      },
+      {
+        "name": "me.movenext.flutter_pdf_text.PlatformPdfProbeService",
+        "process": ":platform_pdf_probe",
+        "exported": false
+      },
+      {
+        "name": "me.movenext.flutter_pdf_text.PdfiumOpenProbeService",
+        "process": ":pdfium_open_probe",
+        "exported": false
+      },
+      {
+        "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+        "process": null,
+        "exported": false
+      },
+      {
+        "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+        "process": null,
+        "exported": false
+      }
+    ],
+    "required_hardware": []
+  },
+  "permission_aapt_parity": "PASS",
+  "scope": "STATIC_ONLY",
+  "device": "HOLD",
+  "production_activation": false
+}

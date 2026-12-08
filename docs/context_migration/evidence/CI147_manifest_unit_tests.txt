@@ -1,0 +1,12 @@
+test_aapt_mismatch (test_verify_ci147_manifest.IdentityTests.test_aapt_mismatch) ... ok
+test_exported_probe (test_verify_ci147_manifest.IdentityTests.test_exported_probe) ... ok
+test_extra_permission (test_verify_ci147_manifest.IdentityTests.test_extra_permission) ... ok
+test_malformed_axml (test_verify_ci147_manifest.IdentityTests.test_malformed_axml) ... ok
+test_positive (test_verify_ci147_manifest.IdentityTests.test_positive) ... ok
+test_sdk_and_hardware (test_verify_ci147_manifest.IdentityTests.test_sdk_and_hardware) ... ok
+test_wrong_package_and_version (test_verify_ci147_manifest.IdentityTests.test_wrong_package_and_version) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
