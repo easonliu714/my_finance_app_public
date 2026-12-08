@@ -1,4 +1,14 @@
-## CURRENT — 2026-12-07 09:26 Asia/Taipei | #50 resource evidence and autonomous persistence closure
+## CURRENT — 2026-12-08 08:33 Asia/Taipei | #50 exact CI147 static closure and five-gate trial
+
+PR45 OPEN/DRAFT, A parent 5b741efc7f7e97b982ccb72ee58b335c1469ad2d, main a8f1ad67671b93d9bbe52d5cf7599e2f308474b8, product 4.20.37+495 unchanged. Exact A parent CI1565 run47729645848 all three jobs SUCCESS; production successor >495 not authorized, SIGNED/DEVICE/MERGE HOLD. #52 local-only correction/restore residual, external authority NOT_PLANNED. Preserve #4/#18/#19, +700, Scheme C C13/C17/C18 HOLD.
+
+B exact 5e305b8567030b47c8c92d3aedb250071fbd4898 CI147 run47729433356 SUCCESS, artifact16020889981. Owner-direct G799ace6321eeb3d7110616e45eaa42b86bbd4a0c checkpoint7500910910 and #50 evidence7500915545: previous V2/CRC/SHA/tamper/wrong-pin retained; seven actual local unit tests PASS and exact binary AXML independently parsed, package com.easonliu.cloud500diag, 0.4.147+900147 SDK24/36, seven allowlisted permissions match AAPT, no required hardware, nonexported :platform_pdf_probe. Static only. Actual Android dual PDF, complete negative, elapsed/PSS/RSS/logging overhead, kill/retry/upgrade/UAT HOLD. Preserve #49 Owner-attested, HTTPS parity NOT_VERIFIED, cursor73, no install/production activation; B unchanged to preserve artifact authority, Lab document sync remains pending.
+
+GOV-01 qualified archive, GOV-02 candidate G799ace6321: both complete A parent canonical blobs independently recomputed SHA1 from Git header/UTF-8 (48558 and 1059724 bytes; exact hashes match); Q01/Q02/Q03 OWNER_DIRECT evidence read back, full semantic DAG/reader/API/schema/runtime parity PARTIAL, GOV03 HOLD/no cutover. Signing path and blob cf18cd2cc990480a440a7659bf042a1a93c5369e unchanged.
+
+Agent P1 FIN-WO-20261207-01: 11 recorded runs 22:15–08:15, 0/5 autonomous Gate PASS and no net A/B/G commit before intervention. Latest run2f45b317-0f50-8328-a2b9-71242358f976 reports work-order read, no source/test/commit/checkpoint; ROOT_CAUSE UNKNOWN, STALLED_ESCALATE. Owner-direct 3/5 not autonomous credit. NEXT commit/readback dual CURRENT, new exact CI, candidate delta, then bounded selector/restore crosswalk tasks; no new Writer, main/force/merge, version/signer/ledger/authority/cost change. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-07 09:26 Asia/Taipei | #50 resource evidence and autonomous persistence closure
 
 PR45 OPEN/DRAFT, A parent 47a0e2b87fc34b1acdec5acf05ac064ea9bf6190, main a8f1ad67671b93d9bbe52d5cf7599e2f308474b8, product 4.20.37+495 unchanged. Exact parent CI1564 run47616583772 SUCCESS; signed Issue1506 run47616590759 FAILURE, successor version >495 not authorized. SIGNED/DEVICE/MERGE HOLD. #52 local-only consent residual actual DB correction/restore overlap; external authority NOT_PLANNED. Preserve #4/#18/#19, +700, formal Scheme C C13/C17/C18 HOLD.
 
