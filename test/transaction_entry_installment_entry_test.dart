@@ -49,13 +49,73 @@ void main() {
     expect(find.text('轉為信用卡分期'), findsOneWidget);
     expect(find.text('建立分期計畫'), findsOneWidget);
   });
+  // Two distinct legal (name, suffix) pairs render the same ledger key.
+  const collidingAccounts = [
+    AccountRecord(id: 'literal', name: '銀行・1234',
+        type: AccountType.creditCard, initialBalance: 0, sortOrder: 10),
+    AccountRecord(id: 'composed', name: '銀行', suffix: '1234',
+        type: AccountType.bank, initialBalance: 0, sortOrder: 20),
+    AccountRecord(id: 'cash', name: '現金',
+        type: AccountType.cash, initialBalance: 0, sortOrder: 30),
+  ];
+
+  for (final type in [TransactionType.expense, TransactionType.transfer]) {
+    testWidgets('ambiguous account blocks ${type.name} explicit save',
+        (tester) async {
+      final store = _FakeTransactionStore();
+      await tester.binding.setSurfaceSize(const Size(430, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_testApp(
+        MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+          initialType: type,
+          accountName: type == TransactionType.expense ? '銀行・1234' : '現金',
+          fromAccountName: type == TransactionType.transfer ? '現金' : null,
+          toAccountName: type == TransactionType.transfer ? '銀行・1234' : null,
+          amount: 5,
+        ))),
+        transactionStore: store,
+        installmentRepository: InMemoryCreditCardInstallmentRepository(),
+        accountStore: _FakeAccountStore(collidingAccounts.toList()),
+      ));
+      await tester.pumpAndSettle();
+      expect(store.records, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(store.records, isEmpty);
+      expect(find.byType(TransactionEntryPage), findsOneWidget);
+      expect(find.textContaining('帳戶名稱識別不唯一'), findsOneWidget);
+    });
+  }
+
+  testWidgets('ambiguous credit card blocks installment entry write',
+      (tester) async {
+    final store = _FakeTransactionStore();
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+        accountName: '銀行・1234', amount: 5,
+      ))),
+      transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+      accountStore: _FakeAccountStore(collidingAccounts.toList()),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('分期'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(store.records, isEmpty);
+    expect(find.textContaining('帳戶名稱識別不唯一'), findsOneWidget);
+    expect(find.text('建立分期計畫'), findsNothing);
+  });
 }
 
-Widget _testApp(Widget child, {required _FakeTransactionStore transactionStore, required CreditCardInstallmentRepository installmentRepository}) {
+Widget _testApp(Widget child, {required _FakeTransactionStore transactionStore, required CreditCardInstallmentRepository installmentRepository, _FakeAccountStore? accountStore}) {
   return ProviderScope(
     overrides: [
       transactionStoreProvider.overrideWithValue(transactionStore),
-      accountStoreProvider.overrideWithValue(_FakeAccountStore.defaultAccounts()),
+      accountStoreProvider.overrideWithValue(accountStore ?? _FakeAccountStore.defaultAccounts()),
       creditCardInstallmentRepositoryProvider.overrideWithValue(installmentRepository),
     ],
     child: child,

@@ -928,6 +928,23 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   Future<void> _persistRecord(TransactionRecord record) async {
+    // Ledger rows use display names, not AccountRecord IDs. Distinct name/suffix
+    // pairs can render the same label. Re-read all accounts, including archived
+    // ones whose historical rows still use that label, before either write path.
+    final accounts = await ref.read(accountStoreProvider).listAccounts(
+      includeArchived: true,
+    );
+    if (!mounted) throw StateError('交易頁面已關閉，未保存');
+    final selectedNames = <String>{
+      record.accountName,
+      if (record.fromAccountName != null) record.fromAccountName!,
+      if (record.toAccountName != null) record.toAccountName!,
+    };
+    for (final name in selectedNames) {
+      if (accounts.where((account) => account.displayName == name).length > 1) {
+        throw StateError('帳戶名稱識別不唯一：$name，請先確認帳戶設定');
+      }
+    }
     if (widget.initialRecord != null || _savedNewRecord != null) {
       await ref.read(transactionLedgerProvider.notifier).updateRecord(record);
     } else {
