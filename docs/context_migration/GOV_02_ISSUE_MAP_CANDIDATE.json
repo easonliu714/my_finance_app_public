@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Q11 exact CI and three entry fence cases PASS; broader P0 identity integrity, non-atomic preflight and other write paths HOLD",
+      "HOLD": "Q11 narrow PASS, Q14 source/test committed CI pending; ordinary writer, account creation/rename/restore, existing history and other entry points HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -335,6 +335,95 @@
           "individual_log_result": "PASS",
           "scope": "Entry fence only; non-atomic preflight, other write paths and broader P0 HOLD",
           "local_test": "NOT_RUN"
+        },
+        "q13_remaining_writers": {
+          "status": "REVIEWED_SUBSET_NO_CLOSURE",
+          "ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+          "locators": [
+            {
+              "path": "lib/features/account/account_repository.dart",
+              "sha": "12d27590e2dd1403c7822407217652f153bb7181",
+              "lines": [
+                599,
+                620
+              ],
+              "fact": "Account row and initial event upsert not grouped; pair constraint does not guarantee display key"
+            },
+            {
+              "path": "lib/features/account/debit_card_account_management_service.dart",
+              "sha": "bfe7f8e8d60b15e9ca9bc778eac3d054a3db8d1f",
+              "lines": [
+                29,
+                70
+              ],
+              "fact": "Account/profile/event transaction has no display uniqueness guard"
+            },
+            {
+              "path": "lib/features/account/account_page.dart",
+              "sha": "070285ffa8e6c5799a92ce2817ede51bb5ff1106",
+              "lines": [
+                802,
+                825
+              ],
+              "fact": "Loan disbursement transactions precede account save; adding late creation rejection alone risks partial write"
+            },
+            {
+              "path": "lib/features/transaction/transaction_repository.dart",
+              "sha": "162ec05482c8afdc7bac9982dc4c6c1ef4ee3824",
+              "lines": [
+                60,
+                107
+              ],
+              "fact": "Ordinary insert/update no ambiguity guard; debit routing by label"
+            },
+            {
+              "path": "lib/features/transaction/transaction_providers.dart",
+              "sha": "92cbe79ac34731082117658e67b61347b274b815",
+              "lines": [
+                139,
+                161
+              ],
+              "fact": "Direct add/update/duplicate use store, bypass page fence"
+            },
+            {
+              "path": "lib/features/backup/full_restore_service.dart",
+              "sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+              "lines": [
+                130,
+                143
+              ],
+              "fact": "Exact restore and referential audit preserve backup authority; display collision handling not established"
+            },
+            {
+              "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+              "sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+              "lines": [
+                77,
+                98
+              ],
+              "fact": "Rejects duplicate active labels, archived collision and transaction-time identity parity residual"
+            },
+            {
+              "path": "lib/features/transaction/debit_card_purchase_authorization_service.dart",
+              "sha": "77481a260a56837df489475cc8fa571e0a5e19f3",
+              "lines": [
+                42,
+                124
+              ],
+              "fact": "ID card/bank selection, balance reads by label inside transaction; highest narrow fix implemented Q14"
+            }
+          ],
+          "remaining": "Ordinary repository insert/update and debit route selection, creation/rename/loan prewrite, restore, other direct writers (voice not traced in this batch), existing ambiguous history and invoice archived identity. No blanket P0 closure."
+        },
+        "q14_debit_fence": {
+          "head": "846bb353c6abb0273204e61bb71380ebfa8aed53",
+          "source_blob": "6d6f63fd979419a4025a5f7d4e478afd7651e5cb",
+          "test_blob": "f560b13a8e4a040c87e25af21e949d8d0ab29a5b",
+          "checkpoint": 7540837096,
+          "ci_run": 48232225104,
+          "ci_status": "in_progress",
+          "tests": "4 authored FFI negatives card/bank x active/archived; local NOT_RUN",
+          "scope": "Transaction snapshot check before balance reads and success writes, replay order preserved"
         }
       }
     },

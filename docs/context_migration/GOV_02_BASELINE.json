@@ -132,16 +132,16 @@
   ],
   "latest_authority_delta": {
     "status": "CANDIDATE_DELTA_NO_CUTOVER",
-    "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
-    "current_ref": "698e7b780f24442c32d1bba7805033f09e800279",
-    "checkpoint": 7516358552,
+    "previous_ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+    "current_ref": "846bb353c6abb0273204e61bb71380ebfa8aed53",
+    "checkpoint": 7540837096,
     "records": [
       {
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
-        "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
-        "previous_blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d",
-        "ref": "698e7b780f24442c32d1bba7805033f09e800279",
-        "blob": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
+        "previous_ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+        "previous_blob": "a539e539b6f7a83e7b5f3e1fc54900ed181965f0",
+        "ref": "846bb353c6abb0273204e61bb71380ebfa8aed53",
+        "blob": "a2bb17d20ba11915112669d2884a049a4e69f1e5",
         "inserted_lines": 10,
         "current_start": 11,
         "current_end": 20,
@@ -149,16 +149,16 @@
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 50775,
-        "computed_blob_sha": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
-        "verified_heading_count": 20
+        "returned_utf8_bytes": 55721,
+        "computed_blob_sha": "a2bb17d20ba11915112669d2884a049a4e69f1e5",
+        "verified_heading_count": 22
       },
       {
         "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
-        "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
-        "previous_blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac",
-        "ref": "698e7b780f24442c32d1bba7805033f09e800279",
-        "blob": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
+        "previous_ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+        "previous_blob": "4020a9e5c4156fb91315c7a1c50bc6e1e9d9d6fb",
+        "ref": "846bb353c6abb0273204e61bb71380ebfa8aed53",
+        "blob": "230738a1ac7e7e0af00290eb5996b4bc1cb78ada",
         "inserted_lines": 10,
         "current_start": 1,
         "current_end": 10,
@@ -166,23 +166,17 @@
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 1061941,
-        "computed_blob_sha": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
-        "verified_heading_count": 342
+        "returned_utf8_bytes": 1066887,
+        "computed_blob_sha": "230738a1ac7e7e0af00290eb5996b4bc1cb78ada",
+        "verified_heading_count": 344
       }
     ],
     "ci": {
-      "run": 48056204062,
-      "status": "completed",
-      "conclusion": "success",
-      "jobs_success": 3,
-      "job_ids": [
-        147442235970,
-        147442236556,
-        147442236616
-      ]
+      "run": 48232225104,
+      "status": "in_progress",
+      "conclusion": null
     },
-    "source_runtime_unchanged": true
+    "source_runtime_unchanged": false
   },
   "previous_authority_deltas": [
     {
@@ -315,6 +309,114 @@
         "jobs_success": 3
       },
       "source_runtime_unchanged": true
+    },
+    {
+      "status": "CANDIDATE_DELTA_NO_CUTOVER",
+      "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+      "current_ref": "698e7b780f24442c32d1bba7805033f09e800279",
+      "checkpoint": 7516358552,
+      "records": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+          "previous_blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d",
+          "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+          "blob": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
+          "inserted_lines": 10,
+          "current_start": 11,
+          "current_end": 20,
+          "previous_content_preserved_except_current_label": true,
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 50775,
+          "computed_blob_sha": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
+          "verified_heading_count": 20
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "previous_ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+          "previous_blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac",
+          "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+          "blob": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
+          "inserted_lines": 10,
+          "current_start": 1,
+          "current_end": 10,
+          "previous_content_preserved_except_current_label": true,
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 1061941,
+          "computed_blob_sha": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
+          "verified_heading_count": 342
+        }
+      ],
+      "ci": {
+        "run": 48056204062,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_success": 3,
+        "job_ids": [
+          147442235970,
+          147442236556,
+          147442236616
+        ]
+      },
+      "source_runtime_unchanged": true
+    },
+    {
+      "status": "CANDIDATE_DELTA_NO_CUTOVER",
+      "previous_ref": "698e7b780f24442c32d1bba7805033f09e800279",
+      "current_ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+      "checkpoint": 7535774602,
+      "records": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "previous_ref": "698e7b780f24442c32d1bba7805033f09e800279",
+          "previous_blob": "9c700e80636f14939c083fc6f9bdcb6749ea960d",
+          "ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+          "blob": "a539e539b6f7a83e7b5f3e1fc54900ed181965f0",
+          "inserted_lines": 10,
+          "current_start": 11,
+          "current_end": 20,
+          "previous_content_preserved_except_current_label": true,
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 53287,
+          "computed_blob_sha": "a539e539b6f7a83e7b5f3e1fc54900ed181965f0",
+          "verified_heading_count": 21
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "previous_ref": "698e7b780f24442c32d1bba7805033f09e800279",
+          "previous_blob": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc",
+          "ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+          "blob": "4020a9e5c4156fb91315c7a1c50bc6e1e9d9d6fb",
+          "inserted_lines": 10,
+          "current_start": 1,
+          "current_end": 10,
+          "previous_content_preserved_except_current_label": true,
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 1064453,
+          "computed_blob_sha": "4020a9e5c4156fb91315c7a1c50bc6e1e9d9d6fb",
+          "verified_heading_count": 343
+        }
+      ],
+      "ci": {
+        "run": 48195537095,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_success": 3,
+        "job_ids": [
+          147934213605,
+          147934214335,
+          147934214394
+        ]
+      },
+      "source_runtime_unchanged": false
     }
   ],
   "latest_lab_validation": {
