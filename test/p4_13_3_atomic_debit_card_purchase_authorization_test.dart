@@ -145,7 +145,7 @@ void main() {
           throwsA(isA<DebitCardPurchaseAuthorizationException>()
               .having((e) => e.code, 'code',
                   DebitCardPurchaseAuthorizationErrorCode.invalidRequest)
-              .having((e) => e.toString(), 'message',
+              .having((e) => e.message, 'message',
                   contains('Account display name is ambiguous'))),
         );
         expect(await _count(db, 'transactions'), 0);
