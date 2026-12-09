@@ -358,5 +358,160 @@
     "Actual old/new reader regression on authorized cutover candidate"
   ],
   "cutover": "HOLD",
-  "last_review": "2026-12-04 Asia/Taipei"
+  "last_review": "2026-12-04 Asia/Taipei",
+  "latest_static_revalidation": {
+    "date": "2026-12-09 Asia/Taipei",
+    "authority_head": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+    "lab_head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+    "records": [
+      {
+        "path": ".github/workflows/issue_13_invoice_award_mvp_signed_canary.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "2a9850ed0b2903c7269fbe7c84c23c1cba45a50b",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "2a9850ed0b2903c7269fbe7c84c23c1cba45a50b",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/issue_13_signed_canary_dispatch_bridge.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "058121b5bc86db522eb956b77b8db9698ba47583",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "058121b5bc86db522eb956b77b8db9698ba47583",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/issue_13_analyze_evidence.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "0bede96dce6b272aab97322541cec3f0e7ec8dc1",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "0bede96dce6b272aab97322541cec3f0e7ec8dc1",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/flutter_android_ci.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "a952c7b31cfeed064f5cefbd92dcb9c51345798e",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "a952c7b31cfeed064f5cefbd92dcb9c51345798e",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "test/issue_13_signed_dispatch_authority_gate_test.dart",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "6880f1dfbd445e875d67a0fdfcf2172d4252",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "6880f1dfbd445e875d67a0fdfcf2172dcd2c4252",
+        "status": "BASELINE_RECORDED_SHA_CORRECTED_BYTE_IDENTICAL",
+        "actual_prior_sha": "6880f1dfbd445e875d67a0fdfcf2172dcd2c4252",
+        "full_old_new_equal": true
+      },
+      {
+        "path": "test/ci/c500_release_aot_debug_signer_contract_test.dart",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "97e4f60aabfe6410dbdf2e0d61aab2ece729fcea",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "97e4f60aabfe6410dbdf2e0d61aab2ece729fcea",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "test/p4_15_2_release_readiness_gate_test.dart",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "8e84529bdd44930a436fe3bf876f7fff83e21005",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "8e84529bdd44930a436fe3bf876f7fff83e21005",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "test/p4_20_5_release_authority_test.dart",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "bab5a8fffafd0ddd4398e8d48c84b88b0d8e62a7",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "bab5a8fffafd0ddd4398e8d48c84b88b0d8e62a7",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/issue_13_cloud500_pdf_diagnostic_lab.yml",
+        "prior_ref": "f863c05abea22165c8bda256b98aa1c449877e2a",
+        "prior_recorded_sha": "6b97f68419b90df4ed7763e95ff3fae297f7d59c",
+        "ref": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+        "actual_sha": "6b97f68419b90df4ed7763e95ff3fae297f7d59c",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "tool/issue_13_signer_continuity_preflight.sh",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "9c0fa4b572a84ddd848635833c8aff27d2e98bb3",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "9c0fa4b572a84ddd848635833c8aff27d2e98bb3",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "tool/issue_13_signed_dispatch_authority_gate.py",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "6da8d5c3b886e9a9979e335f891c266f6bf91555",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "6da8d5c3b886e9a9979e335f891c266f6bf91555",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "tool/c500_witness_signer_verify.py",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "e98414fbb4e08badb896ad140b44d8a525afbfe6",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "e98414fbb4e08badb896ad140b44d8a525afbfe6",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "tool/test_c500_witness_signer_verify.py",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "51f0334028c45c312accdc088ba550b083c0226e",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "51f0334028c45c312accdc088ba550b083c0226e",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": "tool/run_c500_release_witness_android.sh",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "4bdc7913811013d34581f68a588c7ba5ae69356a",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "4bdc7913811013d34581f68a588c7ba5ae69356a",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/c500_g0_source_lab.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "8056f3a9e8c85e1ca25ffdeb9242cf5da7ad323e",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "8056f3a9e8c85e1ca25ffdeb9242cf5da7ad323e",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/c500_g1_official_source_audit.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "91bdb25d22aece825ff7cd189f6b37641b4e36fc",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "91bdb25d22aece825ff7cd189f6b37641b4e36fc",
+        "status": "UNCHANGED"
+      },
+      {
+        "path": ".github/workflows/b2_official_calendar_source_lab.yml",
+        "prior_ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "prior_recorded_sha": "f752af234eb62c2ccb1afbed7ee172523a5afcfa",
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "actual_sha": "f752af234eb62c2ccb1afbed7ee172523a5afcfa",
+        "status": "UNCHANGED"
+      }
+    ],
+    "counts": {
+      "compared": 17,
+      "recorded_sha_match": 16,
+      "corrected_baseline_metadata": 1,
+      "actual_content_drift": 0,
+      "missing": 0
+    },
+    "signing_path_blob_preflight": "PASS_STATIC_ONLY",
+    "original_records_retained": true,
+    "cutover": "HOLD"
+  }
 }
