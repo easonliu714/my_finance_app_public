@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Q09 collision reproduced on synthetic SQLite and source crosswalk; P0 entry guard pending, full identity integrity not proven",
+      "HOLD": "Q11 exact CI and three entry fence cases PASS; broader P0 identity integrity, non-atomic preflight and other write paths HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -312,6 +312,29 @@
             "production_ledger": "NOT_ACCESSED"
           },
           "remaining": "P0 potential wrong-account attribution on new write; shared entry write guard and focused regression; account creation, restore, existing ledger, other write entry points and atomicity separately unverified"
+        },
+        "q11_entry_fence": {
+          "work_order": "FIN-WO-20261209-04",
+          "gate": "Q11",
+          "head": "613af07f94931f5277866d099c4ec5e4172b078c",
+          "run": 48195537095,
+          "conclusion": "success",
+          "jobs": [
+            147934213605,
+            147934214335,
+            147934214394
+          ],
+          "test_blob": "52326fa7dafd50f000d0052a690ccf5ca1b34ba8",
+          "test_path": "test/transaction_entry_installment_entry_test.dart",
+          "individual_log_job": 147934213605,
+          "cases": [
+            "ambiguous account blocks expense explicit save",
+            "ambiguous account blocks transfer explicit save",
+            "ambiguous credit card blocks installment entry write"
+          ],
+          "individual_log_result": "PASS",
+          "scope": "Entry fence only; non-atomic preflight, other write paths and broader P0 HOLD",
+          "local_test": "NOT_RUN"
         }
       }
     },
