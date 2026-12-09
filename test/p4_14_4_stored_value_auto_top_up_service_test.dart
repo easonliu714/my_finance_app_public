@@ -134,6 +134,100 @@ void main() {
     expect(await _count(db, 'transactions'), 1);
   });
 
+  for (final archived in [false, true]) {
+    test('ambiguous source label archived=$archived rejects every new row',
+        () async {
+      final db = await _openDatabase(walletBalance: 600, fundingBalance: 2000);
+      addTearDown(db.close);
+      await _saveFixedProfile(db);
+      final composed = _wallet.copyWith(suffix: '1234');
+      await db.update('accounts', composed.toMap(),
+          where: 'id = ?', whereArgs: [_wallet.id]);
+      await db.insert('accounts', AccountRecord(
+        id: 'collision',
+        name: composed.displayName,
+        type: AccountType.cash,
+        initialBalance: 0,
+        sortOrder: 99,
+        isArchived: archived,
+      ).toMap());
+      final before = await db.query('account_events');
+      await expectLater(
+        StoredValueAutoTopUpService(db).insertSourceTransaction(
+          _expense(id: 'ambiguous-source', amount: 501)
+              .copyWith(accountName: composed.displayName),
+        ),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+        )),
+      );
+      expect(await _count(db, 'transactions'), 0);
+      expect(await _count(db, 'wallet_top_up_executions'), 0);
+      expect(await db.query('account_events'), before);
+    });
+  }
+
+  test('ambiguous funding label rolls back source and automatic transfer',
+      () async {
+    final db = await _openDatabase(walletBalance: 600, fundingBalance: 2000);
+    addTearDown(db.close);
+    await _saveFixedProfile(db);
+    final composed = _funding.copyWith(suffix: '1234');
+    await db.update('accounts', composed.toMap(),
+        where: 'id = ?', whereArgs: [_funding.id]);
+    await db.insert('accounts', AccountRecord(
+      id: 'collision',
+      name: composed.displayName,
+      type: AccountType.cash,
+      initialBalance: 0,
+      sortOrder: 99,
+      isArchived: true,
+    ).toMap());
+    final before = await db.query('account_events');
+    await expectLater(
+      StoredValueAutoTopUpService(db).insertSourceTransaction(
+        _expense(id: 'ambiguous-funding', amount: 501),
+      ),
+      throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+      )),
+    );
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect(await db.query('account_events'), before);
+  });
+
+  test('ambiguous transfer destination rejects non-expense source',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final composed = _wallet.copyWith(suffix: '1234');
+    await db.update('accounts', composed.toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    await db.insert('accounts', AccountRecord(
+      id: 'collision',
+      name: composed.displayName,
+      type: AccountType.cash,
+      initialBalance: 0,
+      sortOrder: 99,
+    ).toMap());
+    await expectLater(
+      StoredValueAutoTopUpService(db).insertSourceTransaction(
+        _expense(id: 'ambiguous-transfer', amount: 50).copyWith(
+          type: TransactionType.transfer,
+          accountName: _funding.displayName,
+          fromAccountName: _funding.displayName,
+          toAccountName: composed.displayName,
+        ),
+      ),
+      throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+      )),
+    );
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+  });
+
   test('execution ledger is append-only', () async {
     final db = await _openDatabase(walletBalance: 600, fundingBalance: 2000);
     addTearDown(db.close);

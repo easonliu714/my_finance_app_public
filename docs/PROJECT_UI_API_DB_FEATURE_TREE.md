@@ -1,4 +1,14 @@
-## CURRENT — 2026-12-09 12:53 Asia/Taipei | #5 debit authorization identity fence
+## CURRENT — 2026-12-09 20:34 Asia/Taipei | #5 active transaction insert identity fence
+
+PR45 OPEN/DRAFT, A parent 525a2514326414775b16685da4525161f89e9cf6 exact CI1569 run48258977090 all three jobs SUCCESS; four debit FFI negative cases independently verified in job148147702122. CI1568 actual Run tests failure preserved (toString localized vs internal message); autonomous 525a2514 persisted owner-prepared test correction, validation evidence #47 comment7549254259/#5 comment7549253581; Q14 G sync pending before this round. Fifth queue eight runs, 0/5 full autonomous Gate, 1 real owner-prepared persistence commit + validation; last 20:15 no repo transaction, STALLED_ESCALATE/ROOT_CAUSE UNKNOWN. Prior Q11 PASS retained.
+
+P0 Q15a: active provider/manual invoice writes use AutoTopUpTransactionStore, non-debit insert calls StoredValueAutoTopUpService.insertSourceTransaction (not ordinary TransactionRepository.insert). In existing SQLite transaction, after replay check and before source insert, reject ambiguous account/from/to labels (all accounts incl archived, stored and trimmed lookup). Check linked funding label before balance reads; exception rolls back source and generated work, preserve existing replay, legacy no-match, rule and success semantics. Four disposable FFI negatives authored (active/archived source, archived funding, transfer destination), local Flutter NOT_RUN, successor CI required. Direct repository insert/update, route TOCTOU, account create/rename/loan, restore, invoice direct writers and historical ambiguity remain HOLD. No new financial action, schema, actual ledger or automatic correction.
+
+GOV01 qualified archive/GOV02 PARTIAL, latest candidate delta to be reconciled including Q14 correction; no GOV03 cutover. #52 local correction/restore overlap residual, external NOT_PLANNED. Signing original path and blob cf18cd2cc990480a440a7659bf042a1a93c5369e unchanged. Main a8f1ad67671b93d9bbe52d5cf7599e2f308474b8 product4.20.37+495 unchanged.
+
+B exact 5e305b8567030b47c8c92d3aedb250071fbd4898 CI147 SUCCESS artifact16020889981 static only; Lab doc sync, actual Android PDF/negative/resource/kill/upgrade/UAT HOLD. #49 owner-attested HTTPS parity NOT_VERIFIED cursor73 retained. SIGNED/DEVICE/MERGE and Scheme C C13/C17/C18 HOLD; no main/force/merge/new Writer/cost. NEXT exact successor CI, remaining repository writer and loan/restore safety, reader parity. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-09 12:53 Asia/Taipei | #5 debit authorization identity fence
 
 Q14 successor test-only repair: exact parent 846bb353c6abb0273204e61bb71380ebfa8aed53 CI1568 run48232225104 failed Run tests (job148058620786); other two jobs succeeded. Exception.toString() returns localized userMessage; internal reason is message. Corrected test blob 5b47f6a51502d3909c8fbb7b6ec9febab704764c changes only accessor, preserving code/reason and zero-write assertions. Successor exact CI and four individual FFI cases pending; broader P0 HOLD, no production release or cutover.
 

@@ -41,6 +41,18 @@ class StoredValueAutoTopUpService {
         );
       }
 
+      // All new source rows (including non-expenses) use name-based ledger
+      // keys. Check the same SQLite snapshot before inserting; preserve replay
+      // and legacy unmatched labels, but never write an ambiguous label.
+      final accounts = (await txn.query('accounts'))
+          .map(AccountRecord.fromMap)
+          .toList(growable: false);
+      _requireUnambiguousLabels(accounts, <String>{
+        source.accountName,
+        if (source.fromAccountName != null) source.fromAccountName!,
+        if (source.toAccountName != null) source.toAccountName!,
+      });
+
       await txn.insert(
         'transactions',
         source.toMap(),
@@ -54,9 +66,6 @@ class StoredValueAutoTopUpService {
         );
       }
 
-      final accounts = (await txn.query('accounts'))
-          .map(AccountRecord.fromMap)
-          .toList(growable: false);
       final target = _findAccountByDisplayName(accounts, source.accountName);
       if (target == null ||
           target.isArchived ||
@@ -92,6 +101,10 @@ class StoredValueAutoTopUpService {
           'The enabled stored-value rule references an invalid linked account.',
         );
       }
+
+      // Funding is ID-linked, but balances and generated transfer rows are
+      // still label-based. An exception rolls back the source row as well.
+      _requireUnambiguousLabels(accounts, <String>{funding.displayName});
 
       final transactions = (await txn.query('transactions'))
           .map(TransactionRecord.fromMap)
@@ -225,6 +238,21 @@ class StoredValueAutoTopUpService {
         execution: execution,
       );
     });
+  }
+
+  void _requireUnambiguousLabels(
+    Iterable<AccountRecord> accounts,
+    Set<String> labels,
+  ) {
+    for (final label in labels) {
+      // Include archived accounts: historical events retain their labels.
+      // Consider both the stored label and the existing trimmed lookup.
+      if (accounts.where((account) =>
+          account.displayName == label ||
+          account.displayName == label.trim()).length > 1) {
+        throw StateError('帳戶名稱識別不唯一：$label，未保存交易');
+      }
+    }
   }
 
   Future<double> _currentBalance(
