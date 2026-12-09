@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Q06 narrow source/test crosswalk complete; favorites/recents elsewhere UNKNOWN; page transfer integration and duplicate display-name persistence unverified; large-list device HOLD",
+      "HOLD": "Q09 collision reproduced on synthetic SQLite and source crosswalk; P0 entry guard pending, full identity integrity not proven",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -233,7 +233,86 @@
             ],
             "coverage": "Active records grouped by type, sorted by order/name, list key id, selected id preferred or unique name only, returns exact AccountRecord; no favorites/recents in this function"
           }
-        ]
+        ],
+        "identity_boundary": {
+          "status": "REPRODUCIBLE_SYNTHETIC_SQLITE_COLLISION",
+          "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+          "locators": [
+            {
+              "path": "lib/features/account/account_repository.dart",
+              "sha": "12d27590e2dd1403c7822407217652f153bb7181",
+              "lines": [
+                182,
+                183
+              ],
+              "fact": "Unique (name,suffix), not rendered display name"
+            },
+            {
+              "path": "lib/features/account/account_record.dart",
+              "sha": "b84d2f83b1b1bf90f9d6ae0ba1d659e4c93a3ad7",
+              "lines": [
+                144,
+                145
+              ],
+              "fact": "Empty suffix returns name; else name・suffix"
+            },
+            {
+              "path": "lib/features/account/account_providers.dart",
+              "sha": "052c4e53a38d72ae1c1024114ecdff7967ea1c0b",
+              "lines": [
+                109,
+                116
+              ],
+              "fact": "Pair equality only"
+            },
+            {
+              "path": "lib/features/account/account_page.dart",
+              "sha": "070285ffa8e6c5799a92ce2817ede51bb5ff1106",
+              "lines": [
+                352,
+                361
+              ],
+              "fact": "Free text name and suffix; no delimiter restriction here"
+            },
+            {
+              "path": "lib/features/transaction/transaction_entry_page.dart",
+              "sha": "886996e5ea312634c2d2edeea009114000eb731a",
+              "lines": [
+                903,
+                936
+              ],
+              "fact": "Persist display names; shared _persistRecord path"
+            },
+            {
+              "path": "lib/features/transaction/transaction_record.dart",
+              "sha": "0eca07670d7405add15bb40e1f92ac016d8cdc29",
+              "lines": [
+                88,
+                97
+              ],
+              "fact": "SQLite fields account_name/from_account_name/to_account_name"
+            }
+          ],
+          "synthetic_sqlite": {
+            "schema": "CREATE UNIQUE INDEX idx_accounts_name_suffix_unique ON accounts(name,suffix)",
+            "rows": [
+              [
+                "a",
+                "銀行・1234",
+                ""
+              ],
+              [
+                "b",
+                "銀行",
+                "1234"
+              ]
+            ],
+            "observed_display_name": "銀行・1234",
+            "result": "COLLISION_REPRODUCED_LOCAL_PYTHON_SQLITE",
+            "production_ledger": "NOT_ACCESSED"
+          },
+          "remaining": "P0 potential wrong-account attribution on new write; shared entry write guard and focused regression; account creation, restore, existing ledger, other write entry points and atomicity separately unverified"
+        }
       }
     },
     {
@@ -1694,7 +1773,7 @@
         "ci": 46244328739,
         "owner_decision": "https://github.com/easonliu714/my_finance_app_public/issues/47#issuecomment-7131322341"
       },
-      "HOLD": "Local residual/release gates remain open; external trust superseded",
+      "HOLD": "Actual overlapping SQLite correction/restore and stale posting no-write integration residual; release/device HOLD, external authority NOT_PLANNED",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -1727,7 +1806,49 @@
           "state": "NOT_PLANNED",
           "basis": "#52 current Owner decision supersedes historical scope"
         }
-      ]
+      ],
+      "dod_crosswalk": {
+        "status": "REVIEWED_LOCAL_SUBSET",
+        "source_test_locators": [
+          {
+            "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+            "sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "coverage": "post() checks consent generation and current receipt around async posting/SQLite boundary"
+          },
+          {
+            "path": "test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart",
+            "sha": "f3e386838ba9cc77ca5d1da85164967709b98b90",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "coverage": "Actual UI + isolated real SQLite correction removes row, stale consent rejects, fresh explicit consent reposts; no overlapping real restore proven"
+          },
+          {
+            "path": "test/features/transaction/transaction_ledger_consent_overlap_test.dart",
+            "sha": "18b3b32b89040c87c0ddb59d0b3905c0c8837d7a",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "coverage": "Synthetic Completer overlap of correction and failed restore, stale generations remain invalid"
+          },
+          {
+            "path": "test/invoice_award_restore_real_transaction_boundary_ffi_test.dart",
+            "sha": "e0a9dd5c2be1771a9f2a55fe72ea691e62a434f8",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "coverage": "Real disposable SQLite restore/floor/rollback and refresh generation tests; isolated authority scope, not actual correction+restore overlap"
+          },
+          {
+            "path": "lib/features/backup/full_restore_service.dart",
+            "sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+            "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+            "coverage": "Actual FullRestoreService restore transaction uses generation invalidation; not external authority"
+          }
+        ],
+        "remaining": "Actual correction and restore simultaneously in flight with old posting consent against disposable SQLite through actual local paths, including failed restore and no stale insert; cross-process/runtime not inferred",
+        "aggregate_ci": {
+          "head": "698e7b780f24442c32d1bba7805033f09e800279",
+          "run": 48056204062,
+          "conclusion": "success",
+          "individual_test_logs": "NOT_INDIVIDUALLY_READ"
+        }
+      }
     }
   ],
   "validation": {

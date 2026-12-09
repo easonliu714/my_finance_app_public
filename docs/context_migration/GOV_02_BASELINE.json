@@ -173,8 +173,14 @@
     ],
     "ci": {
       "run": 48056204062,
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_success": 3,
+      "job_ids": [
+        147442235970,
+        147442236556,
+        147442236616
+      ]
     },
     "source_runtime_unchanged": true
   },
