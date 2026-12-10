@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
 import '../../database/production_database_coordinator.dart';
@@ -11,7 +12,13 @@ import 'transaction_store.dart';
 import 'transaction_type.dart';
 
 class TransactionRepository implements TransactionStore {
-  TransactionRepository._();
+  TransactionRepository._() : _databaseProvider = null;
+
+  @visibleForTesting
+  TransactionRepository.forTesting(Database database)
+      : _databaseProvider = (() async => database);
+
+  final Future<Database> Function()? _databaseProvider;
 
   static final TransactionRepository instance = TransactionRepository._();
 
@@ -20,6 +27,7 @@ class TransactionRepository implements TransactionStore {
   /// This repository must not independently create, version, or upgrade
   /// `my_finance_app.db`.
   Future<Database> get database =>
+      _databaseProvider?.call() ??
       ProductionDatabaseCoordinator.instance.database;
 
   Future<void> _ensureTransactionCurrencyColumns(Database db) async {
@@ -62,7 +70,20 @@ class TransactionRepository implements TransactionStore {
     await _ensureTransactionCurrencyColumns(db);
     await _ensureRepaymentGroupColumn(db);
 
-    final debitCard = await _findDebitCardExpenseAccount(db, record);
+    // Resolve routing and perform any ordinary insert in one SQLite snapshot.
+    // Debit authorization owns its own transaction (including replay); never
+    // invoke it while holding this transaction.
+    final debitCard = await db.transaction<AccountRecord?>((txn) async {
+      final candidate = await _findDebitCardExpenseAccount(txn, record);
+      if (candidate != null) return candidate;
+      await _requireUnambiguousTransactionLabels(txn, record);
+      await txn.insert(
+        'transactions',
+        record.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      return null;
+    });
     if (debitCard != null) {
       final service = DebitCardPurchaseAuthorizationService(
         databaseProvider: () async => db,
@@ -76,14 +97,7 @@ class TransactionRepository implements TransactionStore {
           requestedAt: DateTime.now().toUtc(),
         ),
       );
-      return;
     }
-
-    await db.insert(
-      'transactions',
-      record.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
   }
 
   @override
@@ -91,18 +105,46 @@ class TransactionRepository implements TransactionStore {
     final db = await database;
     await _ensureTransactionCurrencyColumns(db);
     await _ensureRepaymentGroupColumn(db);
-    await _requireMutableTransaction(db, record.id);
-    Future<int> updateRecord() => db.update(
-      'transactions',
-      record.toMap(),
-      where: 'id = ?',
-      whereArgs: [record.id],
-    );
+    // Keep immutability and the identity check atomic with the actual update.
+    Future<int> updateRecord() => db.transaction((txn) async {
+      await _requireMutableTransaction(txn, record.id);
+      await _requireUnambiguousTransactionLabels(txn, record);
+      return txn.update(
+        'transactions',
+        record.toMap(),
+        where: 'id = ?',
+        whereArgs: [record.id],
+      );
+    });
     if (record.id.startsWith('invoice-award-income:')) {
       await TransactionLedgerRefreshSignal.instance
           .withConsentInvalidatingMutation(updateRecord);
     } else {
       await updateRecord();
+    }
+  }
+
+  Future<void> _requireUnambiguousTransactionLabels(
+    DatabaseExecutor db,
+    TransactionRecord record,
+  ) async {
+    // Match existing name-based ledger semantics, including archived accounts
+    // and both exact/trimmed labels. Preserve historical unmatched labels.
+    if (!await _tableExists(db, 'accounts')) return;
+    final accounts = (await db.query('accounts'))
+        .map(AccountRecord.fromMap)
+        .toList(growable: false);
+    final labels = <String>{
+      record.accountName,
+      if (record.fromAccountName != null) record.fromAccountName!,
+      if (record.toAccountName != null) record.toAccountName!,
+    };
+    for (final label in labels) {
+      if (accounts.where((account) =>
+          account.displayName == label ||
+          account.displayName == label.trim()).length > 1) {
+        throw StateError('帳戶名稱識別不唯一：$label，未保存交易');
+      }
     }
   }
 

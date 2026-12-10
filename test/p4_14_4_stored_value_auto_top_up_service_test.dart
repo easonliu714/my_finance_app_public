@@ -8,6 +8,8 @@ import 'package:my_finance_app/features/account/wallet_top_up_persistence.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_recommendation.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_repository.dart';
 import 'package:my_finance_app/features/transaction/transaction_record.dart';
+import 'package:my_finance_app/features/transaction/transaction_repository.dart';
+import 'package:my_finance_app/features/transaction/transaction_ledger_refresh_signal.dart';
 import 'package:my_finance_app/features/transaction/transaction_type.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -15,6 +17,85 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
+  });
+
+  for (final archived in [false, true]) {
+    test('repository ordinary insert and update reject ambiguous label archived=$archived',
+        () async {
+      final db = await _openDatabase();
+      addTearDown(db.close);
+      final repository = TransactionRepository.forTesting(db);
+      final original = _expense(id: 'ordinary-original', amount: 50);
+      await repository.insert(original);
+      final composed = _wallet.copyWith(suffix: '1234');
+      await db.update('accounts', composed.toMap(),
+          where: 'id = ?', whereArgs: [_wallet.id]);
+      await db.insert('accounts', AccountRecord(
+        id: 'ordinary-collision',
+        name: composed.displayName,
+        type: AccountType.cash,
+        initialBalance: 0,
+        sortOrder: 99,
+        isArchived: archived,
+      ).toMap());
+      final before = await db.query('transactions');
+      final eventsBefore = await db.query('account_events');
+      final error = throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+      ));
+      await expectLater(repository.insert(
+        original.copyWith(id: 'ordinary-new', accountName: composed.displayName),
+      ), error);
+      await expectLater(repository.update(
+        original.copyWith(accountName: composed.displayName, amount: 99),
+      ), error);
+      await expectLater(repository.insert(
+        original.copyWith(
+          id: 'ordinary-transfer',
+          type: TransactionType.transfer,
+          accountName: _funding.displayName,
+          fromAccountName: _funding.displayName,
+          toAccountName: composed.displayName,
+        ),
+      ), error);
+      expect(await db.query('transactions'), before);
+      expect(await db.query('account_events'), eventsBefore);
+      expect(await _count(db, 'wallet_top_up_executions'), 0);
+    });
+  }
+
+  test('repository unique and legacy unmatched labels preserve ordinary writes',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final unique = _expense(id: 'ordinary-unique', amount: 50);
+    await repository.insert(unique);
+    await repository.update(unique.copyWith(amount: 75));
+    final legacy = unique.copyWith(
+      id: 'ordinary-legacy', accountName: 'legacy unmatched',
+    );
+    await repository.insert(legacy);
+    await repository.update(legacy.copyWith(amount: 25));
+    final rows = await db.query('transactions', orderBy: 'id');
+    expect(rows, hasLength(2));
+    expect(rows[0]['account_name'], 'legacy unmatched');
+    expect(rows[0]['amount'], 25);
+    expect(rows[1]['account_name'], _wallet.displayName);
+    expect(rows[1]['amount'], 75);
+  });
+
+  test('repository invoice award update keeps consent invalidation', () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final source = _expense(id: 'invoice-award-income:fixture', amount: 50);
+    await repository.insert(source);
+    final signal = TransactionLedgerRefreshSignal.instance;
+    final generation = signal.consentGeneration;
+    await repository.update(source.copyWith(amount: 75));
+    expect(signal.isConsentCurrent(generation), isFalse);
+    expect((await db.query('transactions')).single['amount'], 75);
   });
 
   test('fresh Schema V21 creates immutable execution ledger', () async {
