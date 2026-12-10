@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Q11/Q14 narrow PASS; Q15a CODE readback, CI pending; broad identity HOLD",
+      "HOLD": "Q11/Q14/Q15a narrow exact CI PASS; Q15b ordinary repository/route TOCTOU, account create/rename/loan, restore/invoice/history and broad identity HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -459,9 +459,31 @@
           "test_path": "test/p4_14_4_stored_value_auto_top_up_service_test.dart",
           "checkpoint": 7551246517,
           "ci_run": 48303570183,
-          "ci_status": "in_progress",
+          "ci_status": "success",
           "test": "4_AUTHORED_NOT_RUN",
-          "scope": "active non-debit source labels and linked funding label in same transaction; replay and no-match preserved; ordinary repo/route TOCTOU/creation/restore remain HOLD"
+          "scope": "active non-debit source labels and linked funding label in same transaction; replay and no-match preserved; ordinary repo/route TOCTOU/creation/restore remain HOLD",
+          "terminal_validation": {
+            "run": 48303570183,
+            "status": "completed",
+            "conclusion": "success",
+            "jobs_success": 3,
+            "job_ids": [
+              148301966951,
+              148301967385,
+              148301967431
+            ],
+            "individual_log_job": 148301967431,
+            "individual_cases": [
+              "ambiguous source label archived=false rejects every new row",
+              "ambiguous source label archived=true rejects every new row",
+              "ambiguous funding label rolls back source and automatic transfer",
+              "ambiguous transfer destination rejects non-expense source"
+            ],
+            "individual_log_result": "PASS",
+            "test_blob": "82a5fe88d6c9bffd639da1e4b7e3e1c30ddea7ef",
+            "local_test": "NOT_RUN",
+            "writer": "OWNER_DIRECT"
+          }
         }
       }
     },
