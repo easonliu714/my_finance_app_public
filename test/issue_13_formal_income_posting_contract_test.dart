@@ -31,6 +31,9 @@ void main() {
     expect(s, isNot(contains('ConflictAlgorithm.replace')));
     expect(s, contains('receipt.matches(proposal)'));
     expect(s, contains('INVOICE_AWARD_POSTING_ACCOUNT_NAME_AMBIGUOUS'));
+    expect(s, contains('listAccounts(includeArchived: true)'));
+    expect(s, contains('a.displayName == account.displayName).length != 1'));
+    expect(s, isNot(contains('!a.isArchived && a.displayName == account.displayName')));
     expect(page, contains('_postConfirmedBankCredit'));
     expect(page, contains('確認新增正式發票兌獎收入'));
     expect(page, isNot(contains('_autoBackfillHistoricReceipts')));

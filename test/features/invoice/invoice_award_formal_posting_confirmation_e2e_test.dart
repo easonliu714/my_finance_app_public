@@ -147,16 +147,20 @@ void main() {
         orderBy: 'id',
       );
       var accountName = '測試銀行';
+      var accountSuffix = '';
+      AccountRecord? conflictingAccount;
       final service = InvoiceAwardFormalIncomePostingService.forIsolatedTest(
         databaseProvider: () async => db,
         accountsProvider: () async => <AccountRecord>[
           AccountRecord(
             id: 'bank-1',
             name: accountName,
+            suffix: accountSuffix,
             type: AccountType.bank,
             initialBalance: 0,
             sortOrder: 0,
           ),
+          if (conflictingAccount != null) conflictingAccount!,
         ],
       );
       final flow =
@@ -204,6 +208,39 @@ void main() {
       final initialChanges =
           (await db.rawQuery('SELECT total_changes() AS n')).single['n'];
       final initialRows = await db.query('transactions', orderBy: 'id');
+
+      // Both active and archived collisions share the historical ledger key.
+      // Confirm and direct service posting must reject before any formal write.
+      accountSuffix = '1234';
+      final sharedLabel = '$accountName・$accountSuffix';
+      for (final archived in <bool>[false, true]) {
+        conflictingAccount = AccountRecord(
+          id: 'collision-bank',
+          name: sharedLabel,
+          type: AccountType.cash,
+          initialBalance: 0,
+          sortOrder: 1,
+          isArchived: archived,
+        );
+        final ambiguity = throwsA(isA<StateError>().having(
+          (e) => e.message, 'message',
+          contains('INVOICE_AWARD_POSTING_ACCOUNT_NAME_AMBIGUOUS'),
+        ));
+        await expectLater(service.readPostingAccountName(general), ambiguity);
+        await expectLater(service.post(
+          proposal: general,
+          receipt: receipt,
+          authorizedAtUtc: DateTime.utc(2026, 10, 9, 3),
+          expectedAccountName: sharedLabel,
+        ), ambiguity);
+        expect(await db.query('transactions', orderBy: 'id'), initialRows);
+        expect((await db.rawQuery('SELECT total_changes() AS n')).single['n'],
+            initialChanges);
+        expect(signals, isEmpty);
+      }
+      conflictingAccount = null;
+      accountSuffix = '';
+      expect(await service.readPostingAccountName(general), accountName);
 
       // Cancel is a real modal dismissal, not a mocked posting callback.
       await tester.tap(find.byKey(const Key('launch_formal_post')));

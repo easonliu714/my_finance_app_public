@@ -44,7 +44,7 @@ class InvoiceAwardFormalIncomePostingService {
 
   Future<List<AccountRecord>> _accounts() =>
       _isolatedAccountsProvider?.call() ??
-      AccountRepository.instance.listAccounts();
+      AccountRepository.instance.listAccounts(includeArchived: true);
 
   static String stableRecordId(InvoiceAwardPayoutBookkeepingProposal p) =>
       'invoice-award-income:${p.idempotencyKey}';
@@ -90,9 +90,11 @@ class InvoiceAwardFormalIncomePostingService {
       throw StateError('INVOICE_AWARD_POSTING_ACCOUNT_UNAVAILABLE');
     }
     final account = matches.single;
-    // The ledger uses displayName, so reject ambiguous account labels.
+    // Historical ledger rows retain displayName even when an account is
+    // archived. Resolve the active target by ID above, but reject collisions
+    // against every account so archived history cannot share its ledger key.
     if (accounts.where((a) =>
-        !a.isArchived && a.displayName == account.displayName).length != 1) {
+        a.displayName == account.displayName).length != 1) {
       throw StateError('INVOICE_AWARD_POSTING_ACCOUNT_NAME_AMBIGUOUS');
     }
     return account;
