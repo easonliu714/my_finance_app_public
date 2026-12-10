@@ -661,5 +661,241 @@
     },
     "runtime_parity": "HOLD",
     "cutover": false
+  },
+  "d06_successor_revalidation": {
+    "status": "STATIC_SUCCESSOR_LOCATOR_DELTA_COMPLETE",
+    "writer": "OWNER_DIRECT",
+    "A_head": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+    "B_head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+    "A_tree": "08b8fbe0f2a71ddff58bf28bfd218e754424383c",
+    "B_tree": "562f670c222ab9f9a21cd65bdf9c8f3ea897dd51",
+    "records": [
+      {
+        "path": "lib/database/production_database_coordinator.dart",
+        "original_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "A_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "B_sha": "ee0d7e385798c998700f28cca1495cb34332cb07"
+      },
+      {
+        "path": "lib/features/account/account_repository.dart",
+        "original_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "A_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "B_sha": "12d27590e2dd1403c7822407217652f153bb7181"
+      },
+      {
+        "path": "lib/features/transaction/transaction_repository.dart",
+        "original_sha": "162ec05482c8afdc7bac9982dc4c6c1ef4ee3824",
+        "A_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "B_sha": "71c5492b41dfd111ebc26cdb118562d91e3cd855"
+      },
+      {
+        "path": "lib/database/production_schema_v24.dart",
+        "original_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "A_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "B_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb"
+      },
+      {
+        "path": "lib/database/production_schema_v23.dart",
+        "original_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "A_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "B_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026"
+      },
+      {
+        "path": "lib/database/production_schema_audit.dart",
+        "original_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "A_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "B_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73"
+      },
+      {
+        "path": "lib/database/app_database.dart",
+        "original_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "A_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "B_sha": "578b05121be1f76b156b458a6a280f6ce83b2104"
+      },
+      {
+        "path": "lib/features/backup/full_backup_scope.dart",
+        "original_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "A_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "B_sha": "67bf3a0aa370cee2b7362ef53a19bfe6cd32220a"
+      },
+      {
+        "path": "lib/features/category/expense_category_schema.dart",
+        "original_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "A_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "B_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d"
+      },
+      {
+        "path": "lib/features/category/expense_category_repository.dart",
+        "original_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "A_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "B_sha": "922b622021c246a97c7d36489e162e7c1f13d661"
+      },
+      {
+        "path": "lib/routing/app_router.dart",
+        "original_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "A_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "B_sha": "7eafab64ac97e6bc42e394e4cbe14b73a50cf12c"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+        "original_sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+        "A_sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+        "B_sha": null
+      },
+      {
+        "path": "lib/features/transaction/transaction_ledger_refresh_signal.dart",
+        "original_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "A_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "B_sha": "3bcf86e6c211b991a3e24b12e483be470c1af7c7"
+      },
+      {
+        "path": "lib/features/backup/full_restore_service.dart",
+        "original_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "A_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "B_sha": "08d0845748861716d5ef68924bf98864897f85f8"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_official_acquisition.dart",
+        "original_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "A_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "B_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207"
+      },
+      {
+        "path": "lib/features/invoice/gemini/gemini_invoice_review_client.dart",
+        "original_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "A_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "B_sha": "954bce9f8069179275260f422180fe08c398a2bd"
+      }
+    ],
+    "counts": {
+      "total": 16,
+      "A_original_match": 15,
+      "A_changed_reviewed": 1,
+      "B_match": 10,
+      "B_drift": 5,
+      "B_absent": 1
+    },
+    "sources": [
+      {
+        "path": "lib/features/transaction/transaction_repository.dart",
+        "sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "lines": [
+          [
+            68,
+            "  Future<void> insert(TransactionRecord record) => _insert(record);"
+          ],
+          [
+            72,
+            "  Future<void> insertDebitCardExpense("
+          ],
+          [
+            77,
+            "  Future<void> _insert("
+          ],
+          [
+            120,
+            "  Future<void> update(TransactionRecord record) async {"
+          ],
+          [
+            143,
+            "  Future<void> _requireUnambiguousTransactionLabels("
+          ],
+          [
+            286,
+            "  Future<AccountRecord?> _findDebitCardExpenseAccount("
+          ]
+        ]
+      },
+      {
+        "path": "lib/features/transaction/auto_top_up_transaction_store.dart",
+        "sha": "b98f53d79c5a01414d9f876e3abb89536c05f32e",
+        "lines": [
+          [
+            24,
+            "  Future<void> insert(TransactionRecord record) async {"
+          ],
+          [
+            92,
+            "  Future<AccountRecord?> _findDebitCardExpenseAccount("
+          ]
+        ]
+      },
+      {
+        "path": "lib/features/account/stored_value_auto_top_up_service.dart",
+        "sha": "731cf493057cec1e64946d4e2ef7a832e5bd0e9b",
+        "lines": [
+          [
+            25,
+            "  Future<StoredValueAutoTopUpInsertResult> insertSourceTransaction("
+          ],
+          [
+            56,
+            "      // Revalidate the non-debit route in the same SQLite snapshot as the"
+          ],
+          [
+            59,
+            "      if (source.type == TransactionType.expense &&"
+          ]
+        ]
+      },
+      {
+        "path": "test/p4_14_4_stored_value_auto_top_up_service_test.dart",
+        "sha": "7f74d3fc3c53b5c5b6bd2291141af1dbbf6ddbdc",
+        "lines": [
+          [
+            101,
+            "  test('stale non-debit route rejects new debit expense without writes',"
+          ],
+          [
+            118,
+            "  test('stale debit route cannot fall back to an ordinary insert', () async {"
+          ],
+          [
+            134,
+            "  test('stale debit route cannot silently substitute another account id',"
+          ],
+          [
+            151,
+            "  test('existing non-debit source replay stays non-writing after type change',"
+          ]
+        ]
+      },
+      {
+        "path": "test/production_database_opener_contract_test.dart",
+        "sha": "a6ce639b322e512512080ac4cf6ec776d43d8c65",
+        "lines": [
+          [
+            37,
+            "  test('automatic top-up adapter owns active transaction write surfaces', () {"
+          ],
+          [
+            52,
+            "    expect(adapter, contains('expectedAccountId: debitCard.id'));"
+          ]
+        ]
+      }
+    ],
+    "scope": "Q15c strict expected debit ID route and non-debit transactional recheck; preserves replay, remaining account identity/restore/invoice/history and broad P0 HOLD",
+    "CI": {
+      "run": 48472564161,
+      "conclusion": "success",
+      "jobs": [
+        148900150169,
+        148900150466,
+        148900150572
+      ],
+      "individual_log_job": 148900150169,
+      "cases": [
+        "stale non-debit route rejects new debit expense without writes",
+        "stale debit route cannot fall back to an ordinary insert",
+        "stale debit route cannot silently substitute another account id",
+        "existing non-debit source replay stays non-writing after type change",
+        "automatic top-up adapter owns active transaction write surfaces"
+      ],
+      "individual_log_result": "PASS",
+      "local": "NOT_RUN"
+    },
+    "runtime_parity": "HOLD",
+    "cutover": false
   }
 }

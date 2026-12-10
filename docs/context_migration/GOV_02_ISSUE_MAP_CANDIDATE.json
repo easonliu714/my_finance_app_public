@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Q11/Q14/Q15a/Q15b narrow CI PASS; adapter pre-routing, account/loan, restore/invoice/history HOLD",
+      "HOLD": "Q11/Q14/Q15a/b/c narrow CI PASS; broad account identity and other write paths HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -511,6 +511,41 @@
             "writer": "OWNER_DIRECT"
           },
           "scope": "Narrow ordinary insert/update atomic identity fence; adapter routing race and broader P0 HOLD"
+        },
+        "q15c_stale_debit_routing": {
+          "head": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+          "source_blobs": [
+            "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+            "b98f53d79c5a01414d9f876e3abb89536c05f32e",
+            "731cf493057cec1e64946d4e2ef7a832e5bd0e9b"
+          ],
+          "test_blobs": [
+            "7f74d3fc3c53b5c5b6bd2291141af1dbbf6ddbdc",
+            "a6ce639b322e512512080ac4cf6ec776d43d8c65"
+          ],
+          "checkpoint": 7575088918,
+          "terminal_validation": {
+            "run": 48472564161,
+            "status": "completed",
+            "conclusion": "success",
+            "jobs": [
+              148900150169,
+              148900150466,
+              148900150572
+            ],
+            "individual_log_job": 148900150169,
+            "individual_cases": [
+              "stale non-debit route rejects new debit expense without writes",
+              "stale debit route cannot fall back to an ordinary insert",
+              "stale debit route cannot silently substitute another account id",
+              "existing non-debit source replay stays non-writing after type change",
+              "automatic top-up adapter owns active transaction write surfaces"
+            ],
+            "individual_log_result": "PASS",
+            "local_test": "NOT_RUN",
+            "writer": "OWNER_DIRECT"
+          },
+          "scope": "Narrow debit routing revalidation, broader account/create/loan/restore/invoice/history HOLD"
         }
       }
     },

@@ -132,16 +132,16 @@
   ],
   "latest_authority_delta": {
     "status": "CANDIDATE_DELTA_NO_CUTOVER",
-    "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
-    "current_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
-    "checkpoint": 7570223997,
+    "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+    "current_ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+    "checkpoint": 7575088918,
     "records": [
       {
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
-        "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
-        "previous_blob": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
-        "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
-        "blob": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+        "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+        "previous_blob": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+        "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+        "blob": "1c4df713b1dbae2d4fef12e1573acf43d969c588",
         "inserted_lines": 8,
         "current_start": 11,
         "current_end": 18,
@@ -149,16 +149,16 @@
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 60609,
-        "computed_blob_sha": "74ed90cce605441318b15a87ab780d7cb4e785e2",
-        "verified_heading_count": 24
+        "returned_utf8_bytes": 62727,
+        "computed_blob_sha": "1c4df713b1dbae2d4fef12e1573acf43d969c588",
+        "verified_heading_count": 25
       },
       {
         "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
-        "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
-        "previous_blob": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
-        "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
-        "blob": "16b26730d92249b7256d252407fc0ba332426060",
+        "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+        "previous_blob": "16b26730d92249b7256d252407fc0ba332426060",
+        "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+        "blob": "ed3e921685b554065f1e9068d358616ca4e9dbe6",
         "inserted_lines": 8,
         "current_start": 1,
         "current_end": 8,
@@ -166,25 +166,26 @@
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 1071775,
-        "computed_blob_sha": "16b26730d92249b7256d252407fc0ba332426060",
-        "verified_heading_count": 346
+        "returned_utf8_bytes": 1073893,
+        "computed_blob_sha": "ed3e921685b554065f1e9068d358616ca4e9dbe6",
+        "verified_heading_count": 347
       }
     ],
     "ci": {
-      "run": 48437592147,
+      "run": 48472564161,
       "conclusion": "success",
       "jobs": [
-        148780392088,
-        148780392640,
-        148780392745
+        148900150169,
+        148900150466,
+        148900150572
       ],
-      "individual_log_job": 148780392088,
+      "individual_log_job": 148900150169,
       "cases": [
-        "repository ordinary insert and update reject ambiguous label archived=false",
-        "repository ordinary insert and update reject ambiguous label archived=true",
-        "repository unique and legacy unmatched labels preserve ordinary writes",
-        "repository invoice award update keeps consent invalidation"
+        "stale non-debit route rejects new debit expense without writes",
+        "stale debit route cannot fall back to an ordinary insert",
+        "stale debit route cannot silently substitute another account id",
+        "existing non-debit source replay stays non-writing after type change",
+        "automatic top-up adapter owns active transaction write surfaces"
       ],
       "individual_log_result": "PASS",
       "local": "NOT_RUN",
@@ -599,6 +600,69 @@
         "individual_log_result": "PASS",
         "test_blob": "82a5fe88d6c9bffd639da1e4b7e3e1c30ddea7ef",
         "local_test": "NOT_RUN",
+        "writer": "OWNER_DIRECT"
+      },
+      "source_runtime_unchanged": false
+    },
+    {
+      "status": "CANDIDATE_DELTA_NO_CUTOVER",
+      "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+      "current_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+      "checkpoint": 7570223997,
+      "records": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+          "previous_blob": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
+          "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+          "blob": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+          "inserted_lines": 8,
+          "current_start": 11,
+          "current_end": 18,
+          "history_parity": "INSERT_AND_CURRENT_RELABEL",
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 60609,
+          "computed_blob_sha": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+          "verified_heading_count": 24
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+          "previous_blob": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
+          "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+          "blob": "16b26730d92249b7256d252407fc0ba332426060",
+          "inserted_lines": 8,
+          "current_start": 1,
+          "current_end": 8,
+          "history_parity": "INSERT_AND_CURRENT_RELABEL",
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 1071775,
+          "computed_blob_sha": "16b26730d92249b7256d252407fc0ba332426060",
+          "verified_heading_count": 346
+        }
+      ],
+      "ci": {
+        "run": 48437592147,
+        "conclusion": "success",
+        "jobs": [
+          148780392088,
+          148780392640,
+          148780392745
+        ],
+        "individual_log_job": 148780392088,
+        "cases": [
+          "repository ordinary insert and update reject ambiguous label archived=false",
+          "repository ordinary insert and update reject ambiguous label archived=true",
+          "repository unique and legacy unmatched labels preserve ordinary writes",
+          "repository invoice award update keeps consent invalidation"
+        ],
+        "individual_log_result": "PASS",
+        "local": "NOT_RUN",
+        "status": "completed",
         "writer": "OWNER_DIRECT"
       },
       "source_runtime_unchanged": false
