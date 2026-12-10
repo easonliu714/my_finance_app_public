@@ -23,8 +23,11 @@ class AutoTopUpTransactionStore implements TransactionStore {
   @override
   Future<void> insert(TransactionRecord record) async {
     final db = await _database;
-    if (await _isDebitCardExpense(db, record)) {
-      await _base.insert(record);
+    final debitCard = await _findDebitCardExpenseAccount(db, record);
+    if (debitCard != null) {
+      await _base.insertDebitCardExpense(
+        record, expectedAccountId: debitCard.id,
+      );
       return;
     }
     await StoredValueAutoTopUpService(db).insertSourceTransaction(record);
@@ -86,13 +89,13 @@ class AutoTopUpTransactionStore implements TransactionStore {
     }
   }
 
-  Future<bool> _isDebitCardExpense(
+  Future<AccountRecord?> _findDebitCardExpenseAccount(
     DatabaseExecutor db,
     TransactionRecord record,
   ) async {
     if (record.type != TransactionType.expense ||
         !await _tableExists(db, 'accounts')) {
-      return false;
+      return null;
     }
     final rows = await db.query(
       'accounts',
@@ -101,9 +104,9 @@ class AutoTopUpTransactionStore implements TransactionStore {
     );
     for (final row in rows) {
       final account = AccountRecord.fromMap(row);
-      if (account.displayName == record.accountName.trim()) return true;
+      if (account.displayName == record.accountName.trim()) return account;
     }
-    return false;
+    return null;
   }
 
   Future<bool> _tableExists(

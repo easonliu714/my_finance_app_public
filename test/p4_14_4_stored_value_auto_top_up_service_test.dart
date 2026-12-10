@@ -98,6 +98,74 @@ void main() {
     expect((await db.query('transactions')).single['amount'], 75);
   });
 
+  test('stale non-debit route rejects new debit expense without writes',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final source = _expense(id: 'stale-nondebit', amount: 50);
+    await db.update('accounts', _wallet.copyWith(type: AccountType.debitCard).toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    final events = await db.query('account_events');
+    await expectLater(StoredValueAutoTopUpService(db).insertSourceTransaction(source),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('簽帳金融卡帳戶識別已變更'),
+        )));
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect(await db.query('account_events'), events);
+  });
+
+  test('stale debit route cannot fall back to an ordinary insert', () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final source = _expense(id: 'stale-debit', amount: 50);
+    final events = await db.query('account_events');
+    await expectLater(repository.insertDebitCardExpense(
+        source, expectedAccountId: _wallet.id),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('簽帳金融卡帳戶識別已變更'),
+        )));
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect(await db.query('account_events'), events);
+  });
+
+  test('stale debit route cannot silently substitute another account id',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    await db.update('accounts', _wallet.copyWith(type: AccountType.debitCard).toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    final repository = TransactionRepository.forTesting(db);
+    await expectLater(repository.insertDebitCardExpense(
+        _expense(id: 'stale-debit-id', amount: 50),
+        expectedAccountId: 'different-prior-id'),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('簽帳金融卡帳戶識別已變更'),
+        )));
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+  });
+
+  test('existing non-debit source replay stays non-writing after type change',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final service = StoredValueAutoTopUpService(db);
+    final source = _expense(id: 'stale-route-replay', amount: 50);
+    final first = await service.insertSourceTransaction(source);
+    expect(first.sourceInserted, isTrue);
+    await db.update('accounts', _wallet.copyWith(type: AccountType.debitCard).toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    final rows = await db.query('transactions');
+    final replay = await service.insertSourceTransaction(source);
+    expect(replay.replayed, isTrue);
+    expect(replay.sourceInserted, isFalse);
+    expect(await db.query('transactions'), rows);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+  });
+
   test('fresh Schema V21 creates immutable execution ledger', () async {
     final db = await _openDatabase();
     addTearDown(db.close);

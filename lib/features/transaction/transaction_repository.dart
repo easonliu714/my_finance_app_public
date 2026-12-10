@@ -65,7 +65,19 @@ class TransactionRepository implements TransactionStore {
   }
 
   @override
-  Future<void> insert(TransactionRecord record) async {
+  Future<void> insert(TransactionRecord record) => _insert(record);
+
+  // The adapter has already selected a debit-card identity. Never silently
+  // fall back to an ordinary write if that routing decision becomes stale.
+  Future<void> insertDebitCardExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) => _insert(record, expectedDebitAccountId: expectedAccountId);
+
+  Future<void> _insert(
+    TransactionRecord record, {
+    String? expectedDebitAccountId,
+  }) async {
     final db = await database;
     await _ensureTransactionCurrencyColumns(db);
     await _ensureRepaymentGroupColumn(db);
@@ -75,6 +87,10 @@ class TransactionRepository implements TransactionStore {
     // invoke it while holding this transaction.
     final debitCard = await db.transaction<AccountRecord?>((txn) async {
       final candidate = await _findDebitCardExpenseAccount(txn, record);
+      if (expectedDebitAccountId != null &&
+          candidate?.id != expectedDebitAccountId) {
+        throw StateError('簽帳金融卡帳戶識別已變更，未保存交易');
+      }
       if (candidate != null) return candidate;
       await _requireUnambiguousTransactionLabels(txn, record);
       await txn.insert(

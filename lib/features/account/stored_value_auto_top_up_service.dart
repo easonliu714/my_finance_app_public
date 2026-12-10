@@ -53,6 +53,16 @@ class StoredValueAutoTopUpService {
         if (source.toAccountName != null) source.toAccountName!,
       });
 
+      // Revalidate the non-debit route in the same SQLite snapshot as the
+      // actual insert. A stale adapter decision must never bypass debit
+      // authorization. Existing source replay above remains non-writing.
+      if (source.type == TransactionType.expense &&
+          accounts.any((account) => account.type == AccountType.debitCard &&
+              (account.displayName == source.accountName ||
+               account.displayName == source.accountName.trim()))) {
+        throw StateError('簽帳金融卡帳戶識別已變更，未保存交易');
+      }
+
       await txn.insert(
         'transactions',
         source.toMap(),
