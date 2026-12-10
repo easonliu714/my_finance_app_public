@@ -132,65 +132,63 @@
   ],
   "latest_authority_delta": {
     "status": "CANDIDATE_DELTA_NO_CUTOVER",
-    "previous_ref": "525a2514326414775b16685da4525161f89e9cf6",
-    "current_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
-    "checkpoint": 7551246517,
+    "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+    "current_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+    "checkpoint": 7570223997,
     "records": [
       {
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
-        "previous_ref": "525a2514326414775b16685da4525161f89e9cf6",
-        "previous_blob": "bd9aa648372e16b50b768034b7f3bab4332b2a17",
-        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
-        "blob": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
-        "inserted_lines": 10,
+        "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "previous_blob": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
+        "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+        "blob": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+        "inserted_lines": 8,
         "current_start": 11,
-        "current_end": 20,
+        "current_end": 18,
         "history_parity": "INSERT_AND_CURRENT_RELABEL",
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 58645,
-        "computed_blob_sha": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
-        "verified_heading_count": 23
+        "returned_utf8_bytes": 60609,
+        "computed_blob_sha": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+        "verified_heading_count": 24
       },
       {
         "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
-        "previous_ref": "525a2514326414775b16685da4525161f89e9cf6",
-        "previous_blob": "e3ea4d67a7dcae90332bf4b930570fbaf414dba1",
-        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
-        "blob": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
-        "inserted_lines": 10,
+        "previous_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "previous_blob": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
+        "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+        "blob": "16b26730d92249b7256d252407fc0ba332426060",
+        "inserted_lines": 8,
         "current_start": 1,
-        "current_end": 10,
+        "current_end": 8,
         "history_parity": "INSERT_AND_CURRENT_RELABEL",
         "original_locators_retained": true,
         "full_blob_readback": true,
         "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 1069811,
-        "computed_blob_sha": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
-        "verified_heading_count": 345
+        "returned_utf8_bytes": 1071775,
+        "computed_blob_sha": "16b26730d92249b7256d252407fc0ba332426060",
+        "verified_heading_count": 346
       }
     ],
     "ci": {
-      "run": 48303570183,
-      "status": "completed",
+      "run": 48437592147,
       "conclusion": "success",
-      "jobs_success": 3,
-      "job_ids": [
-        148301966951,
-        148301967385,
-        148301967431
+      "jobs": [
+        148780392088,
+        148780392640,
+        148780392745
       ],
-      "individual_log_job": 148301967431,
-      "individual_cases": [
-        "ambiguous source label archived=false rejects every new row",
-        "ambiguous source label archived=true rejects every new row",
-        "ambiguous funding label rolls back source and automatic transfer",
-        "ambiguous transfer destination rejects non-expense source"
+      "individual_log_job": 148780392088,
+      "cases": [
+        "repository ordinary insert and update reject ambiguous label archived=false",
+        "repository ordinary insert and update reject ambiguous label archived=true",
+        "repository unique and legacy unmatched labels preserve ordinary writes",
+        "repository invoice award update keeps consent invalidation"
       ],
       "individual_log_result": "PASS",
-      "test_blob": "82a5fe88d6c9bffd639da1e4b7e3e1c30ddea7ef",
-      "local_test": "NOT_RUN",
+      "local": "NOT_RUN",
+      "status": "completed",
       "writer": "OWNER_DIRECT"
     },
     "source_runtime_unchanged": false
@@ -539,6 +537,71 @@
         ]
       },
       "source_runtime_unchanged": true
+    },
+    {
+      "status": "CANDIDATE_DELTA_NO_CUTOVER",
+      "previous_ref": "525a2514326414775b16685da4525161f89e9cf6",
+      "current_ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+      "checkpoint": 7551246517,
+      "records": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "previous_ref": "525a2514326414775b16685da4525161f89e9cf6",
+          "previous_blob": "bd9aa648372e16b50b768034b7f3bab4332b2a17",
+          "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+          "blob": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
+          "inserted_lines": 10,
+          "current_start": 11,
+          "current_end": 20,
+          "history_parity": "INSERT_AND_CURRENT_RELABEL",
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 58645,
+          "computed_blob_sha": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c",
+          "verified_heading_count": 23
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "previous_ref": "525a2514326414775b16685da4525161f89e9cf6",
+          "previous_blob": "e3ea4d67a7dcae90332bf4b930570fbaf414dba1",
+          "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+          "blob": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
+          "inserted_lines": 10,
+          "current_start": 1,
+          "current_end": 10,
+          "history_parity": "INSERT_AND_CURRENT_RELABEL",
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 1069811,
+          "computed_blob_sha": "371b62abaa9fbff9bc178bdd1c0b141cea69114a",
+          "verified_heading_count": 345
+        }
+      ],
+      "ci": {
+        "run": 48303570183,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_success": 3,
+        "job_ids": [
+          148301966951,
+          148301967385,
+          148301967431
+        ],
+        "individual_log_job": 148301967431,
+        "individual_cases": [
+          "ambiguous source label archived=false rejects every new row",
+          "ambiguous source label archived=true rejects every new row",
+          "ambiguous funding label rolls back source and automatic transfer",
+          "ambiguous transfer destination rejects non-expense source"
+        ],
+        "individual_log_result": "PASS",
+        "test_blob": "82a5fe88d6c9bffd639da1e4b7e3e1c30ddea7ef",
+        "local_test": "NOT_RUN",
+        "writer": "OWNER_DIRECT"
+      },
+      "source_runtime_unchanged": false
     }
   ],
   "latest_lab_validation": {

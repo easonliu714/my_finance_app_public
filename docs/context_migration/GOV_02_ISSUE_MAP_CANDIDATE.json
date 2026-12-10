@@ -107,7 +107,7 @@
       "DoD_status": "PARTIAL_SOURCE_TEST_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": "Q11/Q14/Q15a narrow exact CI PASS; Q15b ordinary repository/route TOCTOU, account create/rename/loan, restore/invoice/history and broad identity HOLD",
+      "HOLD": "Q11/Q14/Q15a/Q15b narrow CI PASS; adapter pre-routing, account/loan, restore/invoice/history HOLD",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -484,6 +484,33 @@
             "local_test": "NOT_RUN",
             "writer": "OWNER_DIRECT"
           }
+        },
+        "q15b_ordinary_repository": {
+          "head": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+          "source_blob": "7fca354c91672a57e3de13b7eaa980837b44e413",
+          "test_blob": "a844de7450d04a6be6f51e920c862c46cfc0173e",
+          "checkpoint": 7570223997,
+          "terminal_validation": {
+            "run": 48437592147,
+            "status": "completed",
+            "conclusion": "success",
+            "jobs": [
+              148780392088,
+              148780392640,
+              148780392745
+            ],
+            "individual_log_job": 148780392088,
+            "individual_cases": [
+              "repository ordinary insert and update reject ambiguous label archived=false",
+              "repository ordinary insert and update reject ambiguous label archived=true",
+              "repository unique and legacy unmatched labels preserve ordinary writes",
+              "repository invoice award update keeps consent invalidation"
+            ],
+            "individual_log_result": "PASS",
+            "local_test": "NOT_RUN",
+            "writer": "OWNER_DIRECT"
+          },
+          "scope": "Narrow ordinary insert/update atomic identity fence; adapter routing race and broader P0 HOLD"
         }
       }
     },
