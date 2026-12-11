@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/merchant/canonical_merchant_repository.dart';
 import 'package:my_finance_app/features/transaction/transaction_entry_page.dart';
 import 'package:my_finance_app/features/voice/voice_speech_recognition.dart';
@@ -153,7 +154,7 @@ void main() {
           speechPort: _UnavailableSpeechPort(),
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -181,7 +182,7 @@ void main() {
           speechPort: speech,
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通 Money'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -212,7 +213,7 @@ void main() {
           speechPort: speech,
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通 Money'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -253,7 +254,7 @@ void main() {
             speechPort: _UnavailableSpeechPort(),
             categoryOptionsOverride: const ['早餐'],
             merchantOptionsOverride: const ['OK便利商店'],
-            accountOptionsOverride: const ['一卡通 Money'],
+            accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
           ),
         ),
         GoRoute(
@@ -298,6 +299,7 @@ void main() {
     expect(capturedSeed!.requireFinalSave, isTrue);
     expect(capturedSeed!.amount, 72);
     expect(capturedSeed!.accountName, '一卡通 Money');
+    expect(capturedSeed!.reviewedPaymentAccountId, 'voice-wallet');
     expect(capturedSeed!.merchantName, 'OK便利商店');
     expect(capturedSeed!.category, '早餐');
     expect(capturedSeed!.note, contains('來源：語音／文字快速記帳'));
@@ -314,7 +316,7 @@ void main() {
           speechPort: _UnavailableSpeechPort(),
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );

@@ -25,6 +25,7 @@ class TransactionEntrySeed {
     this.fromAccountName,
     this.toAccountName,
     this.requiredTopUpDestinationId,
+    this.reviewedPaymentAccountId,
     this.requireFinalSave = false,
     this.amount,
     this.category,
@@ -43,6 +44,8 @@ class TransactionEntrySeed {
   final String? toAccountName;
   // Account-detail reload must retain its original destination identity.
   final String? requiredTopUpDestinationId;
+  // Stable identity of a reviewed expense payment account.
+  final String? reviewedPaymentAccountId;
   // Reviewed drafts may only create a transaction via the final Save action.
   final bool requireFinalSave;
   final double? amount;
@@ -92,6 +95,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   bool _isSaving = false;
   bool _isOpeningInstallment = false;
   String? _seededAccountName;
+  String? _reviewedPaymentAccountId;
   String? _seededFromAccountName;
   String? _seededToAccountName;
   TransactionRecord? _savedNewRecord;
@@ -153,6 +157,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     final record = widget.initialRecord;
     if (record == null) {
       final seed = widget.seed;
+      _reviewedPaymentAccountId = seed?.reviewedPaymentAccountId;
       _selectedType = seed?.initialType ?? widget.initialType;
       _selectedCategory = _categoriesFor(_selectedType).first;
       _selectedTime = seed?.occurredAt ?? DateTime.now();
@@ -306,9 +311,9 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
                 currency: _selectedCurrency,
                 exchangeRateText: _exchangeRateText,
                 onPickTime: _pickDateTime,
-                onPickAccount: () => _showAccountChoiceSheet(title: '選擇帳戶', options: accountOptions, selected: _selectedAccount, onSelected: (value) => _selectAccount(value, accountOptions)),
-                onPickFromAccount: () => _showAccountChoiceSheet(title: '選擇轉出帳戶', options: accountOptions, selected: _selectedFromAccount, onSelected: (value) => _selectTransferFrom(value, accountOptions)),
-                onPickToAccount: () => _showAccountChoiceSheet(title: '選擇轉入帳戶', options: accountOptions, selected: _selectedToAccount, onSelected: (value) => _selectTransferTo(value, accountOptions)),
+                onPickAccount: () => _showAccountChoiceSheet(title: '選擇帳戶', options: accountOptions, selected: _selectedAccount, onSelected: _selectAccount),
+                onPickFromAccount: () => _showAccountChoiceSheet(title: '選擇轉出帳戶', options: accountOptions, selected: _selectedFromAccount, onSelected: (value) => _selectTransferFrom(value.displayName, accountOptions)),
+                onPickToAccount: () => _showAccountChoiceSheet(title: '選擇轉入帳戶', options: accountOptions, selected: _selectedToAccount, onSelected: (value) => _selectTransferTo(value.displayName, accountOptions)),
                 onSwapTransferAccounts: () => _swapTransferAccounts(accountOptions),
                 onPickMember: () => _showChoiceSheet(title: '選擇成員', options: _members, selected: _selectedMember, onSelected: (value) => setState(() => _selectedMember = value)),
                 onPickMerchant: _showMerchantChoiceSheet,
@@ -340,6 +345,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _selectType(TransactionType nextType) {
+    if (_reviewedPaymentAccountId != null && nextType != TransactionType.expense) {
+      _showTopToast('語音支出草稿僅能保存支出，其他交易請重新新增');
+      return;
+    }
     if (_requiredTopUpDestinationId != null && nextType != TransactionType.transfer) {
       _showTopToast('儲值入口僅能建立轉帳，其他交易請重新新增');
       return;
@@ -515,10 +524,12 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     }
   }
 
-  void _selectAccount(String value, List<AccountRecord> accounts) {
-    final account = _findAccount(accounts, value) ?? accounts.first;
+  void _selectAccount(AccountRecord account) {
     setState(() {
-      _selectedAccount = value;
+      _selectedAccount = account.displayName;
+      if (_reviewedPaymentAccountId != null) {
+        _reviewedPaymentAccountId = account.id;
+      }
       _accountExplicitlySelected = true;
       _selectedCurrency = account.currency;
       _exchangeRateText = _formatAmount(account.currency.defaultRateToTwd);
@@ -853,7 +864,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     required String title,
     required List<AccountRecord> options,
     required String selected,
-    required ValueChanged<String> onSelected,
+    required ValueChanged<AccountRecord> onSelected,
   }) async {
     if (options.isEmpty) {
       _showNoAccountSheet();
@@ -866,7 +877,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       selectedDisplayName: selected,
     );
     if (picked == null || !mounted) return;
-    onSelected(picked.displayName);
+    onSelected(picked);
   }
 
   Future<void> _showMerchantChoiceSheet() async {
@@ -991,6 +1002,17 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
           sources.single.id == destinationId) {
         throw StateError('儲值帳戶已變更或無效，請返回重新選擇帳戶');
       }
+    }
+    // A same-name replacement is not the reviewed account. Re-read by ID
+    // before the provider write; explicit picker selection updates that ID.
+    final reviewedId = _reviewedPaymentAccountId;
+    if (reviewedId != null &&
+        (record.type != TransactionType.expense ||
+            !accounts.any((account) =>
+                account.id == reviewedId &&
+                !account.isArchived &&
+                account.displayName == record.accountName))) {
+      throw StateError('草稿付款帳戶身分已變更，請重新選擇帳戶');
     }
     final selectedNames = <String>{
       record.accountName,

@@ -167,6 +167,60 @@ void main() {
     expect(store.records.single.amount, 72);
   });
 
+  for (final scenario in ['replacement', 'stale-provider', 'valid', 'reselect']) {
+    testWidgets('reviewed identity $scenario uses confirmed payment account ID',
+        (tester) async {
+      final store = _FakeTransactionStore();
+      const original = AccountRecord(id: 'original', name: '原付款卡',
+          type: AccountType.creditCard, initialBalance: 0, sortOrder: 20);
+      const cash = AccountRecord(id: 'cash', name: '現金',
+          type: AccountType.cash, initialBalance: 1000, sortOrder: 10);
+      final replacement = original.copyWith(id: 'replacement');
+      final accounts = <AccountRecord>[
+        cash,
+        if (scenario == 'replacement' || scenario == 'reselect')
+          replacement
+        else
+          original,
+      ];
+      await tester.binding.setSurfaceSize(const Size(430, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_testApp(
+        const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+          accountName: '原付款卡',
+          reviewedPaymentAccountId: 'original',
+          amount: 72,
+          requireFinalSave: true,
+        ))),
+        transactionStore: store,
+        installmentRepository: InMemoryCreditCardInstallmentRepository(),
+        accountStore: _FakeAccountStore(accounts),
+      ));
+      await tester.pumpAndSettle();
+      if (scenario == 'stale-provider') {
+        accounts[1] = replacement;
+      }
+      if (scenario == 'reselect') {
+        await tester.tap(find.text('原付款卡'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('原付款卡').last);
+        await tester.pumpAndSettle();
+      }
+      expect(store.records, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      if (scenario == 'valid' || scenario == 'reselect') {
+        expect(store.records, hasLength(1));
+        expect(store.records.single.accountName, '原付款卡');
+        expect(store.records.single.amount, 72);
+      } else {
+        expect(store.records, isEmpty);
+        expect(find.textContaining('草稿付款帳戶身分已變更'), findsOneWidget);
+      }
+    });
+  }
+
   // A reload opened from account details is bound to that account ID.
   for (final scenario in ['missing', 'archived', 'renamed', 'replacement', 'valid']) {
     testWidgets('reload destination $scenario preserves identity on save',

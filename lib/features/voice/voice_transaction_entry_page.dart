@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../account/account_record.dart';
 import '../account/account_repository.dart';
 import '../category/expense_category_repository.dart';
 import '../category/expense_category_schema.dart';
@@ -20,6 +21,7 @@ class VoiceTransactionEntryPage extends StatefulWidget {
     this.categoryOptionsOverride,
     this.merchantOptionsOverride,
     this.accountOptionsOverride,
+    this.accountRecordsOverride,
   });
 
   static const String routeName = 'voice-transaction-entry';
@@ -134,6 +136,7 @@ class VoiceTransactionEntryPage extends StatefulWidget {
   final List<String>? categoryOptionsOverride;
   final List<String>? merchantOptionsOverride;
   final List<String>? accountOptionsOverride;
+  final List<AccountRecord>? accountRecordsOverride;
 
   @override
   State<VoiceTransactionEntryPage> createState() =>
@@ -159,6 +162,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   List<String> _categoryOptions = const <String>[];
   List<String> _merchantOptions = const <String>['不使用商家'];
   List<String> _accountOptions = const <String>[];
+  Map<String, String> _accountIdsByLabel = const <String, String>{};
 
   @override
   void initState() {
@@ -447,7 +451,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   Future<void> _loadReferenceData() async {
     if (widget.categoryOptionsOverride != null ||
         widget.merchantOptionsOverride != null ||
-        widget.accountOptionsOverride != null) {
+        widget.accountOptionsOverride != null ||
+        widget.accountRecordsOverride != null) {
       setState(() {
         _categoryOptions = _normalize(
           widget.categoryOptionsOverride ?? canonicalDefaultExpenseCategories,
@@ -456,7 +461,10 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           '不使用商家',
           ...?widget.merchantOptionsOverride,
         ]);
-        _accountOptions = _normalize(widget.accountOptionsOverride ?? const <String>[]);
+        _setAccountReferences(widget.accountRecordsOverride ?? const <AccountRecord>[]);
+        if (widget.accountRecordsOverride == null) {
+          _accountOptions = _normalize(widget.accountOptionsOverride ?? const <String>[]);
+        }
       });
       return;
     }
@@ -476,9 +484,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           '不使用商家',
           ...merchants.map((item) => item.displayName),
         ]);
-        _accountOptions = _normalize(
-          accounts.where((item) => !item.isArchived).map((item) => item.displayName),
-        );
+        _setAccountReferences(accounts);
       });
     } catch (_) {
       if (!mounted) return;
@@ -486,11 +492,26 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         _categoryOptions = _normalize(canonicalDefaultExpenseCategories);
         _merchantOptions = const <String>['不使用商家'];
         _accountOptions = const <String>[];
+        _accountIdsByLabel = const <String, String>{};
         _speechMessage = '正式資料讀取失敗；帳戶保持空白，因此目前不能確認交易草稿。';
       });
     } finally {
       if (mounted) setState(() => _referenceDataBusy = false);
     }
+  }
+
+  // A display label is not an identity. Exclude ambiguous active labels
+  // instead of silently choosing one of the matching accounts.
+  void _setAccountReferences(List<AccountRecord> accounts) {
+    final grouped = <String, List<AccountRecord>>{};
+    for (final account in accounts.where((item) => !item.isArchived)) {
+      grouped.putIfAbsent(account.displayName, () => <AccountRecord>[]).add(account);
+    }
+    _accountIdsByLabel = {
+      for (final entry in grouped.entries)
+        if (entry.value.length == 1) entry.key: entry.value.single.id,
+    };
+    _accountOptions = _normalize(_accountIdsByLabel.keys);
   }
 
   void _applyExample() {
@@ -638,6 +659,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     final candidate = _candidate;
     if (candidate == null || candidate.intent != VoiceTransactionIntent.expense) return;
     if (_reviewFormKey.currentState?.validate() != true) return;
+    if (!_accountIdsByLabel.containsKey(_selectedAccount)) return;
     setState(() {
       _reviewConfirmed = true;
       _reviewNeedsReconfirm = false;
@@ -659,7 +681,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         amount <= 0 ||
         category.isEmpty ||
         merchant.isEmpty ||
-        account.isEmpty) {
+        account.isEmpty ||
+        !_accountIdsByLabel.containsKey(account)) {
       return;
     }
 
@@ -669,6 +692,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         initialType: TransactionType.expense,
         requireFinalSave: true,
         accountName: account,
+        reviewedPaymentAccountId: _accountIdsByLabel[account],
         amount: amount,
         category: category,
         merchantName: merchant,
