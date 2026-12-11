@@ -1,4 +1,14 @@
-## CURRENT — 2026-12-11 12:34 Asia/Taipei | #9 Q17a reload destination identity fence; scheduled Writer paused
+## CURRENT — 2026-12-11 20:08 Asia/Taipei | #28 Q18a voice explicit final Save fence
+
+PR45 OPEN/DRAFT parent 844e193ff212490202bf24b50bba04def7e1deaf exact CI1575 run48715082897 3/3 SUCCESS jobs149747507639/149747508065/149747508132; five individual reload destination widget scenarios missing/archived/renamed/replacement/valid PASS in job149747508065. Q17a narrow UI/provider fence CI PASS, transaction-time identity and enabled-rule consent still HOLD. Prior Q16a exact CI1574 PASS preserved.
+
+Owner explicitly confirms stop relying on scheduled writers. Primary and Watchdog independently read back is_enabled=false, paused, last runs completed, no in-flight records; prior 38 migration rounds zero observed autonomous branch commits, root cause UNKNOWN. No automatic resume/new executor. Dialogue-only rolling five gates per #47 comment7610092993; G125aa9a32c499fa377b9903efccaf895cc8ff0c9 D04 bounded mapping complete, D08/D09/D10/D11/D12 pending at start of session; no authority cutover.
+
+P0 Q18a #28: VoiceTransactionEntryPage._openTransactionEntry emits requireFinalSave:true in TransactionEntrySeed. TransactionEntryPage._canShowInstallmentEntry hides the shortcut for reviewed drafts; _openInstallmentEntryFromCurrentForm independently rejects the route before persistence (also preserves invoice stable ID and reload guards). Existing ordinary manual credit-card shortcut and normal explicit Save unchanged. Two authored widget regressions: reviewed credit-card draft final Save creates exactly one row in fake store, discard before Save creates zero; voice handoff test asserts flag. Local NOT_RUN; successor exact CI required. This is a narrow explicit Save path fence, not full voice identity, durable replay, SQLite exactly-once or device microphone/privacy acceptance; those remain HOLD. No new schema/external service/real ledger/activation.
+
+Main a8f1ad67671b93d9bbe52d5cf7599e2f308474b8; B5e305b8567030b47c8c92d3aedb250071fbd4898 CI147 static only artifact16020889981 unexpired at read; version4.20.37+495, signed/device/merge HOLD. GOV02 PARTIAL, GOV03–06 no cutover or policy relaxation. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-11 12:34 Asia/Taipei | #9 Q17a reload destination identity fence; scheduled Writer paused
 
 PR45 OPEN/DRAFT parent 9f5fb00c0ab962ed771b1d2567a4b15652753086 exact CI1574 run48681319179 SUCCESS 3/3 jobs149632624019/149632624320/149632624323; actual existing Q16a E2E and static formal posting contract individual PASS log job149632624019. Prior CI1573 failure preserved; Q16a narrow snapshot guard CI PASS, transaction-time identity and wider P0 HOLD.
 

@@ -667,6 +667,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
       TransactionEntryPage.routeName,
       extra: TransactionEntrySeed(
         initialType: TransactionType.expense,
+        requireFinalSave: true,
         accountName: account,
         amount: amount,
         category: category,

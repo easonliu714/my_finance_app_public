@@ -25,6 +25,7 @@ class TransactionEntrySeed {
     this.fromAccountName,
     this.toAccountName,
     this.requiredTopUpDestinationId,
+    this.requireFinalSave = false,
     this.amount,
     this.category,
     this.merchantName,
@@ -42,6 +43,8 @@ class TransactionEntrySeed {
   final String? toAccountName;
   // Account-detail reload must retain its original destination identity.
   final String? requiredTopUpDestinationId;
+  // Reviewed drafts may only create a transaction via the final Save action.
+  final bool requireFinalSave;
   final double? amount;
   final String? category;
   final String? merchantName;
@@ -120,6 +123,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
 
   bool get _isEditing => widget.initialRecord != null;
   String? get _requiredTopUpDestinationId => widget.seed?.requiredTopUpDestinationId;
+  bool get _requiresFinalSave => widget.seed?.requireFinalSave == true;
   bool get _requiresExplicitAccount =>
       widget.seed?.requireExplicitAccountSelection == true;
   bool get _requiresExplicitCategory =>
@@ -365,6 +369,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     // Invoice review handoffs must reach the ordinary explicit Save boundary;
     // the installment shortcut persists its source transaction before that.
     if (_stableSeedRecordId != null) return false;
+    if (_requiresFinalSave) return false;
     if (_requiredTopUpDestinationId != null) return false;
     if (_selectedType != TransactionType.expense) return false;
     final rawAmount = double.tryParse(_amountText) ?? 0;
@@ -380,6 +385,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
 
   Future<void> _openInstallmentEntryFromCurrentForm() async {
     if (_isOpeningInstallment || _isSaving) return;
+    // Guard the callback as well as its visibility: stale UI must not bypass
+    // the explicit Save contract for reviewed drafts or account reloads.
+    if (_requiresFinalSave || _stableSeedRecordId != null ||
+        _requiredTopUpDestinationId != null) return;
     _calculateResult();
     final accounts = ref.read(accountListProvider).valueOrNull?.where((account) => !account.isArchived).toList() ?? const <AccountRecord>[];
     final card = _findAccount(accounts, _selectedAccount);

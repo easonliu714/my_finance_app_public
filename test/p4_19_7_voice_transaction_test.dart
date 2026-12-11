@@ -295,6 +295,7 @@ void main() {
 
     expect(find.text('transaction-seed-received'), findsOneWidget);
     expect(capturedSeed, isNotNull);
+    expect(capturedSeed!.requireFinalSave, isTrue);
     expect(capturedSeed!.amount, 72);
     expect(capturedSeed!.accountName, '一卡通 Money');
     expect(capturedSeed!.merchantName, 'OK便利商店');

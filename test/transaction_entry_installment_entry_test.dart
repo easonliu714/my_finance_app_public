@@ -49,6 +49,54 @@ void main() {
     expect(find.text('轉為信用卡分期'), findsOneWidget);
     expect(find.text('建立分期計畫'), findsOneWidget);
   });
+  testWidgets('reviewed credit card draft requires final Save and cannot use installment shortcut',
+      (tester) async {
+    final store = _FakeTransactionStore();
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+        initialType: TransactionType.expense,
+        accountName: '信用卡',
+        amount: 72,
+        requireFinalSave: true,
+      ))),
+      transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('分期'), findsNothing);
+    expect(store.records, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+    expect(store.records, hasLength(1));
+    expect(store.records.single.accountName, '信用卡');
+    expect(store.records.single.amount, 72);
+    expect(store.records.single.type, TransactionType.expense);
+    expect(find.text('建立分期計畫'), findsNothing);
+  });
+
+  testWidgets('reviewed credit card draft discarded before Save creates no transaction',
+      (tester) async {
+    final store = _FakeTransactionStore();
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+        accountName: '信用卡',
+        amount: 72,
+        requireFinalSave: true,
+      ))),
+      transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('分期'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    expect(store.records, isEmpty);
+  });
+
   // A reload opened from account details is bound to that account ID.
   for (final scenario in ['missing', 'archived', 'renamed', 'replacement', 'valid']) {
     testWidgets('reload destination $scenario preserves identity on save',
