@@ -97,6 +97,76 @@ void main() {
     expect(store.records, isEmpty);
   });
 
+  // Reviewed voice-style expense drafts cannot silently fall back to cash.
+  for (final scenario in ['missing', 'archived', 'renamed', 'stale-provider']) {
+    testWidgets('reviewed draft $scenario payment account blocks Save',
+        (tester) async {
+      final store = _FakeTransactionStore();
+      const cash = AccountRecord(id: 'cash', name: '現金',
+          type: AccountType.cash, initialBalance: 1000, sortOrder: 10);
+      const card = AccountRecord(id: 'reviewed-card', name: '原付款卡',
+          type: AccountType.creditCard, initialBalance: 0, sortOrder: 20);
+      final accounts = <AccountRecord>[
+        cash,
+        if (scenario == 'archived') card.copyWith(isArchived: true),
+        if (scenario == 'renamed') card.copyWith(name: '已改名付款卡'),
+        if (scenario == 'stale-provider') card,
+      ];
+      await tester.binding.setSurfaceSize(const Size(430, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_testApp(
+        const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+          accountName: '原付款卡',
+          amount: 72,
+          requireFinalSave: true,
+        ))),
+        transactionStore: store,
+        installmentRepository: InMemoryCreditCardInstallmentRepository(),
+        accountStore: _FakeAccountStore(accounts),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('原付款卡'), findsOneWidget);
+      // Change the backing store without invalidating the loaded provider.
+      if (scenario == 'stale-provider') {
+        accounts.removeWhere((account) => account.id == card.id);
+      }
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(store.records, isEmpty);
+      expect(find.byType(TransactionEntryPage), findsOneWidget);
+      expect(find.textContaining('草稿帳戶已變更或無效'), findsOneWidget);
+    });
+  }
+
+  testWidgets('reviewed draft can explicitly replace a missing payment account',
+      (tester) async {
+    final store = _FakeTransactionStore();
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+        accountName: '已不存在的付款卡',
+        amount: 72,
+        requireFinalSave: true,
+      ))),
+      transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('已不存在的付款卡'), findsOneWidget);
+    await tester.tap(find.text('已不存在的付款卡'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('現金').last);
+    await tester.pumpAndSettle();
+    expect(store.records, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+    expect(store.records, hasLength(1));
+    expect(store.records.single.accountName, '現金');
+    expect(store.records.single.amount, 72);
+  });
+
   // A reload opened from account details is bound to that account ID.
   for (final scenario in ['missing', 'archived', 'renamed', 'replacement', 'valid']) {
     testWidgets('reload destination $scenario preserves identity on save',

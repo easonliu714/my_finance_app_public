@@ -469,7 +469,12 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _ensureSelectedAccountExists(List<String> names) {
-    if (!names.contains(_selectedAccount)) _selectedAccount = names.first;
+    // A reviewed draft must not silently retarget its payment account.
+    // Keep the missing selection visible until the user explicitly replaces it.
+    final keepReviewedAccount = _requiresFinalSave && _seededAccountName != null;
+    if (!keepReviewedAccount && !names.contains(_selectedAccount)) {
+      _selectedAccount = names.first;
+    }
 
     final fromSeed = _seededFromAccountName ?? _seededAccountName;
     if (!names.contains(_selectedFromAccount)) {
@@ -993,6 +998,13 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       if (record.toAccountName != null) record.toAccountName!,
     };
     for (final name in selectedNames) {
+      // The list provider may be stale. Recheck active account existence at
+      // the reviewed draft Save boundary, before either provider write.
+      if (_requiresFinalSave &&
+          !accounts.any((account) =>
+              !account.isArchived && account.displayName == name)) {
+        throw StateError('草稿帳戶已變更或無效：$name，請重新選擇帳戶');
+      }
       if (accounts.where((account) => account.displayName == name).length > 1) {
         throw StateError('帳戶名稱識別不唯一：$name，請先確認帳戶設定');
       }
