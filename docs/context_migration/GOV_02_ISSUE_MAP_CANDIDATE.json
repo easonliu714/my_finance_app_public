@@ -729,10 +729,10 @@
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "PENDING",
+      "DoD_status": "FOUR_ACCEPTANCE_CLAUSES_MAPPED_PRODUCT_HOLD",
       "closure": null,
       "source_evidence": null,
-      "HOLD": null,
+      "HOLD": "Missing/stale destination seed safety and explicit enabled-rule consent reconciliation; no owner ledger error asserted. Full runtime/device validation pending.",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -745,7 +745,356 @@
         ]
       },
       "issue_body_snapshot": "Migrated residual backlog from legacy private issue #113 on 2026-08-18.\n\n## Current-state note\nExisting low-balance suggestion/shared-account foundations must be reused rather than duplicated.\n\n## Residual scope\n- Use reload/top-up semantics instead of repayment semantics for stored-value/e-wallet accounts.\n- Explicit source account + destination stored-value account transfer flow.\n- Optional settings: low-balance threshold, suggested reload amount, preferred source account.\n- Automatic suggestion is allowed; automatic financial write is not allowed without explicit confirmation and audit.\n\n## Acceptance\n- Reload entry preselects the destination safely.\n- Suggested/automatic rules never silently create a transaction.\n- Existing transfer accounting remains authoritative.\n- Settings are deterministic, persisted and covered by tests.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "D03_STATIC_SEMANTIC_DAG_COMPLETE_PRODUCT_ACCEPTANCE_HOLD",
+        "authority_head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "writer": "OWNER_DIRECT",
+        "nodes": [
+          {
+            "id": "RELOAD_DESTINATION_SEED",
+            "state": "STATIC_MAPPED_PRODUCT_HOLD",
+            "acceptance": "Reload entry preselects the destination safely.",
+            "source_keys": [
+              "detail",
+              "entry"
+            ],
+            "test_keys": [],
+            "depends_on": [],
+            "remaining": "AccountDetailPage._openTopUpEntry passes displayName as transfer destination. Existing entry fallback at 460–469 substitutes another name if seed missing; cannot establish stale/archived seed safety. Dedicated widget regression and exact identity mapping pending; candidate P0 wrong destination risk, not observed owner ledger error."
+          },
+          {
+            "id": "SETTINGS_DETERMINISTIC_PERSISTENCE",
+            "state": "STATIC_MAPPED_EXISTING_TEST_SOURCE",
+            "acceptance": "Settings are deterministic, persisted and covered by tests.",
+            "source_keys": [
+              "recommendation",
+              "settings",
+              "persistence",
+              "repository"
+            ],
+            "test_keys": [
+              "rec_test",
+              "persist_test",
+              "ui_test"
+            ],
+            "depends_on": [],
+            "remaining": "Deterministic evaluation, profile validation, persistence and append-only audit test source located; no current exact-head runtime credit while CI1574 pending."
+          },
+          {
+            "id": "EXPLICIT_CONFIRMATION_AND_AUDIT_BOUNDARY",
+            "state": "STATIC_MAPPED_POLICY_RECONCILIATION_HOLD",
+            "acceptance": "Suggested/automatic rules never silently create a transaction.",
+            "source_keys": [
+              "settings",
+              "repository",
+              "auto",
+              "entry",
+              "provider"
+            ],
+            "test_keys": [
+              "ui_contract",
+              "ui_test",
+              "ffi"
+            ],
+            "depends_on": [
+              "SETTINGS_DETERMINISTIC_PERSISTENCE"
+            ],
+            "remaining": "Settings evaluate/persist says no formal transaction; actual enabled local auto-top-up service on source save generates transfer plus audit execution atomically without a separate modal. #9 body requires explicit confirmation and audit, no #9 comments returned. Verify exact authorized enable-rule consent/accepted baseline before concluding violation or changing product; never infer external payment authority."
+          },
+          {
+            "id": "TRANSFER_LEDGER_AUTHORITY",
+            "state": "STATIC_MAPPED_PRODUCT_HOLD",
+            "acceptance": "Existing transfer accounting remains authoritative.",
+            "source_keys": [
+              "entry",
+              "provider",
+              "auto",
+              "calculator"
+            ],
+            "test_keys": [
+              "ffi"
+            ],
+            "depends_on": [
+              "RELOAD_DESTINATION_SEED",
+              "EXPLICIT_CONFIRMATION_AND_AUDIT_BOUNDARY"
+            ],
+            "remaining": "TransactionRecord transfer from/to names consumed by canonical AccountLedgerCalculator. Source replay, insufficient funding, ambiguity and atomic rollback tests located. No silent identity substitution permitted; source/destination stale seed and full balance/device parity remain HOLD."
+          }
+        ],
+        "source_locators": {
+          "detail": {
+            "path": "lib/features/account/account_detail_page.dart",
+            "sha": "95bd0cbc71a8e9d58e7fbcb04e6b6a53567beac5",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                105,
+                105
+              ],
+              [
+                355,
+                369
+              ]
+            ]
+          },
+          "entry": {
+            "path": "lib/features/transaction/transaction_entry_page.dart",
+            "sha": "9d799fdfc0999096a312099970bd072315573fae",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                148,
+                170
+              ],
+              [
+                192,
+                197
+              ],
+              [
+                450,
+                487
+              ],
+              [
+                925,
+                926
+              ],
+              [
+                949,
+                960
+              ],
+              [
+                991,
+                1003
+              ]
+            ]
+          },
+          "provider": {
+            "path": "lib/features/transaction/transaction_providers.dart",
+            "sha": "92cbe79ac34731082117658e67b61347b274b815",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                13,
+                13
+              ],
+              [
+                139,
+                147
+              ]
+            ]
+          },
+          "recommendation": {
+            "path": "lib/features/account/wallet_top_up_recommendation.dart",
+            "sha": "679cc12bf2ea5a296c656c2b5779eab519c50f6f",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                145,
+                194
+              ],
+              [
+                255,
+                325
+              ]
+            ]
+          },
+          "settings": {
+            "path": "lib/features/account/wallet_top_up_settings_page.dart",
+            "sha": "abe31ccd1e4f651bf9f3831a8c2ec45aeabd0866",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                395,
+                449
+              ],
+              [
+                451,
+                472
+              ]
+            ]
+          },
+          "persistence": {
+            "path": "lib/features/account/wallet_top_up_persistence.dart",
+            "sha": "fd1b9c7b014237d6c23e9bb5c153ae6c1972ae0a",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                130,
+                151
+              ]
+            ]
+          },
+          "repository": {
+            "path": "lib/features/account/wallet_top_up_repository.dart",
+            "sha": "bb7eb8716d643e8b8657d5bbb66c1f23c4dc6294",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                14,
+                77
+              ],
+              [
+                108,
+                215
+              ],
+              [
+                504,
+                544
+              ]
+            ]
+          },
+          "auto": {
+            "path": "lib/features/account/stored_value_auto_top_up_service.dart",
+            "sha": "731cf493057cec1e64946d4e2ef7a832e5bd0e9b",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                25,
+                85
+              ],
+              [
+                98,
+                117
+              ],
+              [
+                185,
+                247
+              ]
+            ]
+          },
+          "calculator": {
+            "path": "lib/features/account/account_ledger_calculator.dart",
+            "sha": "e2df2fefe109d920093e75610cbaecbf2a168056",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                16,
+                16
+              ],
+              [
+                60,
+                72
+              ]
+            ]
+          },
+          "rec_test": {
+            "path": "test/p4_14_0_wallet_top_up_recommendation_test.dart",
+            "sha": "1fe85e7d6734c42ae5a1a2ad1a52d3b203f717a8",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                99,
+                149
+              ],
+              [
+                171,
+                230
+              ],
+              [
+                277,
+                329
+              ]
+            ]
+          },
+          "persist_test": {
+            "path": "test/p4_14_2_wallet_top_up_persistence_test.dart",
+            "sha": "d2e3f7bd2af4de3b35da69593b63903b2857430e",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                79,
+                125
+              ],
+              [
+                155,
+                207
+              ],
+              [
+                246,
+                288
+              ]
+            ]
+          },
+          "ui_test": {
+            "path": "test/p4_14_3_wallet_top_up_settings_page_test.dart",
+            "sha": "a985d4551fea874f59f896c1732ab1e91a8fdb9b",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                12,
+                54
+              ],
+              [
+                93,
+                131
+              ]
+            ]
+          },
+          "ui_contract": {
+            "path": "test/p4_14_3_wallet_top_up_ui_contract_test.dart",
+            "sha": "15031667b76807c5a11e1fd3b072c25733ec223b",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                20,
+                36
+              ],
+              [
+                51,
+                51
+              ]
+            ]
+          },
+          "ffi": {
+            "path": "test/p4_14_4_stored_value_auto_top_up_service_test.dart",
+            "sha": "7f74d3fc3c53b5c5b6bd2291141af1dbbf6ddbdc",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                185,
+                219
+              ],
+              [
+                242,
+                262
+              ],
+              [
+                287,
+                349
+              ],
+              [
+                380,
+                411
+              ]
+            ]
+          }
+        },
+        "edges": [
+          {
+            "from": "SETTINGS_DETERMINISTIC_PERSISTENCE",
+            "to": "EXPLICIT_CONFIRMATION_AND_AUDIT_BOUNDARY"
+          },
+          {
+            "from": "RELOAD_DESTINATION_SEED",
+            "to": "TRANSFER_LEDGER_AUTHORITY"
+          },
+          {
+            "from": "EXPLICIT_CONFIRMATION_AND_AUDIT_BOUNDARY",
+            "to": "TRANSFER_LEDGER_AUTHORITY"
+          }
+        ],
+        "validation": {
+          "clauses": 4,
+          "nodes": 4,
+          "edge_endpoints_valid": true,
+          "acyclic": true,
+          "all_source_tree_pins_match": true,
+          "actual_ci": "CI1574 pending; no new test execution credited",
+          "scope": "Candidate subset only; global full DAG not complete."
+        },
+        "policy_boundary": "Use existing local bookkeeping architecture; no external financial action. Do not reinterpret or remove approved behavior until actual Owner authority is verified."
+      }
     },
     {
       "id": "issue10",
@@ -2247,6 +2596,10 @@
       "checkpoint": 7466031501,
       "source_ref_readback": true,
       "scope": "persistence only; no new validation/runtime; latest 09:15 zero API"
-    }
+    },
+    "issue9_dod_clauses_mapped": 4,
+    "issue9_dod_nodes": 4,
+    "issue9_dod_edges": 3,
+    "issue9_dod_subset_acyclic": true
   }
 }
