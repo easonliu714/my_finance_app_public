@@ -546,6 +546,44 @@
             "writer": "OWNER_DIRECT"
           },
           "scope": "Narrow debit routing revalidation, broader account/create/loan/restore/invoice/history HOLD"
+        },
+        "q16a_historical_account_collision": {
+          "source_blob": "735949af725213a2711740e01deac70028a497af",
+          "failed_test_blob": "59c22da203cbc1395f6b44eef676d2c9ef84f82e",
+          "repaired_test_blob": "7a2cf42d567e73db22a6a851e118cad1be65be5b",
+          "static_blob": "0152fd0d1ebc3317a1ca8942dc4de89fd1d452ba",
+          "ci": {
+            "failed": {
+              "head": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+              "run": 48562031885,
+              "job": 149206669696,
+              "step": 11,
+              "conclusion": "failure",
+              "individual_log": [
+                "2026-12-10T13:58:06.5348909Z warning • The '!' will have no effect because the receiver can't be null. Try removing the '!' operator • test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart:163:61 • unnecessary_non_null_assertion",
+                "2026-12-10T13:58:06.5517144Z ##[error]Process completed with exit code 1."
+              ],
+              "flutter_test": "NOT_RUN"
+            },
+            "repaired": {
+              "head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+              "run": 48681319179,
+              "jobs": [
+                149632624019,
+                149632624320,
+                149632624323
+              ],
+              "conclusion": "success",
+              "individual_log_job": 149632624019,
+              "individual_logs": [
+                "2026-12-11T00:29:26.1046515Z ✅ /home/runner/work/my_finance_app_public/my_finance_app_public/test/issue_13_formal_income_posting_contract_test.dart: posting is explicit-only, atomic, no replacement and no legacy backfill",
+                "2026-12-11T00:30:07.9718694Z ✅ /home/runner/work/my_finance_app_public/my_finance_app_public/test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart: production confirmation UI -> formal service -> V24 SQLite: cancel/stale no-write, general posts once, history survives"
+              ],
+              "scope": "Two collision scenarios within existing E2E, not separate tests",
+              "local": "NOT_RUN"
+            }
+          },
+          "scope": "Narrow historical snapshot fence CI PASS; write-time identity, broad P0 and product acceptance HOLD"
         }
       }
     },
@@ -2691,6 +2729,44 @@
           "run": 48056204062,
           "conclusion": "success",
           "individual_test_logs": "NOT_INDIVIDUALLY_READ"
+        },
+        "q16a_historical_account_collision": {
+          "source_blob": "735949af725213a2711740e01deac70028a497af",
+          "failed_test_blob": "59c22da203cbc1395f6b44eef676d2c9ef84f82e",
+          "repaired_test_blob": "7a2cf42d567e73db22a6a851e118cad1be65be5b",
+          "static_blob": "0152fd0d1ebc3317a1ca8942dc4de89fd1d452ba",
+          "ci": {
+            "failed": {
+              "head": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+              "run": 48562031885,
+              "job": 149206669696,
+              "step": 11,
+              "conclusion": "failure",
+              "individual_log": [
+                "2026-12-10T13:58:06.5348909Z warning • The '!' will have no effect because the receiver can't be null. Try removing the '!' operator • test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart:163:61 • unnecessary_non_null_assertion",
+                "2026-12-10T13:58:06.5517144Z ##[error]Process completed with exit code 1."
+              ],
+              "flutter_test": "NOT_RUN"
+            },
+            "repaired": {
+              "head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+              "run": 48681319179,
+              "jobs": [
+                149632624019,
+                149632624320,
+                149632624323
+              ],
+              "conclusion": "success",
+              "individual_log_job": 149632624019,
+              "individual_logs": [
+                "2026-12-11T00:29:26.1046515Z ✅ /home/runner/work/my_finance_app_public/my_finance_app_public/test/issue_13_formal_income_posting_contract_test.dart: posting is explicit-only, atomic, no replacement and no legacy backfill",
+                "2026-12-11T00:30:07.9718694Z ✅ /home/runner/work/my_finance_app_public/my_finance_app_public/test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart: production confirmation UI -> formal service -> V24 SQLite: cancel/stale no-write, general posts once, history survives"
+              ],
+              "scope": "Two collision scenarios within existing E2E, not separate tests",
+              "local": "NOT_RUN"
+            }
+          },
+          "scope": "Narrow historical snapshot fence CI PASS; write-time identity, broad P0 and product acceptance HOLD"
         }
       }
     }

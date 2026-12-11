@@ -1,0 +1,4574 @@
+{
+  "status": "CANDIDATE_CONTINUATION_NO_CUTOVER",
+  "original": {
+    "path": "docs/context_migration/GOV_02_HEADING_LOCATORS.json",
+    "blob": "f07d906957330b99b11d7a1a0fe34265a11aad07",
+    "bytes": 1044102,
+    "source_groups": 30
+  },
+  "sources": [
+    {
+      "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+      "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+      "blob": "b93f72457c542706fc5deb908d0030532baad460",
+      "hash_match": true,
+      "sections": [
+        {
+          "start": 1,
+          "end": 2,
+          "heading": "# PROJECT ROADMAP / PR / ISSUE CLOSURE AUDIT",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3,
+          "end": 10,
+          "heading": "## Long-term product architecture decision (Owner approved 2026-11-24, Asia/Taipei)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 11,
+          "end": 18,
+          "heading": "## CURRENT — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+          "classification": "CURRENT_LABEL"
+        },
+        {
+          "start": 19,
+          "end": 26,
+          "heading": "## HISTORICAL — 2026-12-10 12:24 Asia/Taipei | #5 Q15c stale debit routing fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 27,
+          "end": 34,
+          "heading": "## HISTORICAL — 2026-12-10 Asia/Taipei | #5 Q15b ordinary repository atomic identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 35,
+          "end": 44,
+          "heading": "## HISTORICAL — 2026-12-09 20:34 Asia/Taipei | #5 active transaction insert identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 45,
+          "end": 56,
+          "heading": "## HISTORICAL — 2026-12-09 12:53 Asia/Taipei | #5 debit authorization identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 57,
+          "end": 66,
+          "heading": "## HISTORICAL — 2026-12-09 08:18 Asia/Taipei | #5 ambiguous account entry write fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 67,
+          "end": 76,
+          "heading": "## HISTORICAL — 2026-12-08 08:33 Asia/Taipei | #50 exact CI147 static closure and five-gate trial",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 77,
+          "end": 86,
+          "heading": "## HISTORICAL — 2026-12-07 09:26 Asia/Taipei | #50 resource evidence and autonomous persistence closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 87,
+          "end": 96,
+          "heading": "## HISTORICAL — 2026-12-06 14:04 Asia/Taipei | #50 G07 startup recovery and GOV-02 evidence sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 97,
+          "end": 106,
+          "heading": "## HISTORICAL — 2026-12-05 22:36 Asia/Taipei | #50 CI143 repair and #47 governance cross-line sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 107,
+          "end": 110,
+          "heading": "## HISTORICAL — 2026-11-29 16:46 Asia/Taipei | #52 overlap regression checkpoint closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 111,
+          "end": 114,
+          "heading": "## HISTORICAL — 2026-11-29 09:11 Asia/Taipei | #52 local correction/restore consent lifetime",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 115,
+          "end": 118,
+          "heading": "## HISTORICAL — 2026-11-26 20:03 Asia/Taipei | exact CI repair A/B",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 119,
+          "end": 123,
+          "heading": "## HISTORICAL — 2026-11-26 12:20 Asia/Taipei | A account consent / B isolated verified renderer",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 124,
+          "end": 128,
+          "heading": "## HISTORICAL — 2026-11-25 Asia/Taipei | dual-lane execution: A receipt date / B May-June intake",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 129,
+          "end": 132,
+          "heading": "## HISTORICAL — 2026-11-25 23:08 Asia/Taipei | #13/#52 receipt consent safety contract closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 133,
+          "end": 136,
+          "heading": "## HISTORICAL — 2026-11-25 21:16 Asia/Taipei | #13/#52 receipt input analyzer closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 137,
+          "end": 142,
+          "heading": "## HISTORICAL — 2026-11-25 12:09 Asia/Taipei | #13/#52 receipt amount input integrity",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 143,
+          "end": 147,
+          "heading": "## HISTORICAL — 2026-11-25 08:09 Asia/Taipei | #13/#52 actual-amount display interpolation repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 148,
+          "end": 151,
+          "heading": "## HISTORICAL — 2026-11-24 20:58 Asia/Taipei | #13/#52 actual prize receipt amount",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 152,
+          "end": 168,
+          "heading": "## HISTORICAL — 2026-11-24 20:26 Asia/Taipei | Owner approved permanent product architecture principle",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 169,
+          "end": 170,
+          "heading": "## Prior immediate checkpoint — historical evidence only (20:05; overridden by current decision above)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 171,
+          "end": 174,
+          "heading": "## HISTORICAL — 2026-11-24 20:05 Asia/Taipei | #52 V25-W1 exact-CI first-failure repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 175,
+          "end": 207,
+          "heading": "### Prior V25-W implementation baseline (historical 10:17; superseded CI status)",
+          "classification": "UNCLASSIFIED"
+        }
+      ]
+    },
+    {
+      "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+      "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+      "blob": "2a84d3bc9d8a03620bcea32fa64cc0246210c000",
+      "hash_match": true,
+      "sections": [
+        {
+          "start": 1,
+          "end": 8,
+          "heading": "## CURRENT — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+          "classification": "CURRENT_LABEL"
+        },
+        {
+          "start": 9,
+          "end": 16,
+          "heading": "## HISTORICAL — 2026-12-10 12:24 Asia/Taipei | #5 Q15c stale debit routing fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 17,
+          "end": 24,
+          "heading": "## HISTORICAL — 2026-12-10 Asia/Taipei | #5 Q15b ordinary repository atomic identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 25,
+          "end": 34,
+          "heading": "## HISTORICAL — 2026-12-09 20:34 Asia/Taipei | #5 active transaction insert identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 35,
+          "end": 46,
+          "heading": "## HISTORICAL — 2026-12-09 12:53 Asia/Taipei | #5 debit authorization identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 47,
+          "end": 56,
+          "heading": "## HISTORICAL — 2026-12-09 08:18 Asia/Taipei | #5 ambiguous account entry write fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 57,
+          "end": 66,
+          "heading": "## HISTORICAL — 2026-12-08 08:33 Asia/Taipei | #50 exact CI147 static closure and five-gate trial",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 67,
+          "end": 76,
+          "heading": "## HISTORICAL — 2026-12-07 09:26 Asia/Taipei | #50 resource evidence and autonomous persistence closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 77,
+          "end": 86,
+          "heading": "## HISTORICAL — 2026-12-06 14:04 Asia/Taipei | #50 G07 startup recovery and GOV-02 evidence sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 87,
+          "end": 96,
+          "heading": "## HISTORICAL — 2026-12-05 22:36 Asia/Taipei | #50 CI143 repair and #47 governance cross-line sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 97,
+          "end": 100,
+          "heading": "## HISTORICAL — 2026-11-29 16:46 Asia/Taipei | #52 overlap regression checkpoint closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 101,
+          "end": 104,
+          "heading": "## HISTORICAL — 2026-11-29 09:11 Asia/Taipei | #52 local correction/restore consent lifetime",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 105,
+          "end": 108,
+          "heading": "## HISTORICAL — 2026-11-26 20:03 Asia/Taipei | exact CI repair A/B",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 109,
+          "end": 113,
+          "heading": "## HISTORICAL — 2026-11-26 12:20 Asia/Taipei | A account consent / B isolated verified renderer",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 114,
+          "end": 118,
+          "heading": "## HISTORICAL — 2026-11-25 Asia/Taipei | dual-lane execution: A receipt date / B May-June intake",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 119,
+          "end": 122,
+          "heading": "## HISTORICAL — 2026-11-25 23:08 Asia/Taipei | #13/#52 receipt consent safety contract closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 123,
+          "end": 126,
+          "heading": "## HISTORICAL — 2026-11-25 21:16 Asia/Taipei | #13/#52 receipt input analyzer closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 127,
+          "end": 132,
+          "heading": "## HISTORICAL — 2026-11-25 12:09 Asia/Taipei | #13/#52 receipt amount input integrity",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 133,
+          "end": 137,
+          "heading": "## HISTORICAL — 2026-11-25 08:09 Asia/Taipei | #13/#52 actual-amount display interpolation repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 138,
+          "end": 141,
+          "heading": "## HISTORICAL — 2026-11-24 20:58 Asia/Taipei | #13/#52 actual prize receipt amount",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 142,
+          "end": 159,
+          "heading": "## HISTORICAL — 2026-11-24 20:20 Asia/Taipei | Owner product scope decision: local-first prize bookkeeping, no external trust provider",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 160,
+          "end": 163,
+          "heading": "## HISTORICAL — 2026-11-24 20:05 Asia/Taipei | #52 V25-W1 exact-CI first-failure repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 164,
+          "end": 201,
+          "heading": "### Prior V25-W implementation baseline (historical 10:17; superseded CI status)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 202,
+          "end": 211,
+          "heading": "## HISTORICAL — 2026-11-23 22:56 Asia/Taipei | #52 V25-P1 analyzer repair and trust-index crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 212,
+          "end": 221,
+          "heading": "## HISTORICAL — 2026-11-23 22:49 Asia/Taipei | #52 V25-P namespace-scoped trust receipt and nonce crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 222,
+          "end": 231,
+          "heading": "## HISTORICAL — 2026-11-23 19:51 Asia/Taipei | #52 approved external trusted authority OPTION / architecture crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 232,
+          "end": 241,
+          "heading": "## HISTORICAL — 2026-11-23 19:35 Asia/Taipei | #52 V25-L Restore/CAS floor-lock crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 242,
+          "end": 249,
+          "heading": "## HISTORICAL — 2026-11-23 12:15 Asia/Taipei | #50 PDFium speculative binary hint Source/Test crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 250,
+          "end": 265,
+          "heading": "## HISTORICAL — 2026-11-23 Asia/Taipei | #50 PDFium search/worker Native source crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 266,
+          "end": 275,
+          "heading": "## HISTORICAL — 2026-11-22 23:46 Asia/Taipei | #50 PDFium worker single-flight lifecycle repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 276,
+          "end": 281,
+          "heading": "## HISTORICAL — 2026-11-22 20:43 Asia/Taipei | #50 PDFium coverage false-negative CI repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 282,
+          "end": 291,
+          "heading": "## HISTORICAL — 2026-11-22 20:35 Asia/Taipei | C500 Native binary miss false-negative coverage closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 292,
+          "end": 299,
+          "heading": "## HISTORICAL — 2026-11-22 11:14 Asia/Taipei | V25-H2 #52 final restore transaction custody recheck",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 300,
+          "end": 307,
+          "heading": "## HISTORICAL — 2026-11-22 Asia/Taipei | V25-H1 #52 Android SQLite revision storage-class custody",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 308,
+          "end": 315,
+          "heading": "## HISTORICAL — 2026-11-21 21:12 Asia/Taipei | #50 official 77k page-count early admission",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 316,
+          "end": 323,
+          "heading": "## HISTORICAL — 2026-11-21 18:20 Asia/Taipei | C500 Lab #50 PDFium page-admission exception closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 324,
+          "end": 331,
+          "heading": "## HISTORICAL — 2026-11-21 16:06 Asia/Taipei | #50 PDFium verified plain-text cache epoch fence and dual-lane evidence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 332,
+          "end": 335,
+          "heading": "## HISTORICAL — 2026-11-21 13:18 Asia/Taipei | V25-G1 #1522 Flutter Analyzer two literal-style first failures",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 336,
+          "end": 343,
+          "heading": "## HISTORICAL — 2026-11-21 13:13 Asia/Taipei | V25-G #52 isolated floor TEMP trigger read/CAS fail-closed",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 344,
+          "end": 347,
+          "heading": "## HISTORICAL — 2026-11-21 Asia/Taipei | V25-F #52 TEMP trigger schema custody fail-closed",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 348,
+          "end": 351,
+          "heading": "## HISTORICAL — 2026-11-20 16:15 Asia/Taipei | V25-E SQLite INTEGER revision overflow fail-closed",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 352,
+          "end": 355,
+          "heading": "## HISTORICAL — 2026-11-20 Asia/Taipei | V25-D2 follow-up strict analyzer literal repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 356,
+          "end": 359,
+          "heading": "## HISTORICAL — 2026-11-20 Asia/Taipei | V25-D1 strict Flutter analyzer first-fail correction",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 360,
+          "end": 363,
+          "heading": "## HISTORICAL — 2026-11-20 09:13 Asia/Taipei | V25-D #52 fail-closed schema and trigger custody",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 364,
+          "end": 367,
+          "heading": "## HISTORICAL — 2026-11-20 00:15 Asia/Taipei | V25-C #52 seed replay conflict fail-closed (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 368,
+          "end": 371,
+          "heading": "## HISTORICAL — 2026-11-19 23:54 Asia/Taipei | V25-B #52 SQLite TEMP shadow custody fail-closed (same-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 372,
+          "end": 375,
+          "heading": "## HISTORICAL — 2026-11-19 23:15 Asia/Taipei | V25-B reject blank consent custody identity (CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 376,
+          "end": 379,
+          "heading": "## HISTORICAL — 2026-11-19 22:16 Asia/Taipei | V25-B isolated consent CAS rejects inconsistent active posting marker (CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 380,
+          "end": 383,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M10 scoped Flutter scaffold lockfile guard, CI #1511 regression (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 384,
+          "end": 387,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M9a Dart unsafe-replacement shell literal first-failure repair (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 388,
+          "end": 391,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M9 restore Android native plugin scaffold custody after V25-M8 regression (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 392,
+          "end": 395,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M8 Dart shell literal compile repair (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 396,
+          "end": 399,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M7 native plugin path custody fix (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 400,
+          "end": 403,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M6 isolated Flutter Android scaffold lock custody (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 404,
+          "end": 407,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M5 Flutter create no-pub lock custody (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 408,
+          "end": 411,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M4 immutable CI dependency resolution candidate",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 412,
+          "end": 421,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M3 exact Flutter dependency graph Lockfile pruning, CI successor REQUIRED",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 422,
+          "end": 429,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-M2 first-failure Dart RegExp analyzer repair; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 430,
+          "end": 437,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-M1 C500 release-AOT dependency lockfile syntax first-failure fix, NEW exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 438,
+          "end": 447,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-M C500 release-AOT JNI dependency isolation SOURCE+TEST; NEW exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 448,
+          "end": 451,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-K-52 isolated closed SQLite custody fail-closed SOURCE+TEST; exact-head CI UNVERIFIED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 452,
+          "end": 457,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-18 Asia/Taipei | V25-J-52 post-hook managed SQLite custody recheck SOURCE+TEST; exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 458,
+          "end": 467,
+          "heading": "## HISTORICAL — prior V25-I CURRENT",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 468,
+          "end": 473,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 Asia/Taipei | V25-H-52 real SQLite ledger-only restore rollback negative; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 474,
+          "end": 477,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 13:15 Asia/Taipei | V25-E-52 debug-only cross-PID noBackup SQLite CAS SOURCE+TEST (CI REQUIRED)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 478,
+          "end": 483,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 08:38 Asia/Taipei | V25-D-52 Android API35 native metadata strict-schema interoperability repair SOURCE+TEST; new exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 484,
+          "end": 487,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 08:15 Asia/Taipei | V25-D-52 first API35 RED exact-DDL root-cause fix (CI PENDING)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 488,
+          "end": 491,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 06:15 Asia/Taipei | V25-D-52 native schema/trigger fail-closed + API35 instrumentation witness (new HEAD CI PENDING)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 492,
+          "end": 495,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 Asia/Taipei | #52 real SQLite candidate CI lint root-cause repair SOURCE+TEST; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 496,
+          "end": 501,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 Asia/Taipei | #52 real isolated SQLite disk CAS candidate + regressions; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 502,
+          "end": 505,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 22:37 Asia/Taipei | #52 independent Analyze workflow Flutter SDK parity fix + regression; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 506,
+          "end": 509,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 14:15 Asia/Taipei | #52 isolated read-only boundary revision fence SOURCE+TEST; successor CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 510,
+          "end": 513,
+          "heading": "### PRIOR CURRENT — 2026-11-15 17:15 Asia/Taipei | #52 isolated restore floor readback SOURCE+TEST; exact-head CI REQUIRED",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 514,
+          "end": 517,
+          "heading": "### PRIOR CURRENT — 2026-11-15 14:15 Asia/Taipei | #52 isolated monotonic revision floor custody candidate; successor CI REQUIRED",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 518,
+          "end": 521,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-15 12:15 Asia/Taipei | #52 isolated restore-replay revision floor candidate SOURCE+TEST; successor CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 522,
+          "end": 525,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-14 14:15 Asia/Taipei | #52 candidate schema shape custody SOURCE+TEST; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 526,
+          "end": 529,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-14 09:15 Asia/Taipei | #52 V25-B read-only schema custody preflight SOURCE+TEST; exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 530,
+          "end": 533,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-13 23:15 Asia/Taipei | V25-A #48 first exact-head CI failure #43441307150; bounded SQLite BUSY contention repair SOURCE+TEST; successor CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 534,
+          "end": 539,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-13 22:15 Asia/Taipei | V25-A isolated SQLite CAS SOURCE+TEST candidate; exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 540,
+          "end": 549,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 13:15 Asia/Taipei | B2.37 PRODUCT SOURCE+TEST: reject noncanonical advisory receipt timestamps; exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 550,
+          "end": 561,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 11:18 Asia/Taipei | B2.36R TEST_FIXTURE correction after exact-head #1466 FAIL; new CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 562,
+          "end": 571,
+          "heading": "## HISTORICAL CHECKPOINT — 2026-11-12 10:15 Asia/Taipei | B2.36 PRODUCT SOURCE+TEST: canonical installed UTC provenance; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 572,
+          "end": 581,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 09:17 Asia/Taipei | B2.35 PRODUCT SOURCE+TEST: reject normalized impossible legacy SQLite timestamps; exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 582,
+          "end": 591,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 08:13 Asia/Taipei | B2.34 PRODUCT SOURCE+TEST: reject duplicate raw JSON authority keys, exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 592,
+          "end": 601,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 07:15 Asia/Taipei | B2.33 PRODUCT SOURCE+TEST: reject unknown JSON envelope authority, exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 602,
+          "end": 607,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 06:xx Asia/Taipei | B2.32R SOURCE splice correction, exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 608,
+          "end": 619,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 06:18 Asia/Taipei | B2.32 first SOURCE+TEST commit, source splice invalid (superseded)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 620,
+          "end": 631,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 05:18 Asia/Taipei | B2.31R toolchain drift remediation (CI_ONLY; #1460 now SUCCESS)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 632,
+          "end": 641,
+          "heading": "## HISTORY — 2026-11-12 03:xx Asia/Taipei | B2.31R helper splice correction + additional same-day chronology regression; new exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 642,
+          "end": 651,
+          "heading": "## HISTORY — 2026-11-12 03:19 Asia/Taipei | B2.31 source publication/generation chronology PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 652,
+          "end": 661,
+          "heading": "## HISTORY — 2026-11-12 | B2.30 impossible civil-day provenance rejection PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 662,
+          "end": 671,
+          "heading": "## HISTORY — 2026-11-12 | B2.29 canonical generated_at metadata envelope custody SOURCE+TEST; new exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 672,
+          "end": 681,
+          "heading": "## HISTORY — 2026-11-12 00:16 Asia/Taipei | B2.28 exact-head Flutter TEST failure isolated; TEST_ONLY SQLite FFI BLOB binding repair; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 682,
+          "end": 691,
+          "heading": "## HISTORY — 2026-11-11 23:10 Asia/Taipei | B2.28 legacy SQLite timestamp storage-class validation PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 692,
+          "end": 701,
+          "heading": "## HISTORY — 2026-11-11 19:16 Asia/Taipei | B2.27 independent SQLite read-failure fail-closed PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 702,
+          "end": 711,
+          "heading": "## HISTORY — 2026-11-11 18:16 Asia/Taipei | B2.26 absent legacy calendar table fail-closed PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 712,
+          "end": 721,
+          "heading": "## HISTORY — 2026-11-11 17:22 Asia/Taipei | B2.25 exact-head Flutter TEST failure isolated; TEST_ONLY FFI lifecycle fix; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 722,
+          "end": 731,
+          "heading": "## HISTORY — 2026-11-11 17:13 Asia/Taipei | B2.25 unreadable next-year presence guard PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 732,
+          "end": 741,
+          "heading": "## HISTORY — 2026-11-11 16:15 Asia/Taipei | B2.24 December second-read integrity PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 742,
+          "end": 749,
+          "heading": "## HISTORY — 2026-11-11 15:20 Asia/Taipei | B2.23 exact-head Analyze first FAIL fixed (TEST_ONLY); successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 750,
+          "end": 759,
+          "heading": "## HISTORY — 2026-11-11 15:12 Asia/Taipei | PR45 B2.23 malformed SQLite status fail-closed SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 760,
+          "end": 769,
+          "heading": "## HISTORY — 2026-11-11 14:16 Asia/Taipei | PR45 B2.22 post-install timestamp LKG revocation PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 770,
+          "end": 779,
+          "heading": "## HISTORY — 2026-11-11 08:17 Asia/Taipei | PR45 B2.21 legacy SQLite TEXT flag typed conflict SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 780,
+          "end": 789,
+          "heading": "## HISTORY — 2026-11-11 02:15 Asia/Taipei | PR45 B2.20 transactional post-insert timestamp provenance SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 790,
+          "end": 799,
+          "heading": "## HISTORY — 2026-11-11 Asia/Taipei | PR45 B2.19 post-install row readback protects verified calendar LKG; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 800,
+          "end": 811,
+          "heading": "## HISTORY — 2026-11-10 19:17 Asia/Taipei | PR45 B2.18 future receipt same-day suppression fail-closed PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 812,
+          "end": 823,
+          "heading": "## HISTORY — 2026-11-10 18:14 Asia/Taipei | PR45 B3 V31 exact-head #1440 Analyze lint first-error; targeted TEST-only repair pending new-head CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 824,
+          "end": 837,
+          "heading": "## HISTORY — 2026-11-10 Asia/Taipei | PR45 B3 V31 late-hook Scope9 fidelity PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 838,
+          "end": 847,
+          "heading": "## HISTORY — 2026-11-10 02:12 Asia/Taipei | PR45 #1438 exact-head PASS; Scope9 post-restore row-value parity PRODUCT SOURCE+TEST pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 848,
+          "end": 857,
+          "heading": "## HISTORY — 2026-11-10 01:14 Asia/Taipei | PR45 #1437 first raw Flutter failure TEST-only contract repair; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 858,
+          "end": 865,
+          "heading": "## HISTORY — 2026-11-10 00:1x Asia/Taipei | PR45 V24 Scope9 exact row-column custody PRODUCT SOURCE+TEST; successor full CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 866,
+          "end": 875,
+          "heading": "## HISTORY — 2026-11-09 23:2x Asia/Taipei | PR45 V24 Scope9 exact table-key custody PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 876,
+          "end": 885,
+          "heading": "## HISTORY — 2026-11-09 18:19 Asia/Taipei | PR45 V24 Scope9 strict restore column custody PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 886,
+          "end": 897,
+          "heading": "## HISTORY — 2026-11-09 13:15 Asia/Taipei | PR45 #1433 SQLite WAL snapshot writer-contention fixture TEST-only repair; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 898,
+          "end": 909,
+          "heading": "## HISTORY — 2026-11-09 12:16 Asia/Taipei | PR45 V24 full-backup consistent SQLite snapshot PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 910,
+          "end": 919,
+          "heading": "## HISTORY — 2026-11-09 08:16 Asia/Taipei | PR45 #1431 first-failure SQLite E2E lease-order regression TEST-only; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 920,
+          "end": 933,
+          "heading": "## HISTORY — 2026-11-09 07:14 Asia/Taipei | PR45 same-isolate formal posting vs consent mutation lease PRODUCT SOURCE+TEST; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 934,
+          "end": 947,
+          "heading": "## HISTORY — 2026-11-09 06:17 Asia/Taipei | PR45 same-isolate receipt mutation serialization PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 948,
+          "end": 963,
+          "heading": "## HISTORY — 2026-11-09 04:15 Asia/Taipei | PR45 #1428 first compile failure; TEST-only release witness repair pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 964,
+          "end": 977,
+          "heading": "## HISTORY — 2026-11-09 03:12 Asia/Taipei | PR45 #1427 exact-head PASS; new exact-revision revoke PRODUCT SOURCE+TEST pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 978,
+          "end": 991,
+          "heading": "## HISTORY — 2026-11-09 02:14 Asia/Taipei | PR45 B2.17 #1426 exact-head first failure and TEST-only fixture repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 992,
+          "end": 1005,
+          "heading": "## HISTORY — 2026-11-09 00:15 Asia/Taipei | PR45 external-process posting consent fresh authority SOURCE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1006,
+          "end": 1021,
+          "heading": "## HISTORY — 2026-11-08 23:15 Asia/Taipei | PR45 #1423 exact-head full-test first failure corrected (TEST-only)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1022,
+          "end": 1033,
+          "heading": "## HISTORY — 2026-11-08 22:13 Asia/Taipei | PR45 external-process stale receipt snapshot SOURCE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1034,
+          "end": 1045,
+          "heading": "## HISTORY — 2026-11-08 21:11 Asia/Taipei | PR45 durable receipt write-result fail-closed SOURCE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1046,
+          "end": 1055,
+          "heading": "## HISTORY — 2026-11-08 16:19 Asia/Taipei | B2.16 installed calendar canonical digest readback for newly generated metadata",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1056,
+          "end": 1065,
+          "heading": "## HISTORY — 2026-11-08 05:15 Asia/Taipei | Exact-identity revoke protects durable receipt audit against stale account/source proposals",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1066,
+          "end": 1075,
+          "heading": "## HISTORY — 2026-11-08 04:15 Asia/Taipei | Formal posting service revalidates durable receipt across awaited dependencies",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1076,
+          "end": 1085,
+          "heading": "## HISTORY — 2026-11-08 03:15 Asia/Taipei | Durable receipt store corruption must never silently erase audit rows",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1086,
+          "end": 1095,
+          "heading": "## HISTORY — 2026-11-08 02:18 Asia/Taipei | Durable receipt revision closes same-timestamp revoke/reconfirm stale-consent gap",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1096,
+          "end": 1105,
+          "heading": "## HISTORY — 2026-11-08 01:15 Asia/Taipei | Production page own FilledButton→canonical V24 Release-AOT full-path candidate CODE+TEST (exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1106,
+          "end": 1117,
+          "heading": "## HISTORY — 2026-11-08 00:16 Asia/Taipei | B2.15 legacy calendar promotion integrity SOURCE+TEST (successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1118,
+          "end": 1127,
+          "heading": "## HISTORY — 2026-11-07 22:17 Asia/Taipei | B2 foreground Taipei-day rollover product source/test (successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1128,
+          "end": 1137,
+          "heading": "## HISTORY — 2026-11-07 19:15 Asia/Taipei | durable receipt revision revalidation after explicit UI consent (PRODUCT+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1138,
+          "end": 1147,
+          "heading": "## HISTORY — 2026-11-07 17:15 Asia/Taipei | production-root explicit cancel/stale consent Release-AOT no-post witness (RELEASE DIAGNOSTIC CODE+TEST, new exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1148,
+          "end": 1157,
+          "heading": "## HISTORY — 2026-11-07 16:15 Asia/Taipei | production main()/router Release-AOT bounded route witness (SOURCE+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1158,
+          "end": 1169,
+          "heading": "## HISTORY — 2026-11-07 14:15 Asia/Taipei | #1409 Flutter full timeout root-cause repair (TEST FIX, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1170,
+          "end": 1181,
+          "heading": "## HISTORY — 2026-11-07 13:15 Asia/Taipei | Production formal-post confirmation UI→Service→V24 SQLite isolated E2E (PRODUCT+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1182,
+          "end": 1193,
+          "heading": "## HISTORY — 2026-11-07 11:15 Asia/Taipei | C500 Release-AOT Android V24 SQLite/Provider witness (CODE+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1194,
+          "end": 1207,
+          "heading": "## HISTORY — 2026-11-07 10:15 Asia/Taipei | C500 V24 SQLite + ledger Provider signal integration (PRODUCT+TEST, CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1208,
+          "end": 1219,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 09:15 Asia/Taipei | C500 receipt-to-ledger real SQLite integration slice (PRODUCT+TEST)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1220,
+          "end": 1231,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 08:15 Asia/Taipei | C500 formal-ledger proposal alias bypass hardening (source+test)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1232,
+          "end": 1241,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 07:12 Asia/Taipei | B2.14n analyzer first-failure minimal regression scope correction",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1242,
+          "end": 1253,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 06:15 Asia/Taipei | B2.14n ROC116 official source year pin fail-closed",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1254,
+          "end": 1265,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 | B2.14m bounded Taipei-day snapshot consistency after async status reads",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1266,
+          "end": 1277,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 04:19 Asia/Taipei | B2.14l revoke stale saved-today success after resume; #1400 first failure NDK ZIP infrastructure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1278,
+          "end": 1289,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 03:19 Asia/Taipei | B2.14k lifecycle resume authority refresh CODE+TEST; parent #1399 exact-head PASS",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1290,
+          "end": 1301,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 02:20 Asia/Taipei | Lab #21 full CI/signature PASS; PR45 #1398 exact-head PASS; B2.14j midnight receipt race CODE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1302,
+          "end": 1313,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 00:17 Asia/Taipei | Lab #20 full CI/artifact PASS; PR45 #1397 exact-head PASS; B2.14i post-write revision guard",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1314,
+          "end": 1325,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 22:19 Asia/Taipei | #1395 Release-AOT API35 witness PASS; Flutter Analyze lint first failure corrected, successor exact-head CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1326,
+          "end": 1337,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 21:15 Asia/Taipei | #1394 exact-head debug signer mismatch, bounded explicit Gradle key binding; successor CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1338,
+          "end": 1349,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 20:15 Asia/Taipei | #1393 exact-head V2 apksigner first failure, bounded CI-only CODE+TEST repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1350,
+          "end": 1359,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 19:16 Asia/Taipei | #1392 exact-head Flutter contract first failure + release-AOT signer parser HOLD; repair pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1360,
+          "end": 1369,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 18:15 Asia/Taipei | #1391 exact-head release-AOT certificate-parse first failure; DER parity repair, new CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1370,
+          "end": 1379,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 17:15 Asia/Taipei | #1390 release-AOT first-failure repair: disposable debug signer before build; exact-head CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1380,
+          "end": 1389,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 16:20 Asia/Taipei | #1389 exact-head Flutter/Native PASS; Release-AOT keystore HOLD; B2.14h receipt readback/revision safety CODE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1390,
+          "end": 1399,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 15:15 Asia/Taipei | #1388 exact-head Flutter/Native PASS; Release-AOT keystore HOLD; B2.14g status-route return receipt parity CODE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1400,
+          "end": 1411,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 14:15 Asia/Taipei | #1387 Release witness blocked by missing ephemeral debug keystore; same Writer switched to B2.14f actual foreground product fix",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1412,
+          "end": 1421,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 13:15 Asia/Taipei | PR45 #1386 first failures: analyzer quote lint + silent release witness signer preflight (bounded TEST/CI repair, successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1422,
+          "end": 1431,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 12:14 Asia/Taipei | PR45 #1385 first failures: public CI contract and Release-AOT R8 (bounded TEST/CI fix, successor pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1432,
+          "end": 1441,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 11:24 Asia/Taipei | PR45 #1384 first real Analyzer failure repaired in release-AOT witness (TEST-only correction; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1442,
+          "end": 1455,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 11:15 Asia/Taipei | PR45 real release-AOT API35 fail-closed witness harness (CODE/TEST infrastructure; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1456,
+          "end": 1467,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 10:15 Asia/Taipei | PR45 exact-head #1382 Analyzer first-failure test-scope repair (TEST-only; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1468,
+          "end": 1477,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 09:15 Asia/Taipei | Owner C direct legacy cloud-500 UI projection release authority boundary (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1478,
+          "end": 1489,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 08:15 Asia/Taipei | Owner C direct legacy cloud-500 local-index lookup release read-boundary (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1490,
+          "end": 1499,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 07:15 Asia/Taipei | Owner C direct cloud-500 candidate-index builder release decode boundary (CODE+TEST; exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1500,
+          "end": 1509,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C direct cloud-500 PDF downloader release network-boundary guard (CODE+TEST; exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1510,
+          "end": 1519,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C legacy cloud-500 remittance receipt write-boundary guard (CODE+TEST; successor exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1520,
+          "end": 1529,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C release legacy cloud-evaluation derived authority guard (CODE+TEST; successor exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1530,
+          "end": 1539,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C release route-reentry stale cloud-500 authority sanitization (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1540,
+          "end": 1549,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C legacy cloud-500 consent guard hardened against caller build-mode override (CODE+TEST; exact successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1550,
+          "end": 1559,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C historical cloud-500 eligibility authority sealed (CODE+TEST; successor exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1560,
+          "end": 1569,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C durable cloud-500 authority ingress release guard (CODE+TEST; exact successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1570,
+          "end": 1579,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C native release-worker entry isolation (PRODUCTION CODE+NATIVE TEST; exact successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1580,
+          "end": 1589,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 23:29 Asia/Taipei | Fix exact-head #1367 Analyzer test syntax (TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1590,
+          "end": 1599,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 23:26 Asia/Taipei | Owner C downstream isolation and general-award preservation (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1600,
+          "end": 1611,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 23:19 Asia/Taipei | Owner option C production cloud-500 fail-closed slice (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1612,
+          "end": 1621,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 22:19 Asia/Taipei | B2.14e first exact-head CI failure fixed (CODE; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1622,
+          "end": 1633,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 22:15 Asia/Taipei | B2.14e DGPA manual HTTPS total deadline (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1634,
+          "end": 1647,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 17:15 Asia/Taipei | C500 G0–G4 bounded NO_GO decision dossier (GOVERNANCE ONLY; no product CODE)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1648,
+          "end": 1659,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 16:15 Asia/Taipei | A cloud-500 scoped-miss false NOT_WIN consumer guard (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1660,
+          "end": 1671,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 15:15 Asia/Taipei | B signed-candidate metadata false-positive C500 authority guard (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1672,
+          "end": 1685,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 14:15 Asia/Taipei | B signed pre-secret explicit Owner consent and live PR45 SHA authority (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1686,
+          "end": 1699,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 13:13 Asia/Taipei | B signed-canary release safety: Owner-only manual dispatch and versionCode >495 preflight (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1700,
+          "end": 1713,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 12:15 Asia/Taipei | G1 official OpenAPI 2xx/vendor-JSON/response-ref false-negative safety repair (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1714,
+          "end": 1729,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 11:15 Asia/Taipei | Exact-head CI/G1 source sealed; bounded G0 Android direct-engine NO_GO decision (governance-only)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1730,
+          "end": 1743,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 10:22 Asia/Taipei | G1 redirect-negative test harness first failure corrected; exact-head source rerun pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1744,
+          "end": 1768,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 10:15 Asia/Taipei | G1 official-source readback + pre-follow redirect fail-closed hardening; G5 evidence comparison",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1769,
+          "end": 1784,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 09:15 Asia/Taipei | C500-G1 published official structured-source scope audit implementation, real source PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1785,
+          "end": 1804,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 08:19 Asia/Taipei | G0ak genuine 164K-page strict candidate ordering FAIL_CLOSED; governance-only evidence closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1805,
+          "end": 1818,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 06:15 Asia/Taipei | C500-G0ak global 50-token candidate-order fail-closed validation; source successor PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1819,
+          "end": 1834,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 04:15 Asia/Taipei | C500-G0ai full official UTF-8 source confirmed; G0aj lexical-position semantic-boundary audit",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1835,
+          "end": 1852,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 02:15 Asia/Taipei | C500-G0ah 3,072 genuine UTF-8 pages PASS; G0ai full-source bounded decoding gate",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1853,
+          "end": 1870,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 23:15 Asia/Taipei | C500-G0ah official decoded-text first failure; strict terminal form-feed experiment",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1871,
+          "end": 1886,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 22:15 Asia/Taipei | C500-G0ah real-source first failure repaired (Bash nounset) — source rerun required",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1887,
+          "end": 1901,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 21:15 Asia/Taipei | C500-G0ah genuine decoded-text window experiment and conditional merge authorization",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1902,
+          "end": 1913,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 19:15 Asia/Taipei | C500-G0ag full-page content-reference graph after real G0af 164K page identity",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1914,
+          "end": 1925,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 18:18 Asia/Taipei | C500-G0af bounded 4-GiB page-reference uniqueness feasibility after real G0ae cliff",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1926,
+          "end": 1937,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 17:16 Asia/Taipei | C500-G0ae source-backed page-tree enumeration boundary; G0ad first-failure readback",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1938,
+          "end": 1949,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 16:17 Asia/Taipei | C500-G0ad qpdf recovery-path isolation; B2.14e exact-head CI verified",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1950,
+          "end": 1961,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 15:11:47 Asia/Taipei | B2.14e failed advisory receipt same-page retry; G0ac true-source result readback",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1962,
+          "end": 1971,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 14:15 Asia/Taipei | C500-G0ac true-source qpdf first-error-object feasibility; B2.14b exact-head CI repaired",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1972,
+          "end": 1981,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 13:15 Asia/Taipei | B2.14b deterministic Widget receipt isolation for exact-head Flutter first failure; official G0ab source-window witness readback",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1982,
+          "end": 1995,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 12:15 Asia/Taipei | C500-G0ab corrected bounded MuPDF invocation, pinned 64-page contiguous-window replay and Analyzer root repair, successor SOURCE LAB PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1996,
+          "end": 2007,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 11:15 Asia/Taipei | B2.14d fail-closed annual receipt source-revision race and exact CI first-failure repair, successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2008,
+          "end": 2017,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 10:15 Asia/Taipei | B2.14c advisory durable manual check receipt, successor exact CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2018,
+          "end": 2031,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 09:15 Asia/Taipei | C500 G0aa controlled official-source VM failure/recovery proof, successor source Lab PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2032,
+          "end": 2043,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 08:15 Asia/Taipei | B2.14b manual official-source bounded check and in-page same-day idempotency; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2044,
+          "end": 2045,
+          "heading": "## HISTORY — superseded snapshots, not current authority",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2046,
+          "end": 2060,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 07:15 Asia/Taipei | G0z source-pinned MuPDF middle/last random-page feasibility; successor CI and actual source PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2061,
+          "end": 2074,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 06:18 Asia/Taipei | B2.14a first foreground/resume read-only annual notice; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2075,
+          "end": 2088,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 05:10 Asia/Taipei | G0y independent MuPDF real-source first-page engine experiment; successor PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2089,
+          "end": 2107,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 04:19 Asia/Taipei | C500-G0x.1 real-source qpdf peak-RSS defect repair + bounded 4GiB structural-check probe; successor PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2108,
+          "end": 2121,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 03:15 Asia/Taipei | C500-G0x genuine pinned qpdf resource-threshold experiment; source run PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2122,
+          "end": 2138,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 02:15 Asia/Taipei | B2.13 real-source widget FakeAsync file-I/O root fix; successor CI and DGPA Lab PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2139,
+          "end": 2152,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 01:15 Asia/Taipei | B2.13 first-failure FakeAsync/SQLite widget regression repair; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2153,
+          "end": 2167,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 00:15 Asia/Taipei | B2.13 explicit consent UI implementation, successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2168,
+          "end": 2181,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 19:15 Asia/Taipei | B2.12 pinned 116 manual-install backend; C500-G0w source lexical PASS / parent HOLD",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2182,
+          "end": 2195,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 18:18 Asia/Taipei | G0u real official decode PASS; G0w lexical feasibility queued",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2196,
+          "end": 2207,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 17:18 Asia/Taipei | G0u first failure non-const ZLibEncoder synthetic fixture repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2208,
+          "end": 2219,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 17:15 Asia/Taipei | G0u new gate pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2220,
+          "end": 2231,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 16:15 Asia/Taipei | G0t sampled official content headers",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2232,
+          "end": 2243,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 15:15 Asia/Taipei | G0s three sampled XRef leaf paths",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2244,
+          "end": 2255,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 14:20 Asia/Taipei | C500-G0r FIRST FAILURE compile repair, official source revalidation pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2256,
+          "end": 2267,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 14:15 Asia/Taipei | C500-G0r official midpoint leaf path experiment, new-head CI/source pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2268,
+          "end": 2277,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 13:15 Asia/Taipei | C500-G0p bounded qpdf first-failure split (new HEAD gates pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2278,
+          "end": 2331,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 12:30 Asia/Taipei | B2.11 first-failure canonical link repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2332,
+          "end": 2348,
+          "heading": "# 記帳軟體 UI／功能／外部 API／SQLite 資料架構樹與完成驗證矩陣",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2349,
+          "end": 2427,
+          "heading": "## HISTORY (former CURRENT) PARALLEL GATE CROSSWALK — 2026-10-31 · Owner approved",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2428,
+          "end": 2579,
+          "heading": "## HISTORY (former CURRENT) OWNER DECISION — 2026-10-29 · C500-D0",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2580,
+          "end": 2614,
+          "heading": "### Feature/service/API/SQLite crosswalk — reuse existing implementation",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2615,
+          "end": 2627,
+          "heading": "### Unified C500 gate IDs and feature acceptance matrix",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2628,
+          "end": 2634,
+          "heading": "### Official source and failure evidence boundary",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2635,
+          "end": 2640,
+          "heading": "### G5 conditional architecture recommendation and next implementation boundary",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2641,
+          "end": 2655,
+          "heading": "### Historical record follows (all older CURRENT/NEXT labels are archival)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2656,
+          "end": 2679,
+          "heading": "## NEXT CANDIDATE 4.20.30+488 — Issue #4 年度標題不截斷（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2680,
+          "end": 2729,
+          "heading": "## HISTORY (former CURRENT) AUTHORITY — 4.20.29 Owner Device PASS / Next Issue #4",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2730,
+          "end": 2746,
+          "heading": "## 0. 真實執行架構（不是 SPC FastAPI）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2747,
+          "end": 2779,
+          "heading": "## 1. 五分頁 UI/UX → 能力 → 存取鏈",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2780,
+          "end": 2793,
+          "heading": "## 2. 現存子流程/隱藏功能不等於正式完成",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2794,
+          "end": 2825,
+          "heading": "## 3. 正式 DB DDL family（此處是原始碼定義，不是當日手機 live PRAGMA）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2826,
+          "end": 2839,
+          "heading": "## 4. DDL 原始碼逐檔索引",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2840,
+          "end": 2856,
+          "heading": "## 5. UI/Service/DB/Issue crosswalk 與驗證矩陣",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2857,
+          "end": 2872,
+          "heading": "## 6. 外部 API 權限/資料流樹",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2873,
+          "end": 2882,
+          "heading": "## 7. 應新增到專案狀態表的遺漏功能與技術債",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2883,
+          "end": 2890,
+          "heading": "## 8. 防重工前置 Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2891,
+          "end": 2898,
+          "heading": "## 2026-10-13 活躍來源與去重補充",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2899,
+          "end": 2916,
+          "heading": "## 4.20.28 操作介面一致性／測試關係更新（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2917,
+          "end": 2923,
+          "heading": "## 4.20.28 Signed release phase vs UI／Service／DB authority (2026-10-13)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2924,
+          "end": 2951,
+          "heading": "## Owner 實機 PASS 後的 4.20.29 UI 功能樹（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2952,
+          "end": 2957,
+          "heading": "## 4.20.29 Flutter 公開 Widget API 測試治理（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2958,
+          "end": 2987,
+          "heading": "## 2026-10-13 4.20.29 並排問號／下一個 Issue #4 實機 Gate 功能樹",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2988,
+          "end": 3016,
+          "heading": "## 2026-10-13 22:32 Owner 4.20.29 PASS 與 4.20.30 共用帳戶摘要下一 Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3017,
+          "end": 3049,
+          "heading": "## 2026-10-14 00:37 完整備份 P0 回歸與 Scope V9 架構對照",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3050,
+          "end": 3095,
+          "heading": "## 2026-10-14 4.20.31 Owner Backup PASS → 4.20.32 分組語意架構樹",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3096,
+          "end": 3137,
+          "heading": "## 2026-10-14 4.20.32 DEVICE PASS → 4.20.33 雲端 500 原生 SHA 中斷 Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3138,
+          "end": 3178,
+          "heading": "## 2026-10-14 4.20.33 鎖屏存活／500元 PDF 長耗時診斷 → 4.20.34",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3179,
+          "end": 3201,
+          "heading": "## 2026-10-14 15:32 — Issue #13 Award Check Back-to-Top navigation (4.20.35)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3202,
+          "end": 3209,
+          "heading": "## 2026-10-14 20:11 Asia/Taipei — 4.20.35 CI exact-first-failure repair + missed hourly progression",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3210,
+          "end": 3218,
+          "heading": "## 2026-10-14 22:42 Asia/Taipei — UI/API/DB Cloud500 in-process route reattachment Gate A (4.20.36)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3219,
+          "end": 3224,
+          "heading": "## 2026-10-14 22:56 — 4.20.36 first exact-head CI analyzer hotfix",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3225,
+          "end": 3231,
+          "heading": "## 2026-10-20 — Gate B native-heartbeat stale UI fail-closed partial repair (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3232,
+          "end": 3238,
+          "heading": "## 2026-10-23 15:20 — Gate B bounded-search negative authority admission (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3239,
+          "end": 3245,
+          "heading": "## 2026-10-23 16:15 — Gate B future-dated native heartbeat supervision (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3246,
+          "end": 3252,
+          "heading": "## 2026-10-23 18:15 — Gate B native COMPLETE terminal metadata fail-closed (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3253,
+          "end": 3259,
+          "heading": "## 2026-10-23 19:15 — Gate B FAILED terminal envelope validation (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3260,
+          "end": 3266,
+          "heading": "## 2026-10-23 19:21 — Immediate repair of first failed exact-head Analyzer Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3267,
+          "end": 3274,
+          "heading": "## 2026-10-23 21:00 Asia/Taipei — Dart Running envelope identity continuity (new CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3275,
+          "end": 3281,
+          "heading": "## 2026-10-23 21:30 Asia/Taipei — Native Running stage/page evidence fail-closed (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3282,
+          "end": 3288,
+          "heading": "## 2026-10-23 22:14 Asia/Taipei — Native terminal evidence cleanup fail-closed (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3289,
+          "end": 3295,
+          "heading": "## 2026-10-23 23:15 Asia/Taipei — Native COMPLETE numeric evidence strict-type gate (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3296,
+          "end": 3302,
+          "heading": "## 2026-10-24 00:18 Asia/Taipei — Native COMPLETE exact-match identity gate (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3303,
+          "end": 3309,
+          "heading": "## 2026-10-24 01:15 Asia/Taipei — PR45 first-failure structural recovery (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3310,
+          "end": 3316,
+          "heading": "## PR45 Native COMPLETE positive-page read custody — 2026-10-24 02:15 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3317,
+          "end": 3323,
+          "heading": "## PR45 Native COMPLETE distinct-pages upper-bound guard — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3324,
+          "end": 3330,
+          "heading": "## PR45 Native COMPLETE matched-page distinct-read custody — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3331,
+          "end": 3338,
+          "heading": "## PR45 Native malformed-result liveness supervision — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3339,
+          "end": 3345,
+          "heading": "## PR45 malformed-result liveness first-CI analyzer repair — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3346,
+          "end": 3353,
+          "heading": "## PR45 native OS-liveness reply identity guard — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3354,
+          "end": 3360,
+          "heading": "## PR45 Native OS liveness UNKNOWN-vs-DEAD evidence guard — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3361,
+          "end": 3366,
+          "heading": "### 2026-10-24 Gate B — Native SEARCH pages-read monotonicity (Dart-only, CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3367,
+          "end": 3372,
+          "heading": "## 2026-10-24 10:15 Asia/Taipei — PR45 SEARCH candidate-index monotonicity (code publication)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3373,
+          "end": 3379,
+          "heading": "## 2026-10-24 11:15 Asia/Taipei — PR45 SEARCH page-count continuity (code publication)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3380,
+          "end": 3385,
+          "heading": "## 2026-10-24 PR #45 Native SEARCH page identity continuity — CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3386,
+          "end": 3391,
+          "heading": "## 2026-10-24 PR #45 verified Running source-byte continuity — CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3392,
+          "end": 3396,
+          "heading": "## 2026-10-25 PR #45 verified SEARCH-to-opening Running stage regression — code publication, CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3397,
+          "end": 3401,
+          "heading": "## 2026-10-25 PR #45 PAGE_BEGIN verified-SEARCH continuity — source-bound Dart patch (new HEAD CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3402,
+          "end": 3407,
+          "heading": "## 2026-10-25 PR #45 sampled PAGE_BEGIN monotonicity correction — exact-head CI/Signed pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3408,
+          "end": 3412,
+          "heading": "## 2026-10-25 PR #45 PAGE_BEGIN impossible full-cardinality rejection — source-bound Dart safety gate (exact-head CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3413,
+          "end": 3417,
+          "heading": "### 2026-10-25 — Native PAGE_BEGIN renderer-entry continuity (PR #45)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3418,
+          "end": 3423,
+          "heading": "### 2026-10-26 PR #45 — native startup ACK without first trusted result evidence (exact-head CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3424,
+          "end": 3429,
+          "heading": "### 2026-10-26 PR #45 — Android API35 native notification-channel test-only CI gate (expected RED until native review)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3430,
+          "end": 3435,
+          "heading": "### 2026-10-27 PR #45 — native fresh-start notification-channel production correction (new CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3436,
+          "end": 3443,
+          "heading": "### 2026-10-27 PR #45 — native OPEN_WAIT heartbeat quiescence before renderer/terminal progression (CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3444,
+          "end": 3450,
+          "heading": "### 2026-10-27 PR #45 — native atomic replacement and focused JVM execution (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3451,
+          "end": 3456,
+          "heading": "### 2026-10-27 PR #45 — Android directory fsync SDK compile compatibility (exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3457,
+          "end": 3463,
+          "heading": "### 2026-10-27 PR #45 — single-Service foreground start ownership native subgate (new CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3464,
+          "end": 3469,
+          "heading": "### 2026-10-27 PR #45 — OS-held per-result native process lease (new exact-head CI/Signed required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3470,
+          "end": 3474,
+          "heading": "### 2026-10-27 PR #45 — native terminal-status monotonic fence (new exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3475,
+          "end": 3481,
+          "heading": "## 2026-10-27 Native Terminal Fence Android SDK compilation and fixture correction (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3482,
+          "end": 3488,
+          "heading": "### 2026-10-27 PR #45 — native immutable snapshot / same-FD source custody (new exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3489,
+          "end": 3495,
+          "heading": "### 2026-10-27 PR #45 — source custody static contract repair + precise SHA failure semantics (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3496,
+          "end": 3501,
+          "heading": "### 2026-10-28 PR #45 — nullable source snapshot FD ownership handoff (production fix committed; exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3502,
+          "end": 3507,
+          "heading": "### 2026-10-28 PR #45 — Native result PID/process-epoch transition fence (production + JVM, CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3508,
+          "end": 3513,
+          "heading": "### 2026-10-28 PR #45 — Terminal digest syntax / prior-RUNNING sub-Gate (Native B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3514,
+          "end": 3519,
+          "heading": "### 2026-10-28 PR #45 — Native snapshot orphan cleanup under OS-held copy lock (Gate B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3520,
+          "end": 3525,
+          "heading": "### 2026-10-28 PR #45 — Orphan cleanup deterministic test-clock fixture repair (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3526,
+          "end": 3530,
+          "heading": "### 2026-10-28 PR #45 — Result-parent NOFOLLOW sub-Gate (Native B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3531,
+          "end": 3536,
+          "heading": "### 2026-10-28 PR #45 — Sidecar inode replacement during OS-lock acquisition (narrow Native B sub-Gate; pending exact-head CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3537,
+          "end": 3542,
+          "heading": "### 2026-10-28 PR #45 — Same-VM held-sidecar replacement re-entry fence (narrow Native B sub-Gate; exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3543,
+          "end": 3547,
+          "heading": "### 2026-10-29 C13 — Terminal-progress post-hash mutation regression (narrow source-custody sub-Gate)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3548,
+          "end": 3552,
+          "heading": "### 2026-10-29 C12 — Bounded post-move content readback (narrow detection only; Native Gate B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3553,
+          "end": 3558,
+          "heading": "### 2026-10-29 C12/Cross-process Android API35 instrumentation preparation (compile-only, RED not executed)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3559,
+          "end": 3571,
+          "heading": "### 2026-10-29 C12 Android API35 true emulator execution Gate (expected RED; no false PASS)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3572,
+          "end": 3578,
+          "heading": "### 2026-10-29 C15 kernel abstract-socket dual-identity ownership candidate (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3579,
+          "end": 3585,
+          "heading": "### 2026-10-29 C15 Android API35 real kernel GREEN / JVM boundary first-failure repair",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3586,
+          "end": 3592,
+          "heading": "### 2026-10-29 C16 API35 prebind fail-closed test and in-emulator evidence capture (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3593,
+          "end": 3598,
+          "heading": "### 2026-10-29 C17 C12 forged-result visibility RED regression (pending exact-head CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3599,
+          "end": 3604,
+          "heading": "### 2026-10-29 C18 Android API35 cross-PID C12 publication-integrity RED witness (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3605,
+          "end": 3610,
+          "heading": "### 2026-10-29 C19 API35 FD-anchored publication primitive witness — pending exact-head CI",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3611,
+          "end": 3616,
+          "heading": "### 2026-10-29 C20 anchored default publication candidate — source/test submitted, CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3617,
+          "end": 3621,
+          "heading": "### 2026-10-29 C21 Android API35 default production publisher independent-PID test (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3622,
+          "end": 3636,
+          "heading": "### 2026-10-29 C21A API35 Debug Probe strict-scope repair (source committed; CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3637,
+          "end": 3643,
+          "heading": "### 2026-10-29 C22 fail-closed bounded-search terminal completeness (adjacent Gate; exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3644,
+          "end": 3661,
+          "heading": "### 2026-10-29 C23 PDFium native publisher integration (exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3662,
+          "end": 3667,
+          "heading": "### 2026-10-29 C24 PDFium source inode custody — source/test submitted, exact-head CI required",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3668,
+          "end": 3673,
+          "heading": "### 2026-10-29 C24A first-failure repair — Kotlin nullable FD and Flutter source custody contract (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3674,
+          "end": 3679,
+          "heading": "### 2026-10-29 C24B exact-head CI contract repair (pending new CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3680,
+          "end": 3685,
+          "heading": "### 2026-10-29 C25 PDFium single-owner/OS lease parity (exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3686,
+          "end": 3690,
+          "heading": "### 2026-10-29 C26 sampled cross-page monotonicity fail-closed regression — exact-head CI required",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3691,
+          "end": 3696,
+          "heading": "### 2026-10-29 C27 repeated-page token stability — bounded native safety repair",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3697,
+          "end": 3702,
+          "heading": "### 2026-10-29 C28 source-order preservation in both native PDF engines (pending exact-head CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3703,
+          "end": 3708,
+          "heading": "## C29 — 2026-10-29 19:51 Asia/Taipei · Canonical candidate universe fail-closed",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3709,
+          "end": 3714,
+          "heading": "## C30 — 2026-10-29 20:16 Asia/Taipei · Native COMPLETE consumer all-positive fail-closed",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3715,
+          "end": 3721,
+          "heading": "## G0 2026-10-29 20:26 Asia/Taipei — cloud-500 115-05-06 vs 115-07-08 PDF loading root-cause LAB (SOURCE_BINARY_UNAVAILABLE)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3722,
+          "end": 3725,
+          "heading": "### G0 test preflight correction — 2026-10-29 20:26 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3726,
+          "end": 3729,
+          "heading": "### 2026-11-17 V25-C isolated Android native candidate (pending CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3730,
+          "end": 3735,
+          "heading": "### 2026-11-17 V25-F-52 prepared cross-PID CAS barrier (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3736,
+          "end": 3739,
+          "heading": "### 2026-11-19 V25-L-52 isolated SQLite namespace-shadow hardening (candidate, CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3740,
+          "end": 3743,
+          "heading": "### 2026-11-23 V25-M #52 provider-neutral synthetic trust protocol lab (candidate)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3744,
+          "end": 3747,
+          "heading": "### 2026-11-23 V25-N #52 synthetic revoke precedence and exact-head analyzer correction",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3748,
+          "end": 3751,
+          "heading": "### 2026-11-23 V25-O #52 synthetic concurrent commit linearization",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3752,
+          "end": 3755,
+          "heading": "### 2026-11-23 V25-Q #52 synthetic signed receipt request binding (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3756,
+          "end": 3759,
+          "heading": "### 2026-11-24 V25-R #52 synthetic lost-reply receipt disk journal (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3760,
+          "end": 3763,
+          "heading": "### 2026-11-24 V25-S #52 synthetic authoritative lost-reply reconcile (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3764,
+          "end": 3767,
+          "heading": "### 2026-11-24 V25-T #52 synthetic authority replay checkpoint (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3768,
+          "end": 3772,
+          "heading": "### 2026-11-24 V25-U exact-head Analyze repair (synthetic only)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3773,
+          "end": 3777,
+          "heading": "### 2026-11-24 V25-V synthetic authority fixture initialization race fix",
+          "classification": "UNCLASSIFIED"
+        }
+      ]
+    },
+    {
+      "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+      "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+      "blob": "bc13c94fcc5a351a38f53a07b87eab226586d8c1",
+      "hash_match": true,
+      "sections": [
+        {
+          "start": 1,
+          "end": 2,
+          "heading": "# PROJECT ROADMAP / PR / ISSUE CLOSURE AUDIT",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3,
+          "end": 10,
+          "heading": "## Long-term product architecture decision (Owner approved 2026-11-24, Asia/Taipei)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 11,
+          "end": 16,
+          "heading": "## CURRENT — 2026-12-11 08:22 Asia/Taipei | #5/#52 Q16a analyzer repair",
+          "classification": "CURRENT_LABEL"
+        },
+        {
+          "start": 17,
+          "end": 24,
+          "heading": "## HISTORICAL — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 25,
+          "end": 32,
+          "heading": "## HISTORICAL — 2026-12-10 12:24 Asia/Taipei | #5 Q15c stale debit routing fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "heading": "## HISTORICAL — 2026-12-10 Asia/Taipei | #5 Q15b ordinary repository atomic identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 41,
+          "end": 50,
+          "heading": "## HISTORICAL — 2026-12-09 20:34 Asia/Taipei | #5 active transaction insert identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 51,
+          "end": 62,
+          "heading": "## HISTORICAL — 2026-12-09 12:53 Asia/Taipei | #5 debit authorization identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 63,
+          "end": 72,
+          "heading": "## HISTORICAL — 2026-12-09 08:18 Asia/Taipei | #5 ambiguous account entry write fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 73,
+          "end": 82,
+          "heading": "## HISTORICAL — 2026-12-08 08:33 Asia/Taipei | #50 exact CI147 static closure and five-gate trial",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 83,
+          "end": 92,
+          "heading": "## HISTORICAL — 2026-12-07 09:26 Asia/Taipei | #50 resource evidence and autonomous persistence closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 93,
+          "end": 102,
+          "heading": "## HISTORICAL — 2026-12-06 14:04 Asia/Taipei | #50 G07 startup recovery and GOV-02 evidence sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 103,
+          "end": 112,
+          "heading": "## HISTORICAL — 2026-12-05 22:36 Asia/Taipei | #50 CI143 repair and #47 governance cross-line sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 113,
+          "end": 116,
+          "heading": "## HISTORICAL — 2026-11-29 16:46 Asia/Taipei | #52 overlap regression checkpoint closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 117,
+          "end": 120,
+          "heading": "## HISTORICAL — 2026-11-29 09:11 Asia/Taipei | #52 local correction/restore consent lifetime",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 121,
+          "end": 124,
+          "heading": "## HISTORICAL — 2026-11-26 20:03 Asia/Taipei | exact CI repair A/B",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 125,
+          "end": 129,
+          "heading": "## HISTORICAL — 2026-11-26 12:20 Asia/Taipei | A account consent / B isolated verified renderer",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 130,
+          "end": 134,
+          "heading": "## HISTORICAL — 2026-11-25 Asia/Taipei | dual-lane execution: A receipt date / B May-June intake",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 135,
+          "end": 138,
+          "heading": "## HISTORICAL — 2026-11-25 23:08 Asia/Taipei | #13/#52 receipt consent safety contract closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 139,
+          "end": 142,
+          "heading": "## HISTORICAL — 2026-11-25 21:16 Asia/Taipei | #13/#52 receipt input analyzer closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 143,
+          "end": 148,
+          "heading": "## HISTORICAL — 2026-11-25 12:09 Asia/Taipei | #13/#52 receipt amount input integrity",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 149,
+          "end": 153,
+          "heading": "## HISTORICAL — 2026-11-25 08:09 Asia/Taipei | #13/#52 actual-amount display interpolation repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 154,
+          "end": 157,
+          "heading": "## HISTORICAL — 2026-11-24 20:58 Asia/Taipei | #13/#52 actual prize receipt amount",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 158,
+          "end": 174,
+          "heading": "## HISTORICAL — 2026-11-24 20:26 Asia/Taipei | Owner approved permanent product architecture principle",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 175,
+          "end": 176,
+          "heading": "## Prior immediate checkpoint — historical evidence only (20:05; overridden by current decision above)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 177,
+          "end": 180,
+          "heading": "## HISTORICAL — 2026-11-24 20:05 Asia/Taipei | #52 V25-W1 exact-CI first-failure repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 181,
+          "end": 213,
+          "heading": "### Prior V25-W implementation baseline (historical 10:17; superseded CI status)",
+          "classification": "UNCLASSIFIED"
+        }
+      ]
+    },
+    {
+      "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+      "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+      "blob": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3",
+      "hash_match": true,
+      "sections": [
+        {
+          "start": 1,
+          "end": 6,
+          "heading": "## CURRENT — 2026-12-11 08:22 Asia/Taipei | #5/#52 Q16a analyzer repair",
+          "classification": "CURRENT_LABEL"
+        },
+        {
+          "start": 7,
+          "end": 14,
+          "heading": "## HISTORICAL — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 15,
+          "end": 22,
+          "heading": "## HISTORICAL — 2026-12-10 12:24 Asia/Taipei | #5 Q15c stale debit routing fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 23,
+          "end": 30,
+          "heading": "## HISTORICAL — 2026-12-10 Asia/Taipei | #5 Q15b ordinary repository atomic identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 31,
+          "end": 40,
+          "heading": "## HISTORICAL — 2026-12-09 20:34 Asia/Taipei | #5 active transaction insert identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 41,
+          "end": 52,
+          "heading": "## HISTORICAL — 2026-12-09 12:53 Asia/Taipei | #5 debit authorization identity fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 53,
+          "end": 62,
+          "heading": "## HISTORICAL — 2026-12-09 08:18 Asia/Taipei | #5 ambiguous account entry write fence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 63,
+          "end": 72,
+          "heading": "## HISTORICAL — 2026-12-08 08:33 Asia/Taipei | #50 exact CI147 static closure and five-gate trial",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 73,
+          "end": 82,
+          "heading": "## HISTORICAL — 2026-12-07 09:26 Asia/Taipei | #50 resource evidence and autonomous persistence closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 83,
+          "end": 92,
+          "heading": "## HISTORICAL — 2026-12-06 14:04 Asia/Taipei | #50 G07 startup recovery and GOV-02 evidence sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 93,
+          "end": 102,
+          "heading": "## HISTORICAL — 2026-12-05 22:36 Asia/Taipei | #50 CI143 repair and #47 governance cross-line sync",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 103,
+          "end": 106,
+          "heading": "## HISTORICAL — 2026-11-29 16:46 Asia/Taipei | #52 overlap regression checkpoint closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 107,
+          "end": 110,
+          "heading": "## HISTORICAL — 2026-11-29 09:11 Asia/Taipei | #52 local correction/restore consent lifetime",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 111,
+          "end": 114,
+          "heading": "## HISTORICAL — 2026-11-26 20:03 Asia/Taipei | exact CI repair A/B",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 115,
+          "end": 119,
+          "heading": "## HISTORICAL — 2026-11-26 12:20 Asia/Taipei | A account consent / B isolated verified renderer",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 120,
+          "end": 124,
+          "heading": "## HISTORICAL — 2026-11-25 Asia/Taipei | dual-lane execution: A receipt date / B May-June intake",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 125,
+          "end": 128,
+          "heading": "## HISTORICAL — 2026-11-25 23:08 Asia/Taipei | #13/#52 receipt consent safety contract closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 129,
+          "end": 132,
+          "heading": "## HISTORICAL — 2026-11-25 21:16 Asia/Taipei | #13/#52 receipt input analyzer closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 133,
+          "end": 138,
+          "heading": "## HISTORICAL — 2026-11-25 12:09 Asia/Taipei | #13/#52 receipt amount input integrity",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 139,
+          "end": 143,
+          "heading": "## HISTORICAL — 2026-11-25 08:09 Asia/Taipei | #13/#52 actual-amount display interpolation repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 144,
+          "end": 147,
+          "heading": "## HISTORICAL — 2026-11-24 20:58 Asia/Taipei | #13/#52 actual prize receipt amount",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 148,
+          "end": 165,
+          "heading": "## HISTORICAL — 2026-11-24 20:20 Asia/Taipei | Owner product scope decision: local-first prize bookkeeping, no external trust provider",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 166,
+          "end": 169,
+          "heading": "## HISTORICAL — 2026-11-24 20:05 Asia/Taipei | #52 V25-W1 exact-CI first-failure repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 170,
+          "end": 207,
+          "heading": "### Prior V25-W implementation baseline (historical 10:17; superseded CI status)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 208,
+          "end": 217,
+          "heading": "## HISTORICAL — 2026-11-23 22:56 Asia/Taipei | #52 V25-P1 analyzer repair and trust-index crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 218,
+          "end": 227,
+          "heading": "## HISTORICAL — 2026-11-23 22:49 Asia/Taipei | #52 V25-P namespace-scoped trust receipt and nonce crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 228,
+          "end": 237,
+          "heading": "## HISTORICAL — 2026-11-23 19:51 Asia/Taipei | #52 approved external trusted authority OPTION / architecture crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 238,
+          "end": 247,
+          "heading": "## HISTORICAL — 2026-11-23 19:35 Asia/Taipei | #52 V25-L Restore/CAS floor-lock crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 248,
+          "end": 255,
+          "heading": "## HISTORICAL — 2026-11-23 12:15 Asia/Taipei | #50 PDFium speculative binary hint Source/Test crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 256,
+          "end": 271,
+          "heading": "## HISTORICAL — 2026-11-23 Asia/Taipei | #50 PDFium search/worker Native source crosswalk",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 272,
+          "end": 281,
+          "heading": "## HISTORICAL — 2026-11-22 23:46 Asia/Taipei | #50 PDFium worker single-flight lifecycle repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 282,
+          "end": 287,
+          "heading": "## HISTORICAL — 2026-11-22 20:43 Asia/Taipei | #50 PDFium coverage false-negative CI repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 288,
+          "end": 297,
+          "heading": "## HISTORICAL — 2026-11-22 20:35 Asia/Taipei | C500 Native binary miss false-negative coverage closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 298,
+          "end": 305,
+          "heading": "## HISTORICAL — 2026-11-22 11:14 Asia/Taipei | V25-H2 #52 final restore transaction custody recheck",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 306,
+          "end": 313,
+          "heading": "## HISTORICAL — 2026-11-22 Asia/Taipei | V25-H1 #52 Android SQLite revision storage-class custody",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 314,
+          "end": 321,
+          "heading": "## HISTORICAL — 2026-11-21 21:12 Asia/Taipei | #50 official 77k page-count early admission",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 322,
+          "end": 329,
+          "heading": "## HISTORICAL — 2026-11-21 18:20 Asia/Taipei | C500 Lab #50 PDFium page-admission exception closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 330,
+          "end": 337,
+          "heading": "## HISTORICAL — 2026-11-21 16:06 Asia/Taipei | #50 PDFium verified plain-text cache epoch fence and dual-lane evidence",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 338,
+          "end": 341,
+          "heading": "## HISTORICAL — 2026-11-21 13:18 Asia/Taipei | V25-G1 #1522 Flutter Analyzer two literal-style first failures",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 342,
+          "end": 349,
+          "heading": "## HISTORICAL — 2026-11-21 13:13 Asia/Taipei | V25-G #52 isolated floor TEMP trigger read/CAS fail-closed",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 350,
+          "end": 353,
+          "heading": "## HISTORICAL — 2026-11-21 Asia/Taipei | V25-F #52 TEMP trigger schema custody fail-closed",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 354,
+          "end": 357,
+          "heading": "## HISTORICAL — 2026-11-20 16:15 Asia/Taipei | V25-E SQLite INTEGER revision overflow fail-closed",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 358,
+          "end": 361,
+          "heading": "## HISTORICAL — 2026-11-20 Asia/Taipei | V25-D2 follow-up strict analyzer literal repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 362,
+          "end": 365,
+          "heading": "## HISTORICAL — 2026-11-20 Asia/Taipei | V25-D1 strict Flutter analyzer first-fail correction",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 366,
+          "end": 369,
+          "heading": "## HISTORICAL — 2026-11-20 09:13 Asia/Taipei | V25-D #52 fail-closed schema and trigger custody",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 370,
+          "end": 373,
+          "heading": "## HISTORICAL — 2026-11-20 00:15 Asia/Taipei | V25-C #52 seed replay conflict fail-closed (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 374,
+          "end": 377,
+          "heading": "## HISTORICAL — 2026-11-19 23:54 Asia/Taipei | V25-B #52 SQLite TEMP shadow custody fail-closed (same-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 378,
+          "end": 381,
+          "heading": "## HISTORICAL — 2026-11-19 23:15 Asia/Taipei | V25-B reject blank consent custody identity (CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 382,
+          "end": 385,
+          "heading": "## HISTORICAL — 2026-11-19 22:16 Asia/Taipei | V25-B isolated consent CAS rejects inconsistent active posting marker (CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 386,
+          "end": 389,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M10 scoped Flutter scaffold lockfile guard, CI #1511 regression (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 390,
+          "end": 393,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M9a Dart unsafe-replacement shell literal first-failure repair (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 394,
+          "end": 397,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M9 restore Android native plugin scaffold custody after V25-M8 regression (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 398,
+          "end": 401,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M8 Dart shell literal compile repair (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 402,
+          "end": 405,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M7 native plugin path custody fix (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 406,
+          "end": 409,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M6 isolated Flutter Android scaffold lock custody (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 410,
+          "end": 413,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M5 Flutter create no-pub lock custody (exact-head CI PENDING)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 414,
+          "end": 417,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M4 immutable CI dependency resolution candidate",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 418,
+          "end": 427,
+          "heading": "## HISTORICAL — 2026-11-19 Asia/Taipei | V25-M3 exact Flutter dependency graph Lockfile pruning, CI successor REQUIRED",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 428,
+          "end": 435,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-M2 first-failure Dart RegExp analyzer repair; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 436,
+          "end": 443,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-M1 C500 release-AOT dependency lockfile syntax first-failure fix, NEW exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 444,
+          "end": 453,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-M C500 release-AOT JNI dependency isolation SOURCE+TEST; NEW exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 454,
+          "end": 457,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-19 Asia/Taipei | V25-K-52 isolated closed SQLite custody fail-closed SOURCE+TEST; exact-head CI UNVERIFIED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 458,
+          "end": 463,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-18 Asia/Taipei | V25-J-52 post-hook managed SQLite custody recheck SOURCE+TEST; exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 464,
+          "end": 473,
+          "heading": "## HISTORICAL — prior V25-I CURRENT",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 474,
+          "end": 479,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 Asia/Taipei | V25-H-52 real SQLite ledger-only restore rollback negative; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 480,
+          "end": 483,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 13:15 Asia/Taipei | V25-E-52 debug-only cross-PID noBackup SQLite CAS SOURCE+TEST (CI REQUIRED)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 484,
+          "end": 489,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 08:38 Asia/Taipei | V25-D-52 Android API35 native metadata strict-schema interoperability repair SOURCE+TEST; new exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 490,
+          "end": 493,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 08:15 Asia/Taipei | V25-D-52 first API35 RED exact-DDL root-cause fix (CI PENDING)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 494,
+          "end": 497,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-17 06:15 Asia/Taipei | V25-D-52 native schema/trigger fail-closed + API35 instrumentation witness (new HEAD CI PENDING)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 498,
+          "end": 501,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 Asia/Taipei | #52 real SQLite candidate CI lint root-cause repair SOURCE+TEST; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 502,
+          "end": 507,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 Asia/Taipei | #52 real isolated SQLite disk CAS candidate + regressions; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 508,
+          "end": 511,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 22:37 Asia/Taipei | #52 independent Analyze workflow Flutter SDK parity fix + regression; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 512,
+          "end": 515,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-16 14:15 Asia/Taipei | #52 isolated read-only boundary revision fence SOURCE+TEST; successor CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 516,
+          "end": 519,
+          "heading": "### PRIOR CURRENT — 2026-11-15 17:15 Asia/Taipei | #52 isolated restore floor readback SOURCE+TEST; exact-head CI REQUIRED",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 520,
+          "end": 523,
+          "heading": "### PRIOR CURRENT — 2026-11-15 14:15 Asia/Taipei | #52 isolated monotonic revision floor custody candidate; successor CI REQUIRED",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 524,
+          "end": 527,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-15 12:15 Asia/Taipei | #52 isolated restore-replay revision floor candidate SOURCE+TEST; successor CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 528,
+          "end": 531,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-14 14:15 Asia/Taipei | #52 candidate schema shape custody SOURCE+TEST; successor exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 532,
+          "end": 535,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-14 09:15 Asia/Taipei | #52 V25-B read-only schema custody preflight SOURCE+TEST; exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 536,
+          "end": 539,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-13 23:15 Asia/Taipei | V25-A #48 first exact-head CI failure #43441307150; bounded SQLite BUSY contention repair SOURCE+TEST; successor CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 540,
+          "end": 545,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-13 22:15 Asia/Taipei | V25-A isolated SQLite CAS SOURCE+TEST candidate; exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 546,
+          "end": 555,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 13:15 Asia/Taipei | B2.37 PRODUCT SOURCE+TEST: reject noncanonical advisory receipt timestamps; exact-head CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 556,
+          "end": 567,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 11:18 Asia/Taipei | B2.36R TEST_FIXTURE correction after exact-head #1466 FAIL; new CI REQUIRED",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 568,
+          "end": 577,
+          "heading": "## HISTORICAL CHECKPOINT — 2026-11-12 10:15 Asia/Taipei | B2.36 PRODUCT SOURCE+TEST: canonical installed UTC provenance; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 578,
+          "end": 587,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 09:17 Asia/Taipei | B2.35 PRODUCT SOURCE+TEST: reject normalized impossible legacy SQLite timestamps; exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 588,
+          "end": 597,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 08:13 Asia/Taipei | B2.34 PRODUCT SOURCE+TEST: reject duplicate raw JSON authority keys, exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 598,
+          "end": 607,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 07:15 Asia/Taipei | B2.33 PRODUCT SOURCE+TEST: reject unknown JSON envelope authority, exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 608,
+          "end": 613,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 06:xx Asia/Taipei | B2.32R SOURCE splice correction, exact-head CI PENDING",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 614,
+          "end": 625,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 06:18 Asia/Taipei | B2.32 first SOURCE+TEST commit, source splice invalid (superseded)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 626,
+          "end": 637,
+          "heading": "### PRIOR CHECKPOINT — 2026-11-12 05:18 Asia/Taipei | B2.31R toolchain drift remediation (CI_ONLY; #1460 now SUCCESS)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 638,
+          "end": 647,
+          "heading": "## HISTORY — 2026-11-12 03:xx Asia/Taipei | B2.31R helper splice correction + additional same-day chronology regression; new exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 648,
+          "end": 657,
+          "heading": "## HISTORY — 2026-11-12 03:19 Asia/Taipei | B2.31 source publication/generation chronology PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 658,
+          "end": 667,
+          "heading": "## HISTORY — 2026-11-12 | B2.30 impossible civil-day provenance rejection PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 668,
+          "end": 677,
+          "heading": "## HISTORY — 2026-11-12 | B2.29 canonical generated_at metadata envelope custody SOURCE+TEST; new exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 678,
+          "end": 687,
+          "heading": "## HISTORY — 2026-11-12 00:16 Asia/Taipei | B2.28 exact-head Flutter TEST failure isolated; TEST_ONLY SQLite FFI BLOB binding repair; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 688,
+          "end": 697,
+          "heading": "## HISTORY — 2026-11-11 23:10 Asia/Taipei | B2.28 legacy SQLite timestamp storage-class validation PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 698,
+          "end": 707,
+          "heading": "## HISTORY — 2026-11-11 19:16 Asia/Taipei | B2.27 independent SQLite read-failure fail-closed PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 708,
+          "end": 717,
+          "heading": "## HISTORY — 2026-11-11 18:16 Asia/Taipei | B2.26 absent legacy calendar table fail-closed PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 718,
+          "end": 727,
+          "heading": "## HISTORY — 2026-11-11 17:22 Asia/Taipei | B2.25 exact-head Flutter TEST failure isolated; TEST_ONLY FFI lifecycle fix; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 728,
+          "end": 737,
+          "heading": "## HISTORY — 2026-11-11 17:13 Asia/Taipei | B2.25 unreadable next-year presence guard PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 738,
+          "end": 747,
+          "heading": "## HISTORY — 2026-11-11 16:15 Asia/Taipei | B2.24 December second-read integrity PRODUCT SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 748,
+          "end": 755,
+          "heading": "## HISTORY — 2026-11-11 15:20 Asia/Taipei | B2.23 exact-head Analyze first FAIL fixed (TEST_ONLY); successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 756,
+          "end": 765,
+          "heading": "## HISTORY — 2026-11-11 15:12 Asia/Taipei | PR45 B2.23 malformed SQLite status fail-closed SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 766,
+          "end": 775,
+          "heading": "## HISTORY — 2026-11-11 14:16 Asia/Taipei | PR45 B2.22 post-install timestamp LKG revocation PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 776,
+          "end": 785,
+          "heading": "## HISTORY — 2026-11-11 08:17 Asia/Taipei | PR45 B2.21 legacy SQLite TEXT flag typed conflict SOURCE+TEST; exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 786,
+          "end": 795,
+          "heading": "## HISTORY — 2026-11-11 02:15 Asia/Taipei | PR45 B2.20 transactional post-insert timestamp provenance SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 796,
+          "end": 805,
+          "heading": "## HISTORY — 2026-11-11 Asia/Taipei | PR45 B2.19 post-install row readback protects verified calendar LKG; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 806,
+          "end": 817,
+          "heading": "## HISTORY — 2026-11-10 19:17 Asia/Taipei | PR45 B2.18 future receipt same-day suppression fail-closed PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 818,
+          "end": 829,
+          "heading": "## HISTORY — 2026-11-10 18:14 Asia/Taipei | PR45 B3 V31 exact-head #1440 Analyze lint first-error; targeted TEST-only repair pending new-head CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 830,
+          "end": 843,
+          "heading": "## HISTORY — 2026-11-10 Asia/Taipei | PR45 B3 V31 late-hook Scope9 fidelity PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 844,
+          "end": 853,
+          "heading": "## HISTORY — 2026-11-10 02:12 Asia/Taipei | PR45 #1438 exact-head PASS; Scope9 post-restore row-value parity PRODUCT SOURCE+TEST pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 854,
+          "end": 863,
+          "heading": "## HISTORY — 2026-11-10 01:14 Asia/Taipei | PR45 #1437 first raw Flutter failure TEST-only contract repair; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 864,
+          "end": 871,
+          "heading": "## HISTORY — 2026-11-10 00:1x Asia/Taipei | PR45 V24 Scope9 exact row-column custody PRODUCT SOURCE+TEST; successor full CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 872,
+          "end": 881,
+          "heading": "## HISTORY — 2026-11-09 23:2x Asia/Taipei | PR45 V24 Scope9 exact table-key custody PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 882,
+          "end": 891,
+          "heading": "## HISTORY — 2026-11-09 18:19 Asia/Taipei | PR45 V24 Scope9 strict restore column custody PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 892,
+          "end": 903,
+          "heading": "## HISTORY — 2026-11-09 13:15 Asia/Taipei | PR45 #1433 SQLite WAL snapshot writer-contention fixture TEST-only repair; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 904,
+          "end": 915,
+          "heading": "## HISTORY — 2026-11-09 12:16 Asia/Taipei | PR45 V24 full-backup consistent SQLite snapshot PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 916,
+          "end": 925,
+          "heading": "## HISTORY — 2026-11-09 08:16 Asia/Taipei | PR45 #1431 first-failure SQLite E2E lease-order regression TEST-only; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 926,
+          "end": 939,
+          "heading": "## HISTORY — 2026-11-09 07:14 Asia/Taipei | PR45 same-isolate formal posting vs consent mutation lease PRODUCT SOURCE+TEST; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 940,
+          "end": 953,
+          "heading": "## HISTORY — 2026-11-09 06:17 Asia/Taipei | PR45 same-isolate receipt mutation serialization PRODUCT SOURCE+TEST; successor exact-head CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 954,
+          "end": 969,
+          "heading": "## HISTORY — 2026-11-09 04:15 Asia/Taipei | PR45 #1428 first compile failure; TEST-only release witness repair pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 970,
+          "end": 983,
+          "heading": "## HISTORY — 2026-11-09 03:12 Asia/Taipei | PR45 #1427 exact-head PASS; new exact-revision revoke PRODUCT SOURCE+TEST pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 984,
+          "end": 997,
+          "heading": "## HISTORY — 2026-11-09 02:14 Asia/Taipei | PR45 B2.17 #1426 exact-head first failure and TEST-only fixture repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 998,
+          "end": 1011,
+          "heading": "## HISTORY — 2026-11-09 00:15 Asia/Taipei | PR45 external-process posting consent fresh authority SOURCE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1012,
+          "end": 1027,
+          "heading": "## HISTORY — 2026-11-08 23:15 Asia/Taipei | PR45 #1423 exact-head full-test first failure corrected (TEST-only)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1028,
+          "end": 1039,
+          "heading": "## HISTORY — 2026-11-08 22:13 Asia/Taipei | PR45 external-process stale receipt snapshot SOURCE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1040,
+          "end": 1051,
+          "heading": "## HISTORY — 2026-11-08 21:11 Asia/Taipei | PR45 durable receipt write-result fail-closed SOURCE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1052,
+          "end": 1061,
+          "heading": "## HISTORY — 2026-11-08 16:19 Asia/Taipei | B2.16 installed calendar canonical digest readback for newly generated metadata",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1062,
+          "end": 1071,
+          "heading": "## HISTORY — 2026-11-08 05:15 Asia/Taipei | Exact-identity revoke protects durable receipt audit against stale account/source proposals",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1072,
+          "end": 1081,
+          "heading": "## HISTORY — 2026-11-08 04:15 Asia/Taipei | Formal posting service revalidates durable receipt across awaited dependencies",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1082,
+          "end": 1091,
+          "heading": "## HISTORY — 2026-11-08 03:15 Asia/Taipei | Durable receipt store corruption must never silently erase audit rows",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1092,
+          "end": 1101,
+          "heading": "## HISTORY — 2026-11-08 02:18 Asia/Taipei | Durable receipt revision closes same-timestamp revoke/reconfirm stale-consent gap",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1102,
+          "end": 1111,
+          "heading": "## HISTORY — 2026-11-08 01:15 Asia/Taipei | Production page own FilledButton→canonical V24 Release-AOT full-path candidate CODE+TEST (exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1112,
+          "end": 1123,
+          "heading": "## HISTORY — 2026-11-08 00:16 Asia/Taipei | B2.15 legacy calendar promotion integrity SOURCE+TEST (successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1124,
+          "end": 1133,
+          "heading": "## HISTORY — 2026-11-07 22:17 Asia/Taipei | B2 foreground Taipei-day rollover product source/test (successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1134,
+          "end": 1143,
+          "heading": "## HISTORY — 2026-11-07 19:15 Asia/Taipei | durable receipt revision revalidation after explicit UI consent (PRODUCT+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1144,
+          "end": 1153,
+          "heading": "## HISTORY — 2026-11-07 17:15 Asia/Taipei | production-root explicit cancel/stale consent Release-AOT no-post witness (RELEASE DIAGNOSTIC CODE+TEST, new exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1154,
+          "end": 1163,
+          "heading": "## HISTORY — 2026-11-07 16:15 Asia/Taipei | production main()/router Release-AOT bounded route witness (SOURCE+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1164,
+          "end": 1175,
+          "heading": "## HISTORY — 2026-11-07 14:15 Asia/Taipei | #1409 Flutter full timeout root-cause repair (TEST FIX, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1176,
+          "end": 1187,
+          "heading": "## HISTORY — 2026-11-07 13:15 Asia/Taipei | Production formal-post confirmation UI→Service→V24 SQLite isolated E2E (PRODUCT+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1188,
+          "end": 1199,
+          "heading": "## HISTORY — 2026-11-07 11:15 Asia/Taipei | C500 Release-AOT Android V24 SQLite/Provider witness (CODE+TEST, exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1200,
+          "end": 1213,
+          "heading": "## HISTORY — 2026-11-07 10:15 Asia/Taipei | C500 V24 SQLite + ledger Provider signal integration (PRODUCT+TEST, CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1214,
+          "end": 1225,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 09:15 Asia/Taipei | C500 receipt-to-ledger real SQLite integration slice (PRODUCT+TEST)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1226,
+          "end": 1237,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 08:15 Asia/Taipei | C500 formal-ledger proposal alias bypass hardening (source+test)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1238,
+          "end": 1247,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 07:12 Asia/Taipei | B2.14n analyzer first-failure minimal regression scope correction",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1248,
+          "end": 1259,
+          "heading": "## ARCHIVED CHECKPOINT — 2026-11-07 06:15 Asia/Taipei | B2.14n ROC116 official source year pin fail-closed",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 1260,
+          "end": 1271,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 | B2.14m bounded Taipei-day snapshot consistency after async status reads",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1272,
+          "end": 1283,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 04:19 Asia/Taipei | B2.14l revoke stale saved-today success after resume; #1400 first failure NDK ZIP infrastructure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1284,
+          "end": 1295,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 03:19 Asia/Taipei | B2.14k lifecycle resume authority refresh CODE+TEST; parent #1399 exact-head PASS",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1296,
+          "end": 1307,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 02:20 Asia/Taipei | Lab #21 full CI/signature PASS; PR45 #1398 exact-head PASS; B2.14j midnight receipt race CODE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1308,
+          "end": 1319,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-07 00:17 Asia/Taipei | Lab #20 full CI/artifact PASS; PR45 #1397 exact-head PASS; B2.14i post-write revision guard",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1320,
+          "end": 1331,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 22:19 Asia/Taipei | #1395 Release-AOT API35 witness PASS; Flutter Analyze lint first failure corrected, successor exact-head CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1332,
+          "end": 1343,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 21:15 Asia/Taipei | #1394 exact-head debug signer mismatch, bounded explicit Gradle key binding; successor CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1344,
+          "end": 1355,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 20:15 Asia/Taipei | #1393 exact-head V2 apksigner first failure, bounded CI-only CODE+TEST repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1356,
+          "end": 1365,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 19:16 Asia/Taipei | #1392 exact-head Flutter contract first failure + release-AOT signer parser HOLD; repair pending CI",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1366,
+          "end": 1375,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 18:15 Asia/Taipei | #1391 exact-head release-AOT certificate-parse first failure; DER parity repair, new CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1376,
+          "end": 1385,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 17:15 Asia/Taipei | #1390 release-AOT first-failure repair: disposable debug signer before build; exact-head CI pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1386,
+          "end": 1395,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 16:20 Asia/Taipei | #1389 exact-head Flutter/Native PASS; Release-AOT keystore HOLD; B2.14h receipt readback/revision safety CODE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1396,
+          "end": 1405,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 15:15 Asia/Taipei | #1388 exact-head Flutter/Native PASS; Release-AOT keystore HOLD; B2.14g status-route return receipt parity CODE+TEST",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1406,
+          "end": 1417,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 14:15 Asia/Taipei | #1387 Release witness blocked by missing ephemeral debug keystore; same Writer switched to B2.14f actual foreground product fix",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1418,
+          "end": 1427,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 13:15 Asia/Taipei | PR45 #1386 first failures: analyzer quote lint + silent release witness signer preflight (bounded TEST/CI repair, successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1428,
+          "end": 1437,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 12:14 Asia/Taipei | PR45 #1385 first failures: public CI contract and Release-AOT R8 (bounded TEST/CI fix, successor pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1438,
+          "end": 1447,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 11:24 Asia/Taipei | PR45 #1384 first real Analyzer failure repaired in release-AOT witness (TEST-only correction; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1448,
+          "end": 1461,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 11:15 Asia/Taipei | PR45 real release-AOT API35 fail-closed witness harness (CODE/TEST infrastructure; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1462,
+          "end": 1473,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 10:15 Asia/Taipei | PR45 exact-head #1382 Analyzer first-failure test-scope repair (TEST-only; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1474,
+          "end": 1483,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 09:15 Asia/Taipei | Owner C direct legacy cloud-500 UI projection release authority boundary (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1484,
+          "end": 1495,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 08:15 Asia/Taipei | Owner C direct legacy cloud-500 local-index lookup release read-boundary (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1496,
+          "end": 1505,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 07:15 Asia/Taipei | Owner C direct cloud-500 candidate-index builder release decode boundary (CODE+TEST; exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1506,
+          "end": 1515,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C direct cloud-500 PDF downloader release network-boundary guard (CODE+TEST; exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1516,
+          "end": 1525,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C legacy cloud-500 remittance receipt write-boundary guard (CODE+TEST; successor exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1526,
+          "end": 1535,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C release legacy cloud-evaluation derived authority guard (CODE+TEST; successor exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1536,
+          "end": 1545,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C release route-reentry stale cloud-500 authority sanitization (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1546,
+          "end": 1555,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C legacy cloud-500 consent guard hardened against caller build-mode override (CODE+TEST; exact successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1556,
+          "end": 1565,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C historical cloud-500 eligibility authority sealed (CODE+TEST; successor exact-head CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1566,
+          "end": 1575,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C durable cloud-500 authority ingress release guard (CODE+TEST; exact successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1576,
+          "end": 1585,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-06 Asia/Taipei | Owner C native release-worker entry isolation (PRODUCTION CODE+NATIVE TEST; exact successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1586,
+          "end": 1595,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 23:29 Asia/Taipei | Fix exact-head #1367 Analyzer test syntax (TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1596,
+          "end": 1605,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 23:26 Asia/Taipei | Owner C downstream isolation and general-award preservation (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1606,
+          "end": 1617,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 23:19 Asia/Taipei | Owner option C production cloud-500 fail-closed slice (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1618,
+          "end": 1627,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 22:19 Asia/Taipei | B2.14e first exact-head CI failure fixed (CODE; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1628,
+          "end": 1639,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 22:15 Asia/Taipei | B2.14e DGPA manual HTTPS total deadline (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1640,
+          "end": 1653,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 17:15 Asia/Taipei | C500 G0–G4 bounded NO_GO decision dossier (GOVERNANCE ONLY; no product CODE)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1654,
+          "end": 1665,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 16:15 Asia/Taipei | A cloud-500 scoped-miss false NOT_WIN consumer guard (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1666,
+          "end": 1677,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 15:15 Asia/Taipei | B signed-candidate metadata false-positive C500 authority guard (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1678,
+          "end": 1691,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 14:15 Asia/Taipei | B signed pre-secret explicit Owner consent and live PR45 SHA authority (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1692,
+          "end": 1705,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 13:13 Asia/Taipei | B signed-canary release safety: Owner-only manual dispatch and versionCode >495 preflight (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1706,
+          "end": 1719,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 12:15 Asia/Taipei | G1 official OpenAPI 2xx/vendor-JSON/response-ref false-negative safety repair (CODE+TEST; successor CI pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1720,
+          "end": 1735,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 11:15 Asia/Taipei | Exact-head CI/G1 source sealed; bounded G0 Android direct-engine NO_GO decision (governance-only)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1736,
+          "end": 1749,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 10:22 Asia/Taipei | G1 redirect-negative test harness first failure corrected; exact-head source rerun pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1750,
+          "end": 1774,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 10:15 Asia/Taipei | G1 official-source readback + pre-follow redirect fail-closed hardening; G5 evidence comparison",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1775,
+          "end": 1790,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 09:15 Asia/Taipei | C500-G1 published official structured-source scope audit implementation, real source PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1791,
+          "end": 1810,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 08:19 Asia/Taipei | G0ak genuine 164K-page strict candidate ordering FAIL_CLOSED; governance-only evidence closure",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1811,
+          "end": 1824,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 06:15 Asia/Taipei | C500-G0ak global 50-token candidate-order fail-closed validation; source successor PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1825,
+          "end": 1840,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 04:15 Asia/Taipei | C500-G0ai full official UTF-8 source confirmed; G0aj lexical-position semantic-boundary audit",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1841,
+          "end": 1858,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-05 02:15 Asia/Taipei | C500-G0ah 3,072 genuine UTF-8 pages PASS; G0ai full-source bounded decoding gate",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1859,
+          "end": 1876,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 23:15 Asia/Taipei | C500-G0ah official decoded-text first failure; strict terminal form-feed experiment",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1877,
+          "end": 1892,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 22:15 Asia/Taipei | C500-G0ah real-source first failure repaired (Bash nounset) — source rerun required",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1893,
+          "end": 1907,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 21:15 Asia/Taipei | C500-G0ah genuine decoded-text window experiment and conditional merge authorization",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1908,
+          "end": 1919,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 19:15 Asia/Taipei | C500-G0ag full-page content-reference graph after real G0af 164K page identity",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1920,
+          "end": 1931,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 18:18 Asia/Taipei | C500-G0af bounded 4-GiB page-reference uniqueness feasibility after real G0ae cliff",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1932,
+          "end": 1943,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 17:16 Asia/Taipei | C500-G0ae source-backed page-tree enumeration boundary; G0ad first-failure readback",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1944,
+          "end": 1955,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 16:17 Asia/Taipei | C500-G0ad qpdf recovery-path isolation; B2.14e exact-head CI verified",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1956,
+          "end": 1967,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 15:11:47 Asia/Taipei | B2.14e failed advisory receipt same-page retry; G0ac true-source result readback",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1968,
+          "end": 1977,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 14:15 Asia/Taipei | C500-G0ac true-source qpdf first-error-object feasibility; B2.14b exact-head CI repaired",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1978,
+          "end": 1987,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 13:15 Asia/Taipei | B2.14b deterministic Widget receipt isolation for exact-head Flutter first failure; official G0ab source-window witness readback",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 1988,
+          "end": 2001,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 12:15 Asia/Taipei | C500-G0ab corrected bounded MuPDF invocation, pinned 64-page contiguous-window replay and Analyzer root repair, successor SOURCE LAB PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2002,
+          "end": 2013,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 11:15 Asia/Taipei | B2.14d fail-closed annual receipt source-revision race and exact CI first-failure repair, successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2014,
+          "end": 2023,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 10:15 Asia/Taipei | B2.14c advisory durable manual check receipt, successor exact CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2024,
+          "end": 2037,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 09:15 Asia/Taipei | C500 G0aa controlled official-source VM failure/recovery proof, successor source Lab PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2038,
+          "end": 2049,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 08:15 Asia/Taipei | B2.14b manual official-source bounded check and in-page same-day idempotency; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2050,
+          "end": 2051,
+          "heading": "## HISTORY — superseded snapshots, not current authority",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2052,
+          "end": 2066,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 07:15 Asia/Taipei | G0z source-pinned MuPDF middle/last random-page feasibility; successor CI and actual source PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2067,
+          "end": 2080,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 06:18 Asia/Taipei | B2.14a first foreground/resume read-only annual notice; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2081,
+          "end": 2094,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 05:10 Asia/Taipei | G0y independent MuPDF real-source first-page engine experiment; successor PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2095,
+          "end": 2113,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 04:19 Asia/Taipei | C500-G0x.1 real-source qpdf peak-RSS defect repair + bounded 4GiB structural-check probe; successor PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2114,
+          "end": 2127,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 03:15 Asia/Taipei | C500-G0x genuine pinned qpdf resource-threshold experiment; source run PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2128,
+          "end": 2144,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 02:15 Asia/Taipei | B2.13 real-source widget FakeAsync file-I/O root fix; successor CI and DGPA Lab PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2145,
+          "end": 2158,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 01:15 Asia/Taipei | B2.13 first-failure FakeAsync/SQLite widget regression repair; successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2159,
+          "end": 2173,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-04 00:15 Asia/Taipei | B2.13 explicit consent UI implementation, successor CI PENDING",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2174,
+          "end": 2187,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 19:15 Asia/Taipei | B2.12 pinned 116 manual-install backend; C500-G0w source lexical PASS / parent HOLD",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2188,
+          "end": 2201,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 18:18 Asia/Taipei | G0u real official decode PASS; G0w lexical feasibility queued",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2202,
+          "end": 2213,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 17:18 Asia/Taipei | G0u first failure non-const ZLibEncoder synthetic fixture repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2214,
+          "end": 2225,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 17:15 Asia/Taipei | G0u new gate pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2226,
+          "end": 2237,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 16:15 Asia/Taipei | G0t sampled official content headers",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2238,
+          "end": 2249,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 15:15 Asia/Taipei | G0s three sampled XRef leaf paths",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2250,
+          "end": 2261,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 14:20 Asia/Taipei | C500-G0r FIRST FAILURE compile repair, official source revalidation pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2262,
+          "end": 2273,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 14:15 Asia/Taipei | C500-G0r official midpoint leaf path experiment, new-head CI/source pending",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2274,
+          "end": 2283,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 13:15 Asia/Taipei | C500-G0p bounded qpdf first-failure split (new HEAD gates pending)",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2284,
+          "end": 2337,
+          "heading": "### HISTORY (former CURRENT) — 2026-11-03 12:30 Asia/Taipei | B2.11 first-failure canonical link repair",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2338,
+          "end": 2354,
+          "heading": "# 記帳軟體 UI／功能／外部 API／SQLite 資料架構樹與完成驗證矩陣",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2355,
+          "end": 2433,
+          "heading": "## HISTORY (former CURRENT) PARALLEL GATE CROSSWALK — 2026-10-31 · Owner approved",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2434,
+          "end": 2585,
+          "heading": "## HISTORY (former CURRENT) OWNER DECISION — 2026-10-29 · C500-D0",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2586,
+          "end": 2620,
+          "heading": "### Feature/service/API/SQLite crosswalk — reuse existing implementation",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2621,
+          "end": 2633,
+          "heading": "### Unified C500 gate IDs and feature acceptance matrix",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2634,
+          "end": 2640,
+          "heading": "### Official source and failure evidence boundary",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2641,
+          "end": 2646,
+          "heading": "### G5 conditional architecture recommendation and next implementation boundary",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2647,
+          "end": 2661,
+          "heading": "### Historical record follows (all older CURRENT/NEXT labels are archival)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2662,
+          "end": 2685,
+          "heading": "## NEXT CANDIDATE 4.20.30+488 — Issue #4 年度標題不截斷（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2686,
+          "end": 2735,
+          "heading": "## HISTORY (former CURRENT) AUTHORITY — 4.20.29 Owner Device PASS / Next Issue #4",
+          "classification": "HISTORICAL_LABEL"
+        },
+        {
+          "start": 2736,
+          "end": 2752,
+          "heading": "## 0. 真實執行架構（不是 SPC FastAPI）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2753,
+          "end": 2785,
+          "heading": "## 1. 五分頁 UI/UX → 能力 → 存取鏈",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2786,
+          "end": 2799,
+          "heading": "## 2. 現存子流程/隱藏功能不等於正式完成",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2800,
+          "end": 2831,
+          "heading": "## 3. 正式 DB DDL family（此處是原始碼定義，不是當日手機 live PRAGMA）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2832,
+          "end": 2845,
+          "heading": "## 4. DDL 原始碼逐檔索引",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2846,
+          "end": 2862,
+          "heading": "## 5. UI/Service/DB/Issue crosswalk 與驗證矩陣",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2863,
+          "end": 2878,
+          "heading": "## 6. 外部 API 權限/資料流樹",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2879,
+          "end": 2888,
+          "heading": "## 7. 應新增到專案狀態表的遺漏功能與技術債",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2889,
+          "end": 2896,
+          "heading": "## 8. 防重工前置 Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2897,
+          "end": 2904,
+          "heading": "## 2026-10-13 活躍來源與去重補充",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2905,
+          "end": 2922,
+          "heading": "## 4.20.28 操作介面一致性／測試關係更新（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2923,
+          "end": 2929,
+          "heading": "## 4.20.28 Signed release phase vs UI／Service／DB authority (2026-10-13)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2930,
+          "end": 2957,
+          "heading": "## Owner 實機 PASS 後的 4.20.29 UI 功能樹（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2958,
+          "end": 2963,
+          "heading": "## 4.20.29 Flutter 公開 Widget API 測試治理（2026-10-13）",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2964,
+          "end": 2993,
+          "heading": "## 2026-10-13 4.20.29 並排問號／下一個 Issue #4 實機 Gate 功能樹",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 2994,
+          "end": 3022,
+          "heading": "## 2026-10-13 22:32 Owner 4.20.29 PASS 與 4.20.30 共用帳戶摘要下一 Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3023,
+          "end": 3055,
+          "heading": "## 2026-10-14 00:37 完整備份 P0 回歸與 Scope V9 架構對照",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3056,
+          "end": 3101,
+          "heading": "## 2026-10-14 4.20.31 Owner Backup PASS → 4.20.32 分組語意架構樹",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3102,
+          "end": 3143,
+          "heading": "## 2026-10-14 4.20.32 DEVICE PASS → 4.20.33 雲端 500 原生 SHA 中斷 Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3144,
+          "end": 3184,
+          "heading": "## 2026-10-14 4.20.33 鎖屏存活／500元 PDF 長耗時診斷 → 4.20.34",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3185,
+          "end": 3207,
+          "heading": "## 2026-10-14 15:32 — Issue #13 Award Check Back-to-Top navigation (4.20.35)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3208,
+          "end": 3215,
+          "heading": "## 2026-10-14 20:11 Asia/Taipei — 4.20.35 CI exact-first-failure repair + missed hourly progression",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3216,
+          "end": 3224,
+          "heading": "## 2026-10-14 22:42 Asia/Taipei — UI/API/DB Cloud500 in-process route reattachment Gate A (4.20.36)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3225,
+          "end": 3230,
+          "heading": "## 2026-10-14 22:56 — 4.20.36 first exact-head CI analyzer hotfix",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3231,
+          "end": 3237,
+          "heading": "## 2026-10-20 — Gate B native-heartbeat stale UI fail-closed partial repair (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3238,
+          "end": 3244,
+          "heading": "## 2026-10-23 15:20 — Gate B bounded-search negative authority admission (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3245,
+          "end": 3251,
+          "heading": "## 2026-10-23 16:15 — Gate B future-dated native heartbeat supervision (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3252,
+          "end": 3258,
+          "heading": "## 2026-10-23 18:15 — Gate B native COMPLETE terminal metadata fail-closed (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3259,
+          "end": 3265,
+          "heading": "## 2026-10-23 19:15 — Gate B FAILED terminal envelope validation (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3266,
+          "end": 3272,
+          "heading": "## 2026-10-23 19:21 — Immediate repair of first failed exact-head Analyzer Gate",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3273,
+          "end": 3280,
+          "heading": "## 2026-10-23 21:00 Asia/Taipei — Dart Running envelope identity continuity (new CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3281,
+          "end": 3287,
+          "heading": "## 2026-10-23 21:30 Asia/Taipei — Native Running stage/page evidence fail-closed (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3288,
+          "end": 3294,
+          "heading": "## 2026-10-23 22:14 Asia/Taipei — Native terminal evidence cleanup fail-closed (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3295,
+          "end": 3301,
+          "heading": "## 2026-10-23 23:15 Asia/Taipei — Native COMPLETE numeric evidence strict-type gate (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3302,
+          "end": 3308,
+          "heading": "## 2026-10-24 00:18 Asia/Taipei — Native COMPLETE exact-match identity gate (new exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3309,
+          "end": 3315,
+          "heading": "## 2026-10-24 01:15 Asia/Taipei — PR45 first-failure structural recovery (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3316,
+          "end": 3322,
+          "heading": "## PR45 Native COMPLETE positive-page read custody — 2026-10-24 02:15 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3323,
+          "end": 3329,
+          "heading": "## PR45 Native COMPLETE distinct-pages upper-bound guard — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3330,
+          "end": 3336,
+          "heading": "## PR45 Native COMPLETE matched-page distinct-read custody — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3337,
+          "end": 3344,
+          "heading": "## PR45 Native malformed-result liveness supervision — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3345,
+          "end": 3351,
+          "heading": "## PR45 malformed-result liveness first-CI analyzer repair — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3352,
+          "end": 3359,
+          "heading": "## PR45 native OS-liveness reply identity guard — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3360,
+          "end": 3366,
+          "heading": "## PR45 Native OS liveness UNKNOWN-vs-DEAD evidence guard — 2026-10-24 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3367,
+          "end": 3372,
+          "heading": "### 2026-10-24 Gate B — Native SEARCH pages-read monotonicity (Dart-only, CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3373,
+          "end": 3378,
+          "heading": "## 2026-10-24 10:15 Asia/Taipei — PR45 SEARCH candidate-index monotonicity (code publication)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3379,
+          "end": 3385,
+          "heading": "## 2026-10-24 11:15 Asia/Taipei — PR45 SEARCH page-count continuity (code publication)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3386,
+          "end": 3391,
+          "heading": "## 2026-10-24 PR #45 Native SEARCH page identity continuity — CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3392,
+          "end": 3397,
+          "heading": "## 2026-10-24 PR #45 verified Running source-byte continuity — CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3398,
+          "end": 3402,
+          "heading": "## 2026-10-25 PR #45 verified SEARCH-to-opening Running stage regression — code publication, CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3403,
+          "end": 3407,
+          "heading": "## 2026-10-25 PR #45 PAGE_BEGIN verified-SEARCH continuity — source-bound Dart patch (new HEAD CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3408,
+          "end": 3413,
+          "heading": "## 2026-10-25 PR #45 sampled PAGE_BEGIN monotonicity correction — exact-head CI/Signed pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3414,
+          "end": 3418,
+          "heading": "## 2026-10-25 PR #45 PAGE_BEGIN impossible full-cardinality rejection — source-bound Dart safety gate (exact-head CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3419,
+          "end": 3423,
+          "heading": "### 2026-10-25 — Native PAGE_BEGIN renderer-entry continuity (PR #45)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3424,
+          "end": 3429,
+          "heading": "### 2026-10-26 PR #45 — native startup ACK without first trusted result evidence (exact-head CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3430,
+          "end": 3435,
+          "heading": "### 2026-10-26 PR #45 — Android API35 native notification-channel test-only CI gate (expected RED until native review)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3436,
+          "end": 3441,
+          "heading": "### 2026-10-27 PR #45 — native fresh-start notification-channel production correction (new CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3442,
+          "end": 3449,
+          "heading": "### 2026-10-27 PR #45 — native OPEN_WAIT heartbeat quiescence before renderer/terminal progression (CI/Signed pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3450,
+          "end": 3456,
+          "heading": "### 2026-10-27 PR #45 — native atomic replacement and focused JVM execution (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3457,
+          "end": 3462,
+          "heading": "### 2026-10-27 PR #45 — Android directory fsync SDK compile compatibility (exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3463,
+          "end": 3469,
+          "heading": "### 2026-10-27 PR #45 — single-Service foreground start ownership native subgate (new CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3470,
+          "end": 3475,
+          "heading": "### 2026-10-27 PR #45 — OS-held per-result native process lease (new exact-head CI/Signed required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3476,
+          "end": 3480,
+          "heading": "### 2026-10-27 PR #45 — native terminal-status monotonic fence (new exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3481,
+          "end": 3487,
+          "heading": "## 2026-10-27 Native Terminal Fence Android SDK compilation and fixture correction (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3488,
+          "end": 3494,
+          "heading": "### 2026-10-27 PR #45 — native immutable snapshot / same-FD source custody (new exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3495,
+          "end": 3501,
+          "heading": "### 2026-10-27 PR #45 — source custody static contract repair + precise SHA failure semantics (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3502,
+          "end": 3507,
+          "heading": "### 2026-10-28 PR #45 — nullable source snapshot FD ownership handoff (production fix committed; exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3508,
+          "end": 3513,
+          "heading": "### 2026-10-28 PR #45 — Native result PID/process-epoch transition fence (production + JVM, CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3514,
+          "end": 3519,
+          "heading": "### 2026-10-28 PR #45 — Terminal digest syntax / prior-RUNNING sub-Gate (Native B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3520,
+          "end": 3525,
+          "heading": "### 2026-10-28 PR #45 — Native snapshot orphan cleanup under OS-held copy lock (Gate B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3526,
+          "end": 3531,
+          "heading": "### 2026-10-28 PR #45 — Orphan cleanup deterministic test-clock fixture repair (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3532,
+          "end": 3536,
+          "heading": "### 2026-10-28 PR #45 — Result-parent NOFOLLOW sub-Gate (Native B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3537,
+          "end": 3542,
+          "heading": "### 2026-10-28 PR #45 — Sidecar inode replacement during OS-lock acquisition (narrow Native B sub-Gate; pending exact-head CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3543,
+          "end": 3548,
+          "heading": "### 2026-10-28 PR #45 — Same-VM held-sidecar replacement re-entry fence (narrow Native B sub-Gate; exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3549,
+          "end": 3553,
+          "heading": "### 2026-10-29 C13 — Terminal-progress post-hash mutation regression (narrow source-custody sub-Gate)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3554,
+          "end": 3558,
+          "heading": "### 2026-10-29 C12 — Bounded post-move content readback (narrow detection only; Native Gate B HOLD)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3559,
+          "end": 3564,
+          "heading": "### 2026-10-29 C12/Cross-process Android API35 instrumentation preparation (compile-only, RED not executed)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3565,
+          "end": 3577,
+          "heading": "### 2026-10-29 C12 Android API35 true emulator execution Gate (expected RED; no false PASS)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3578,
+          "end": 3584,
+          "heading": "### 2026-10-29 C15 kernel abstract-socket dual-identity ownership candidate (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3585,
+          "end": 3591,
+          "heading": "### 2026-10-29 C15 Android API35 real kernel GREEN / JVM boundary first-failure repair",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3592,
+          "end": 3598,
+          "heading": "### 2026-10-29 C16 API35 prebind fail-closed test and in-emulator evidence capture (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3599,
+          "end": 3604,
+          "heading": "### 2026-10-29 C17 C12 forged-result visibility RED regression (pending exact-head CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3605,
+          "end": 3610,
+          "heading": "### 2026-10-29 C18 Android API35 cross-PID C12 publication-integrity RED witness (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3611,
+          "end": 3616,
+          "heading": "### 2026-10-29 C19 API35 FD-anchored publication primitive witness — pending exact-head CI",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3617,
+          "end": 3622,
+          "heading": "### 2026-10-29 C20 anchored default publication candidate — source/test submitted, CI pending",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3623,
+          "end": 3627,
+          "heading": "### 2026-10-29 C21 Android API35 default production publisher independent-PID test (exact-head CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3628,
+          "end": 3642,
+          "heading": "### 2026-10-29 C21A API35 Debug Probe strict-scope repair (source committed; CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3643,
+          "end": 3649,
+          "heading": "### 2026-10-29 C22 fail-closed bounded-search terminal completeness (adjacent Gate; exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3650,
+          "end": 3667,
+          "heading": "### 2026-10-29 C23 PDFium native publisher integration (exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3668,
+          "end": 3673,
+          "heading": "### 2026-10-29 C24 PDFium source inode custody — source/test submitted, exact-head CI required",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3674,
+          "end": 3679,
+          "heading": "### 2026-10-29 C24A first-failure repair — Kotlin nullable FD and Flutter source custody contract (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3680,
+          "end": 3685,
+          "heading": "### 2026-10-29 C24B exact-head CI contract repair (pending new CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3686,
+          "end": 3691,
+          "heading": "### 2026-10-29 C25 PDFium single-owner/OS lease parity (exact-head CI required)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3692,
+          "end": 3696,
+          "heading": "### 2026-10-29 C26 sampled cross-page monotonicity fail-closed regression — exact-head CI required",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3697,
+          "end": 3702,
+          "heading": "### 2026-10-29 C27 repeated-page token stability — bounded native safety repair",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3703,
+          "end": 3708,
+          "heading": "### 2026-10-29 C28 source-order preservation in both native PDF engines (pending exact-head CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3709,
+          "end": 3714,
+          "heading": "## C29 — 2026-10-29 19:51 Asia/Taipei · Canonical candidate universe fail-closed",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3715,
+          "end": 3720,
+          "heading": "## C30 — 2026-10-29 20:16 Asia/Taipei · Native COMPLETE consumer all-positive fail-closed",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3721,
+          "end": 3727,
+          "heading": "## G0 2026-10-29 20:26 Asia/Taipei — cloud-500 115-05-06 vs 115-07-08 PDF loading root-cause LAB (SOURCE_BINARY_UNAVAILABLE)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3728,
+          "end": 3731,
+          "heading": "### G0 test preflight correction — 2026-10-29 20:26 Asia/Taipei",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3732,
+          "end": 3735,
+          "heading": "### 2026-11-17 V25-C isolated Android native candidate (pending CI)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3736,
+          "end": 3741,
+          "heading": "### 2026-11-17 V25-F-52 prepared cross-PID CAS barrier (CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3742,
+          "end": 3745,
+          "heading": "### 2026-11-19 V25-L-52 isolated SQLite namespace-shadow hardening (candidate, CI pending)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3746,
+          "end": 3749,
+          "heading": "### 2026-11-23 V25-M #52 provider-neutral synthetic trust protocol lab (candidate)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3750,
+          "end": 3753,
+          "heading": "### 2026-11-23 V25-N #52 synthetic revoke precedence and exact-head analyzer correction",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3754,
+          "end": 3757,
+          "heading": "### 2026-11-23 V25-O #52 synthetic concurrent commit linearization",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3758,
+          "end": 3761,
+          "heading": "### 2026-11-23 V25-Q #52 synthetic signed receipt request binding (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3762,
+          "end": 3765,
+          "heading": "### 2026-11-24 V25-R #52 synthetic lost-reply receipt disk journal (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3766,
+          "end": 3769,
+          "heading": "### 2026-11-24 V25-S #52 synthetic authoritative lost-reply reconcile (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3770,
+          "end": 3773,
+          "heading": "### 2026-11-24 V25-T #52 synthetic authority replay checkpoint (Writer)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3774,
+          "end": 3778,
+          "heading": "### 2026-11-24 V25-U exact-head Analyze repair (synthetic only)",
+          "classification": "UNCLASSIFIED"
+        },
+        {
+          "start": 3779,
+          "end": 3783,
+          "heading": "### 2026-11-24 V25-V synthetic authority fixture initialization race fix",
+          "classification": "UNCLASSIFIED"
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "full_source_git_sha1": [
+      {
+        "bytes": 62727,
+        "sha": "1c4df713b1dbae2d4fef12e1573acf43d969c588"
+      },
+      {
+        "bytes": 1073893,
+        "sha": "ed3e921685b554065f1e9068d358616ca4e9dbe6"
+      },
+      {
+        "bytes": 64855,
+        "sha": "b93f72457c542706fc5deb908d0030532baad460"
+      },
+      {
+        "bytes": 1076021,
+        "sha": "2a84d3bc9d8a03620bcea32fa64cc0246210c000"
+      },
+      {
+        "bytes": 66372,
+        "sha": "bc13c94fcc5a351a38f53a07b87eab226586d8c1"
+      },
+      {
+        "bytes": 1077538,
+        "sha": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3"
+      }
+    ],
+    "history_parity": "PASS_TWO_DELTAS",
+    "unique_groups": 34,
+    "cutover": false
+  }
+}

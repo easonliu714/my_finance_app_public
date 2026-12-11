@@ -897,5 +897,263 @@
     },
     "runtime_parity": "HOLD",
     "cutover": false
+  },
+  "d08_q16a_historical_successor": {
+    "status": "STATIC_DELTA_COMPLETE",
+    "writer": "OWNER_DIRECT",
+    "failed_head": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+    "repaired_head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+    "B_head": "5e305b8567030b47c8c92d3aedb250071fbd4898",
+    "records": [
+      {
+        "path": "lib/database/production_database_coordinator.dart",
+        "original_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "failed_A_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "repaired_A_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "B_sha": "ee0d7e385798c998700f28cca1495cb34332cb07"
+      },
+      {
+        "path": "lib/features/account/account_repository.dart",
+        "original_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "failed_A_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "repaired_A_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "B_sha": "12d27590e2dd1403c7822407217652f153bb7181"
+      },
+      {
+        "path": "lib/features/transaction/transaction_repository.dart",
+        "original_sha": "162ec05482c8afdc7bac9982dc4c6c1ef4ee3824",
+        "failed_A_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "repaired_A_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "B_sha": "71c5492b41dfd111ebc26cdb118562d91e3cd855"
+      },
+      {
+        "path": "lib/database/production_schema_v24.dart",
+        "original_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "failed_A_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "repaired_A_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "B_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb"
+      },
+      {
+        "path": "lib/database/production_schema_v23.dart",
+        "original_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "failed_A_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "repaired_A_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "B_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026"
+      },
+      {
+        "path": "lib/database/production_schema_audit.dart",
+        "original_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "failed_A_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "repaired_A_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "B_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73"
+      },
+      {
+        "path": "lib/database/app_database.dart",
+        "original_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "failed_A_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "repaired_A_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "B_sha": "578b05121be1f76b156b458a6a280f6ce83b2104"
+      },
+      {
+        "path": "lib/features/backup/full_backup_scope.dart",
+        "original_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "failed_A_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "repaired_A_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "B_sha": "67bf3a0aa370cee2b7362ef53a19bfe6cd32220a"
+      },
+      {
+        "path": "lib/features/category/expense_category_schema.dart",
+        "original_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "failed_A_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "repaired_A_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "B_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d"
+      },
+      {
+        "path": "lib/features/category/expense_category_repository.dart",
+        "original_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "failed_A_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "repaired_A_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "B_sha": "922b622021c246a97c7d36489e162e7c1f13d661"
+      },
+      {
+        "path": "lib/routing/app_router.dart",
+        "original_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "failed_A_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "repaired_A_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "B_sha": "7eafab64ac97e6bc42e394e4cbe14b73a50cf12c"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+        "original_sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+        "failed_A_sha": "735949af725213a2711740e01deac70028a497af",
+        "repaired_A_sha": "735949af725213a2711740e01deac70028a497af",
+        "B_sha": null
+      },
+      {
+        "path": "lib/features/transaction/transaction_ledger_refresh_signal.dart",
+        "original_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "failed_A_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "repaired_A_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "B_sha": "3bcf86e6c211b991a3e24b12e483be470c1af7c7"
+      },
+      {
+        "path": "lib/features/backup/full_restore_service.dart",
+        "original_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "failed_A_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "repaired_A_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "B_sha": "08d0845748861716d5ef68924bf98864897f85f8"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_official_acquisition.dart",
+        "original_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "failed_A_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "repaired_A_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "B_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207"
+      },
+      {
+        "path": "lib/features/invoice/gemini/gemini_invoice_review_client.dart",
+        "original_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "failed_A_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "repaired_A_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "B_sha": "954bce9f8069179275260f422180fe08c398a2bd"
+      }
+    ],
+    "counts": {
+      "total": 16,
+      "failed_repaired_equal": 16,
+      "repaired_original_match": 14
+    },
+    "sources": [
+      {
+        "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+        "sha": "735949af725213a2711740e01deac70028a497af",
+        "lines": [
+          [
+            45,
+            "  Future<List<AccountRecord>> _accounts() =>"
+          ],
+          [
+            47,
+            "      AccountRepository.instance.listAccounts(includeArchived: true);"
+          ],
+          [
+            77,
+            "  Future<AccountRecord> _resolvePostingAccount("
+          ],
+          [
+            98,
+            "      throw StateError('INVOICE_AWARD_POSTING_ACCOUNT_NAME_AMBIGUOUS');"
+          ],
+          [
+            103,
+            "  Future<String> readPostingAccountName("
+          ],
+          [
+            107,
+            "  Future<bool> post({"
+          ]
+        ]
+      },
+      {
+        "path": "test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart",
+        "sha": "7a2cf42d567e73db22a6a851e118cad1be65be5b",
+        "lines": [
+          [
+            21,
+            "  testWidgets('receipt amount dialog preserves malformed input and blocks approval',"
+          ],
+          [
+            77,
+            "  testWidgets('production confirmation UI -> formal service -> V24 SQLite: '"
+          ],
+          [
+            163,
+            "          if (conflictingAccount != null) conflictingAccount,"
+          ],
+          [
+            209,
+            "          (await db.rawQuery('SELECT total_changes() AS n')).single['n'];"
+          ],
+          [
+            216,
+            "      for (final archived in <bool>[false, true]) {"
+          ],
+          [
+            229,
+            "        await expectLater(service.readPostingAccountName(general), ambiguity);"
+          ],
+          [
+            230,
+            "        await expectLater(service.post("
+          ],
+          [
+            237,
+            "        expect((await db.rawQuery('SELECT total_changes() AS n')).single['n'],"
+          ],
+          [
+            262,
+            "      expect((await db.rawQuery('SELECT total_changes() AS n')).single['n'],"
+          ],
+          [
+            279,
+            "      expect((await db.rawQuery('SELECT total_changes() AS n')).single['n'],"
+          ],
+          [
+            318,
+            "      expect((await db.rawQuery('SELECT total_changes() AS n')).single['n'],"
+          ],
+          [
+            343,
+            "      expect((await db.rawQuery('SELECT total_changes() AS n')).single['n'],"
+          ]
+        ]
+      },
+      {
+        "path": "test/issue_13_formal_income_posting_contract_test.dart",
+        "sha": "0152fd0d1ebc3317a1ca8942dc4de89fd1d452ba",
+        "lines": [
+          [
+            7,
+            "  test('formal income source key is stable across restart or refresh', () {"
+          ],
+          [
+            22,
+            "  test('posting is explicit-only, atomic, no replacement and no legacy backfill', () {"
+          ],
+          [
+            33,
+            "    expect(s, contains('INVOICE_AWARD_POSTING_ACCOUNT_NAME_AMBIGUOUS'));"
+          ],
+          [
+            34,
+            "    expect(s, contains('listAccounts(includeArchived: true)'));"
+          ]
+        ]
+      }
+    ],
+    "failed_test_blob": "59c22da203cbc1395f6b44eef676d2c9ef84f82e",
+    "test_change": "Only redundant ! removed at line163; production source same",
+    "scope": "All-account archived collision guard, snapshot only; transaction-time identity HOLD",
+    "ci": {
+      "failed": {
+        "run": 48562031885,
+        "job": 149206669696,
+        "step": 11,
+        "conclusion": "failure",
+        "reason": "unnecessary_non_null_assertion",
+        "flutter_test": "NOT_RUN"
+      },
+      "repaired": {
+        "run": 48681319179,
+        "jobs": [
+          149632624019,
+          149632624320,
+          149632624323
+        ],
+        "conclusion": "success",
+        "individual_log_job": 149632624019
+      }
+    },
+    "cutover": false
   }
 }

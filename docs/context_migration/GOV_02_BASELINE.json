@@ -131,68 +131,105 @@
     "If hash mismatch, returned text is not independently proven byte-identical; preserve original pins and do not cut canonical."
   ],
   "latest_authority_delta": {
-    "status": "CANDIDATE_DELTA_NO_CUTOVER",
-    "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
-    "current_ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
-    "checkpoint": 7575088918,
+    "status": "HISTORICAL_Q16A_CANDIDATE_DELTA_NO_CUTOVER",
+    "previous_ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+    "intermediate_ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+    "current_ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+    "not_current_product_head": true,
     "records": [
       {
+        "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
         "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
-        "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
-        "previous_blob": "74ed90cce605441318b15a87ab780d7cb4e785e2",
-        "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
-        "blob": "1c4df713b1dbae2d4fef12e1573acf43d969c588",
-        "inserted_lines": 8,
-        "current_start": 11,
-        "current_end": 18,
-        "history_parity": "INSERT_AND_CURRENT_RELABEL",
-        "original_locators_retained": true,
-        "full_blob_readback": true,
-        "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 62727,
-        "computed_blob_sha": "1c4df713b1dbae2d4fef12e1573acf43d969c588",
-        "verified_heading_count": 25
+        "blob": "b93f72457c542706fc5deb908d0030532baad460",
+        "verified_heading_count": 26,
+        "current": {
+          "start": 11,
+          "end": 18,
+          "heading": "## CURRENT — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+          "classification": "CURRENT_LABEL"
+        }
       },
       {
+        "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
         "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
-        "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
-        "previous_blob": "16b26730d92249b7256d252407fc0ba332426060",
-        "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
-        "blob": "ed3e921685b554065f1e9068d358616ca4e9dbe6",
-        "inserted_lines": 8,
-        "current_start": 1,
-        "current_end": 8,
-        "history_parity": "INSERT_AND_CURRENT_RELABEL",
-        "original_locators_retained": true,
-        "full_blob_readback": true,
-        "independent_sha_recompute": "PASS",
-        "returned_utf8_bytes": 1073893,
-        "computed_blob_sha": "ed3e921685b554065f1e9068d358616ca4e9dbe6",
-        "verified_heading_count": 347
+        "blob": "2a84d3bc9d8a03620bcea32fa64cc0246210c000",
+        "verified_heading_count": 348,
+        "current": {
+          "start": 1,
+          "end": 8,
+          "heading": "## CURRENT — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+          "classification": "CURRENT_LABEL"
+        }
+      },
+      {
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "bc13c94fcc5a351a38f53a07b87eab226586d8c1",
+        "verified_heading_count": 27,
+        "current": {
+          "start": 11,
+          "end": 16,
+          "heading": "## CURRENT — 2026-12-11 08:22 Asia/Taipei | #5/#52 Q16a analyzer repair",
+          "classification": "CURRENT_LABEL"
+        }
+      },
+      {
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3",
+        "verified_heading_count": 349,
+        "current": {
+          "start": 1,
+          "end": 6,
+          "heading": "## CURRENT — 2026-12-11 08:22 Asia/Taipei | #5/#52 Q16a analyzer repair",
+          "classification": "CURRENT_LABEL"
+        }
       }
     ],
-    "ci": {
-      "run": 48472564161,
-      "conclusion": "success",
-      "jobs": [
-        148900150169,
-        148900150466,
-        148900150572
-      ],
-      "individual_log_job": 148900150169,
-      "cases": [
-        "stale non-debit route rejects new debit expense without writes",
-        "stale debit route cannot fall back to an ordinary insert",
-        "stale debit route cannot silently substitute another account id",
-        "existing non-debit source replay stays non-writing after type change",
-        "automatic top-up adapter owns active transaction write surfaces"
-      ],
-      "individual_log_result": "PASS",
-      "local": "NOT_RUN",
-      "status": "completed",
-      "writer": "OWNER_DIRECT"
+    "continuation": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION.json",
+      "blob": "fdbfaed19bd844893f5c1b0b70a5af85a41d88fa",
+      "bytes": 191809,
+      "source_groups": 4,
+      "original_path": "docs/context_migration/GOV_02_HEADING_LOCATORS.json",
+      "original_blob": "f07d906957330b99b11d7a1a0fe34265a11aad07",
+      "original_groups": 30,
+      "total_unique_groups": 34,
+      "status": "CANDIDATE_ONLY",
+      "reader_runtime": "NOT_RUN"
     },
-    "source_runtime_unchanged": false
+    "ci": {
+      "failed": {
+        "head": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+        "run": 48562031885,
+        "job": 149206669696,
+        "step": 11,
+        "conclusion": "failure",
+        "individual_log": [
+          "2026-12-10T13:58:06.5348909Z warning • The '!' will have no effect because the receiver can't be null. Try removing the '!' operator • test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart:163:61 • unnecessary_non_null_assertion",
+          "2026-12-10T13:58:06.5517144Z ##[error]Process completed with exit code 1."
+        ],
+        "flutter_test": "NOT_RUN"
+      },
+      "repaired": {
+        "head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "run": 48681319179,
+        "jobs": [
+          149632624019,
+          149632624320,
+          149632624323
+        ],
+        "conclusion": "success",
+        "individual_log_job": 149632624019,
+        "individual_logs": [
+          "2026-12-11T00:29:26.1046515Z ✅ /home/runner/work/my_finance_app_public/my_finance_app_public/test/issue_13_formal_income_posting_contract_test.dart: posting is explicit-only, atomic, no replacement and no legacy backfill",
+          "2026-12-11T00:30:07.9718694Z ✅ /home/runner/work/my_finance_app_public/my_finance_app_public/test/features/invoice/invoice_award_formal_posting_confirmation_e2e_test.dart: production confirmation UI -> formal service -> V24 SQLite: cancel/stale no-write, general posts once, history survives"
+        ],
+        "scope": "Two collision scenarios within existing E2E, not separate tests",
+        "local": "NOT_RUN"
+      }
+    },
+    "checkpoint": 7605261201
   },
   "previous_authority_deltas": [
     {
@@ -659,6 +696,70 @@
           "repository ordinary insert and update reject ambiguous label archived=true",
           "repository unique and legacy unmatched labels preserve ordinary writes",
           "repository invoice award update keeps consent invalidation"
+        ],
+        "individual_log_result": "PASS",
+        "local": "NOT_RUN",
+        "status": "completed",
+        "writer": "OWNER_DIRECT"
+      },
+      "source_runtime_unchanged": false
+    },
+    {
+      "status": "CANDIDATE_DELTA_NO_CUTOVER",
+      "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+      "current_ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+      "checkpoint": 7575088918,
+      "records": [
+        {
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+          "previous_blob": "74ed90cce605441318b15a87ab780d7cb4e785e2",
+          "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+          "blob": "1c4df713b1dbae2d4fef12e1573acf43d969c588",
+          "inserted_lines": 8,
+          "current_start": 11,
+          "current_end": 18,
+          "history_parity": "INSERT_AND_CURRENT_RELABEL",
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 62727,
+          "computed_blob_sha": "1c4df713b1dbae2d4fef12e1573acf43d969c588",
+          "verified_heading_count": 25
+        },
+        {
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "previous_ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+          "previous_blob": "16b26730d92249b7256d252407fc0ba332426060",
+          "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+          "blob": "ed3e921685b554065f1e9068d358616ca4e9dbe6",
+          "inserted_lines": 8,
+          "current_start": 1,
+          "current_end": 8,
+          "history_parity": "INSERT_AND_CURRENT_RELABEL",
+          "original_locators_retained": true,
+          "full_blob_readback": true,
+          "independent_sha_recompute": "PASS",
+          "returned_utf8_bytes": 1073893,
+          "computed_blob_sha": "ed3e921685b554065f1e9068d358616ca4e9dbe6",
+          "verified_heading_count": 347
+        }
+      ],
+      "ci": {
+        "run": 48472564161,
+        "conclusion": "success",
+        "jobs": [
+          148900150169,
+          148900150466,
+          148900150572
+        ],
+        "individual_log_job": 148900150169,
+        "cases": [
+          "stale non-debit route rejects new debit expense without writes",
+          "stale debit route cannot fall back to an ordinary insert",
+          "stale debit route cannot silently substitute another account id",
+          "existing non-debit source replay stays non-writing after type change",
+          "automatic top-up adapter owns active transaction write surfaces"
         ],
         "individual_log_result": "PASS",
         "local": "NOT_RUN",
