@@ -789,5 +789,22 @@
       "writer": "OWNER_DIRECT",
       "device": "HOLD"
     }
+  },
+  "issue7_d10": {
+    "head": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+    "issue": 7,
+    "writer": "OWNER_DIRECT",
+    "status": "STATIC_CANDIDATE_MAPPED_PRODUCT_HOLD",
+    "exact_issue_body": true,
+    "complete_tree_not_truncated": true,
+    "exact_tree_locators": 14,
+    "clause_count": 4,
+    "node_count": 4,
+    "edge_count": 3,
+    "endpoint_valid": true,
+    "acyclic": true,
+    "local_tests": "NOT_RUN",
+    "individual_ci_logs": "NOT_REVALIDATED",
+    "scope": "Static candidate only, not exhaustive semantic search of every file or proof of global absence; no cutover."
   }
 }

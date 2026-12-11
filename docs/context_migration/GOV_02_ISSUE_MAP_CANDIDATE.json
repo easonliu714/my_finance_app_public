@@ -701,16 +701,16 @@
       "title": "Roadmap: loan prepayment simulation and repayment-plan re-estimation",
       "github_state": "open",
       "scope": "Roadmap: loan prepayment simulation and repayment-plan re-estimation",
-      "status": "UNKNOWN_FULL_GATE_COVERAGE",
+      "status": "OPEN_REVIEWED_SUBSET",
       "parent": null,
       "parent_mapping": "PENDING_OR_NOT_APPLICABLE",
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "PENDING",
+      "DoD_status": "PARTIAL_SOURCE_TEST_OWNER_CROSSWALK",
       "closure": null,
       "source_evidence": null,
-      "HOLD": null,
+      "HOLD": "Four acceptance clauses HOLD; specific prepayment threshold, dual simulation, explicit plan persistence and deterministic tests not found in reviewed scope",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": null,
       "Archive": {
@@ -723,7 +723,234 @@
         ]
       },
       "issue_body_snapshot": "Migrated from legacy private issue #94 on 2026-08-18.\n\n## Goal\nDetect unusually large principal repayments and offer reviewable prepayment simulations without silently changing the formal loan schedule.\n\n## Scope\n- Detect likely prepayment from governed thresholds.\n- Simulate: keep remaining term vs keep payment amount.\n- Show estimated payment / remaining terms and clear bank-contract caveats.\n- Preserve penalties, fees and bank-confirmed schedule as unknown unless entered/confirmed by the user.\n- A simulation never overwrites the active repayment plan without explicit confirmation.\n\n## Acceptance\n- Normal scheduled repayment does not trigger false prepayment review.\n- Large principal repayment can open both simulations.\n- Formal schedule changes only after explicit user acceptance.\n- Calculations have deterministic unit tests.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "REVIEWED_SCOPE_AND_ACCEPTANCE_SUBSET",
+        "authority_head": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "writer": "OWNER_DIRECT",
+        "nodes": [
+          {
+            "id": "NORMAL_REPAYMENT_NO_FALSE_REVIEW",
+            "clause": "Normal scheduled repayment does not trigger false prepayment review.",
+            "state": "HOLD",
+            "remaining": "Governed threshold detection and deterministic normal repayment nontrigger test NOT_FOUND_IN_REVIEWED_SCOPE.",
+            "locator_indices": [
+              0,
+              1,
+              4
+            ]
+          },
+          {
+            "id": "LARGE_PRINCIPAL_DUAL_SIMULATION",
+            "clause": "Large principal repayment can open both simulations.",
+            "state": "HOLD",
+            "remaining": "Keep remaining term vs keep payment amount calculator and review UI NOT_FOUND_IN_REVIEWED_SCOPE; retain unknown fees/penalties/bank schedule and existing contract caveat.",
+            "locator_indices": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          {
+            "id": "EXPLICIT_PLAN_ACCEPTANCE",
+            "clause": "Formal schedule changes only after explicit user acceptance.",
+            "state": "HOLD",
+            "remaining": "Existing explicit repayment confirmation only authorizes repayment records, not plan replacement. Dedicated reviewed plan persistence and cancel/stale/atomic regression NOT_FOUND_IN_REVIEWED_SCOPE.",
+            "locator_indices": [
+              2,
+              9
+            ]
+          },
+          {
+            "id": "DETERMINISTIC_PREPAYMENT_TESTS",
+            "clause": "Calculations have deterministic unit tests.",
+            "state": "HOLD",
+            "remaining": "Existing ordinary due tests and disbursement tests do not prove prepayment; both scenario/threshold/rounding tests NOT_FOUND_IN_REVIEWED_SCOPE.",
+            "locator_indices": [
+              10,
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "source_locators": [
+          {
+            "path": "lib/features/plan/loan_repayment_flow.dart",
+            "sha": "846fd54e785151eaf1b9d5b02417292f951dff0f",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              60,
+              69
+            ],
+            "coverage": "Normal schedule selection and rounded principal difference, no threshold decision here"
+          },
+          {
+            "path": "lib/features/plan/loan_repayment_flow.dart",
+            "sha": "846fd54e785151eaf1b9d5b02417292f951dff0f",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              110,
+              143
+            ],
+            "coverage": "Displays scheduled principal/interest differences and allows editing amounts, not two prepayment simulations"
+          },
+          {
+            "path": "lib/features/plan/loan_repayment_flow.dart",
+            "sha": "846fd54e785151eaf1b9d5b02417292f951dff0f",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              165,
+              199
+            ],
+            "coverage": "Explicit confirmation writes principal/interest transaction records; no active-plan re-estimation writer in this path"
+          },
+          {
+            "path": "lib/features/plan/loan_repayment_flow.dart",
+            "sha": "846fd54e785151eaf1b9d5b02417292f951dff0f",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              225,
+              263
+            ],
+            "coverage": "Contract caveat and ordinary schedule calculator using original loan principal/term"
+          },
+          {
+            "path": "lib/features/account/account_record.dart",
+            "sha": "b84d2f83b1b1bf90f9d6ae0ba1d659e4c93a3ad7",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              157,
+              190
+            ],
+            "coverage": "Existing scheduled payment calculator, not remaining-term/prepayment scenario engine"
+          },
+          {
+            "path": "lib/features/plan/plan_due_summary_service.dart",
+            "sha": "8de7a227b7479df850840735d91d8180bbfb535f",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              229,
+              277
+            ],
+            "coverage": "Existing due schedule and paid amount projection; no verified dual prepayment simulation"
+          },
+          {
+            "path": "lib/features/plan/repayment_plan_page.dart",
+            "sha": "0cfc720eb20dbb97862b0fab54671f7a3f3ccad0",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              167,
+              212
+            ],
+            "coverage": "Existing due summary and expandable loan schedule display"
+          },
+          {
+            "path": "lib/features/plan/plan_payment_entry_flow.dart",
+            "sha": "668d5c2ee765f1a4395505fa68718b56fc66f162",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              78,
+              78
+            ],
+            "coverage": "Existing payment entry routes to ordinary loan repayment flow"
+          },
+          {
+            "path": "lib/features/account/account_detail_page.dart",
+            "sha": "4422794b9fe6d36f99f509b0cec314af9318bfee",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              465,
+              465
+            ],
+            "coverage": "Account detail enters same repayment flow"
+          },
+          {
+            "path": "lib/features/account/account_repository.dart",
+            "sha": "12d27590e2dd1403c7822407217652f153bb7181",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              160,
+              170
+            ],
+            "coverage": "Existing persisted loan configuration and disbursement fee; not evidence of prepayment penalty/fee or bank-confirmed re-estimation persistence"
+          },
+          {
+            "path": "test/plan_due_summary_service_test.dart",
+            "sha": "81add17818e6ecbeb87e79042b77858f77898270",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              30,
+              65
+            ],
+            "coverage": "Ordinary due summary and payment-note tests, not both prepayment scenarios"
+          },
+          {
+            "path": "test/plan_payment_entry_flow_test.dart",
+            "sha": "83e9e4d608075b87bf410086bda9cb466864b6b6",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              16,
+              46
+            ],
+            "coverage": "Existing payment entry widget load test only"
+          },
+          {
+            "path": "lib/features/plan/loan_disbursement_service.dart",
+            "sha": "68d1d356262c2837d402239d475f28ea59fc14ae",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              1,
+              95
+            ],
+            "coverage": "Disbursement only, excluded from prepayment acceptance"
+          },
+          {
+            "path": "test/loan_disbursement_service_test.dart",
+            "sha": "9e4ba4e85f101ddbb99bf08aaa48849e2c3c9ff1",
+            "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+            "lines": [
+              16,
+              103
+            ],
+            "coverage": "Disbursement/handling fee tests explicitly excluded from prepayment acceptance"
+          }
+        ],
+        "edges": [
+          {
+            "from": "NORMAL_REPAYMENT_NO_FALSE_REVIEW",
+            "to": "LARGE_PRINCIPAL_DUAL_SIMULATION"
+          },
+          {
+            "from": "LARGE_PRINCIPAL_DUAL_SIMULATION",
+            "to": "EXPLICIT_PLAN_ACCEPTANCE"
+          },
+          {
+            "from": "DETERMINISTIC_PREPAYMENT_TESTS",
+            "to": "EXPLICIT_PLAN_ACCEPTANCE"
+          }
+        ],
+        "validation": {
+          "exact_issue_body": true,
+          "complete_tree_not_truncated": true,
+          "exact_tree_locators": 14,
+          "clause_count": 4,
+          "node_count": 4,
+          "edge_count": 3,
+          "endpoint_valid": true,
+          "acyclic": true,
+          "local_tests": "NOT_RUN",
+          "individual_ci_logs": "NOT_REVALIDATED",
+          "scope": "Static candidate only, not exhaustive semantic search of every file or proof of global absence; no cutover."
+        },
+        "policy_boundary": "No silent schedule overwrite, fees/penalties/bank-confirmed schedule remain unknown unless user confirmed; local-first; no financial execution; existing normal repayment and disbursement behavior preserved."
+      }
     },
     {
       "id": "issue8",
@@ -2941,6 +3168,20 @@
     "issue28_dod_clauses_mapped": 9,
     "issue28_dod_nodes": 5,
     "issue28_dod_edges": 4,
-    "issue28_dod_subset_acyclic": true
+    "issue28_dod_subset_acyclic": true,
+    "issue7_dod": {
+      "head": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+      "exact_issue_body": true,
+      "complete_tree_not_truncated": true,
+      "exact_tree_locators": 14,
+      "clause_count": 4,
+      "node_count": 4,
+      "edge_count": 3,
+      "endpoint_valid": true,
+      "acyclic": true,
+      "local_tests": "NOT_RUN",
+      "individual_ci_logs": "NOT_REVALIDATED",
+      "scope": "Static candidate only, not exhaustive semantic search of every file or proof of global absence; no cutover."
+    }
   }
 }
