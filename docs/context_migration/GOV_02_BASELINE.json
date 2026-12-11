@@ -806,5 +806,124 @@
     "local_tests": "NOT_RUN",
     "individual_ci_logs": "NOT_REVALIDATED",
     "scope": "Static candidate only, not exhaustive semantic search of every file or proof of global absence; no cutover."
+  },
+  "d11_reader_probe": {
+    "writer": "OWNER_DIRECT",
+    "parent": "f4e54928b2ce658cea4e18a868183861a8616812",
+    "status": "PASS_BOUNDED_STATIC_READER_PROBE",
+    "original": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS.json",
+      "blob": "f07d906957330b99b11d7a1a0fe34265a11aad07",
+      "bytes": 1044102,
+      "groups": 30
+    },
+    "continuation": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION.json",
+      "blob": "fdbfaed19bd844893f5c1b0b70a5af85a41d88fa",
+      "bytes": 191809,
+      "groups": 4
+    },
+    "unique_ref_path": 34,
+    "exact_tree_blob_matches": 34,
+    "distinct_refs": 16,
+    "tree_read_scope": "independent previous tool batch: 16 complete nontruncated recursive trees, 34/34 path/blob matches",
+    "representative_exact_heading_reads": [
+      {
+        "label": "original",
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "c3f4c2d56cda57e95d634e91e53bcc6ec04d3b02",
+        "start": 11,
+        "end": 14,
+        "classification": "CURRENT_LABEL",
+        "heading": "## CURRENT — 2026-11-29 16:46 Asia/Taipei | #52 overlap regression checkpoint closure",
+        "match": true
+      },
+      {
+        "label": "original",
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "c3f4c2d56cda57e95d634e91e53bcc6ec04d3b02",
+        "start": 15,
+        "end": 18,
+        "classification": "HISTORICAL_LABEL",
+        "heading": "## HISTORICAL — 2026-11-29 09:11 Asia/Taipei | #52 local correction/restore consent lifetime",
+        "match": true
+      },
+      {
+        "label": "original_architecture",
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "1b9de518a86b75677151c0240bbb0d47d7ea1975",
+        "start": 1,
+        "end": 4,
+        "classification": "CURRENT_LABEL",
+        "heading": "## CURRENT — 2026-11-29 16:46 Asia/Taipei | #52 overlap regression checkpoint closure",
+        "match": true
+      },
+      {
+        "label": "original_architecture",
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "1b9de518a86b75677151c0240bbb0d47d7ea1975",
+        "start": 5,
+        "end": 8,
+        "classification": "HISTORICAL_LABEL",
+        "heading": "## HISTORICAL — 2026-11-29 09:11 Asia/Taipei | #52 local correction/restore consent lifetime",
+        "match": true
+      },
+      {
+        "label": "continuation",
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "bc13c94fcc5a351a38f53a07b87eab226586d8c1",
+        "start": 11,
+        "end": 16,
+        "classification": "CURRENT_LABEL",
+        "heading": "## CURRENT — 2026-12-11 08:22 Asia/Taipei | #5/#52 Q16a analyzer repair",
+        "match": true
+      },
+      {
+        "label": "continuation",
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "bc13c94fcc5a351a38f53a07b87eab226586d8c1",
+        "start": 17,
+        "end": 24,
+        "classification": "HISTORICAL_LABEL",
+        "heading": "## HISTORICAL — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+        "match": true
+      },
+      {
+        "label": "continuation_architecture",
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3",
+        "start": 1,
+        "end": 6,
+        "classification": "CURRENT_LABEL",
+        "heading": "## CURRENT — 2026-12-11 08:22 Asia/Taipei | #5/#52 Q16a analyzer repair",
+        "match": true
+      },
+      {
+        "label": "continuation_architecture",
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3",
+        "start": 7,
+        "end": 14,
+        "classification": "HISTORICAL_LABEL",
+        "heading": "## HISTORICAL — 2026-12-10 21:50 Asia/Taipei | #5/#52 Q16a formal award account label fence",
+        "match": true
+      }
+    ],
+    "negative_pointer_probe": {
+      "missing": true,
+      "stale": true,
+      "wrong_path": true,
+      "missing_exact_ref": true
+    },
+    "production_reader_runtime": "NOT_RUN",
+    "authority_cutover": false
   }
 }
