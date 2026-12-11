@@ -160,7 +160,7 @@ void main() {
             initialBalance: 0,
             sortOrder: 0,
           ),
-          if (conflictingAccount != null) conflictingAccount!,
+          if (conflictingAccount != null) conflictingAccount,
         ],
       );
       final flow =
