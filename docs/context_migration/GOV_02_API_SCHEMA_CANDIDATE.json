@@ -1155,5 +1155,289 @@
       }
     },
     "cutover": false
+  },
+  "d12_q17a_successor": {
+    "status": "D12_STATIC_CUSTODY_COMPLETE_NARROW_UI_PASS",
+    "writer": "OWNER_DIRECT",
+    "head": "844e193ff212490202bf24b50bba04def7e1deaf",
+    "previous": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+    "records": [
+      {
+        "path": "lib/database/production_database_coordinator.dart",
+        "original_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "previous_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "successor_sha": "ee0d7e385798c998700f28cca1495cb34332cb07"
+      },
+      {
+        "path": "lib/features/account/account_repository.dart",
+        "original_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "previous_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "successor_sha": "12d27590e2dd1403c7822407217652f153bb7181"
+      },
+      {
+        "path": "lib/features/transaction/transaction_repository.dart",
+        "original_sha": "162ec05482c8afdc7bac9982dc4c6c1ef4ee3824",
+        "previous_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "successor_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae"
+      },
+      {
+        "path": "lib/database/production_schema_v24.dart",
+        "original_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "previous_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "successor_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb"
+      },
+      {
+        "path": "lib/database/production_schema_v23.dart",
+        "original_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "previous_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "successor_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026"
+      },
+      {
+        "path": "lib/database/production_schema_audit.dart",
+        "original_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "previous_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "successor_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73"
+      },
+      {
+        "path": "lib/database/app_database.dart",
+        "original_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "previous_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "successor_sha": "578b05121be1f76b156b458a6a280f6ce83b2104"
+      },
+      {
+        "path": "lib/features/backup/full_backup_scope.dart",
+        "original_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "previous_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "successor_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33"
+      },
+      {
+        "path": "lib/features/category/expense_category_schema.dart",
+        "original_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "previous_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "successor_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d"
+      },
+      {
+        "path": "lib/features/category/expense_category_repository.dart",
+        "original_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "previous_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "successor_sha": "922b622021c246a97c7d36489e162e7c1f13d661"
+      },
+      {
+        "path": "lib/routing/app_router.dart",
+        "original_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "previous_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "successor_sha": "72ee103864c3a5703737416fbcc970abc8e8c113"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+        "original_sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+        "previous_sha": "735949af725213a2711740e01deac70028a497af",
+        "successor_sha": "735949af725213a2711740e01deac70028a497af"
+      },
+      {
+        "path": "lib/features/transaction/transaction_ledger_refresh_signal.dart",
+        "original_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "previous_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "successor_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72"
+      },
+      {
+        "path": "lib/features/backup/full_restore_service.dart",
+        "original_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "previous_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "successor_sha": "4630051585f4052386aee0f7b18db0121cc26b20"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_official_acquisition.dart",
+        "original_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "previous_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "successor_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207"
+      },
+      {
+        "path": "lib/features/invoice/gemini/gemini_invoice_review_client.dart",
+        "original_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "previous_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "successor_sha": "954bce9f8069179275260f422180fe08c398a2bd"
+      }
+    ],
+    "counts": {
+      "total": 16,
+      "previous_successor_equal": 16,
+      "original_match": 14
+    },
+    "sources": [
+      {
+        "path": "lib/features/account/account_detail_page.dart",
+        "sha": "4422794b9fe6d36f99f509b0cec314af9318bfee",
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "lines": [
+          [
+            100,
+            "              onPressed: () => _openTopUpEntry(context, account),"
+          ],
+          [
+            354,
+            "  Future<void> _openTopUpEntry("
+          ],
+          [
+            362,
+            "        requiredTopUpDestinationId: account.id,"
+          ]
+        ]
+      },
+      {
+        "path": "lib/features/transaction/transaction_entry_page.dart",
+        "sha": "bd2e97e8d0a5a68d1344974a9cd5f5b901a75f36",
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "lines": [
+          [
+            27,
+            "    this.requiredTopUpDestinationId,"
+          ],
+          [
+            44,
+            "  final String? requiredTopUpDestinationId;"
+          ],
+          [
+            122,
+            "  String? get _requiredTopUpDestinationId => widget.seed?.requiredTopUpDestinationId;"
+          ],
+          [
+            339,
+            "    if (_requiredTopUpDestinationId != null && nextType != TransactionType.transfer) {"
+          ],
+          [
+            368,
+            "    if (_requiredTopUpDestinationId != null) return false;"
+          ],
+          [
+            472,
+            "    if (_requiredTopUpDestinationId == null && !names.contains(_selectedToAccount)) {"
+          ],
+          [
+            486,
+            "      if (_requiredTopUpDestinationId != null ||"
+          ],
+          [
+            519,
+            "    if (_requiredTopUpDestinationId != null && value != _seededToAccountName) {"
+          ],
+          [
+            530,
+            "    if (_requiredTopUpDestinationId != null) {"
+          ],
+          [
+            960,
+            "    final destinationId = _requiredTopUpDestinationId;"
+          ],
+          [
+            961,
+            "    if (destinationId != null) {"
+          ],
+          [
+            963,
+            "          account.id == destinationId &&"
+          ],
+          [
+            974,
+            "          sources.single.id == destinationId) {"
+          ],
+          [
+            975,
+            "        throw StateError('儲值帳戶已變更或無效，請返回重新選擇帳戶');"
+          ]
+        ]
+      },
+      {
+        "path": "test/transaction_entry_installment_entry_test.dart",
+        "sha": "b622c4154e6e0b5cbe592014d7ea1e6394dcebab",
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "lines": [
+          [
+            54,
+            "    testWidgets('reload destination $scenario preserves identity on save',"
+          ],
+          [
+            65,
+            "        if (scenario == 'valid') wallet,"
+          ],
+          [
+            66,
+            "        if (scenario == 'archived') wallet.copyWith(isArchived: true),"
+          ],
+          [
+            67,
+            "        if (scenario == 'renamed') wallet.copyWith(name: '已改名儲值卡'),"
+          ],
+          [
+            68,
+            "        if (scenario == 'replacement') wallet.copyWith(id: 'replacement'),"
+          ],
+          [
+            77,
+            "          requiredTopUpDestinationId: 'wallet',"
+          ],
+          [
+            90,
+            "      if (scenario == 'valid') {"
+          ],
+          [
+            98,
+            "        expect(find.textContaining('儲值帳戶已變更或無效'), findsOneWidget);"
+          ]
+        ]
+      }
+    ],
+    "ci": {
+      "run": 48715082897,
+      "number": 1575,
+      "jobs": [
+        149747507639,
+        149747508065,
+        149747508132
+      ],
+      "individual_job": 149747508065,
+      "individual_log_names": [
+        "reload destination missing preserves identity on save",
+        "reload destination archived preserves identity on save",
+        "reload destination renamed preserves identity on save",
+        "reload destination replacement preserves identity on save",
+        "reload destination valid preserves identity on save"
+      ],
+      "individual_logs_verified": "previous tool batch: five actual success lines",
+      "conclusion": "success"
+    },
+    "canonical_full_hash": [
+      {
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "sha": "bc13c94fcc5a351a38f53a07b87eab226586d8c1",
+        "bytes": 66372,
+        "hash_match": true
+      },
+      {
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "sha": "ed4a95e8d0f334b8b41705c8a4138d73318bbd36",
+        "bytes": 69341,
+        "hash_match": true
+      },
+      {
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "sha": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3",
+        "bytes": 1077538,
+        "hash_match": true
+      },
+      {
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "sha": "1ed4b0baaca1c8c26aebb39f80dd94d2b7919f9d",
+        "bytes": 1080507,
+        "hash_match": true
+      }
+    ],
+    "history_parity": true,
+    "cutover": false,
+    "remaining": "SQLite write-time identity and enabled-rule consent HOLD; no device or production acceptance"
   }
 }
