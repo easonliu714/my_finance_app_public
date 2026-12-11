@@ -387,8 +387,11 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     if (_isOpeningInstallment || _isSaving) return;
     // Guard the callback as well as its visibility: stale UI must not bypass
     // the explicit Save contract for reviewed drafts or account reloads.
-    if (_requiresFinalSave || _stableSeedRecordId != null ||
-        _requiredTopUpDestinationId != null) return;
+    if (_requiresFinalSave ||
+        _stableSeedRecordId != null ||
+        _requiredTopUpDestinationId != null) {
+      return;
+    }
     _calculateResult();
     final accounts = ref.read(accountListProvider).valueOrNull?.where((account) => !account.isArchived).toList() ?? const <AccountRecord>[];
     final card = _findAccount(accounts, _selectedAccount);
