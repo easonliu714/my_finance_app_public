@@ -339,6 +339,383 @@
         }
       ],
       "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility."
+    },
+    {
+      "path": ".github/workflows/issue_29_multi_item_review_signed_canary.yml",
+      "sha": "6fe50d17e416964bfef88ddae42b0f2a2f38dca2",
+      "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "source_bytes": 14217,
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 39,
+          "text": "- uses: actions/checkout@v4"
+        },
+        {
+          "line": 41,
+          "text": "ref: ${{ github.sha }}"
+        },
+        {
+          "line": 60,
+          "text": "- uses: subosito/flutter-action@v2"
+        },
+        {
+          "line": 68,
+          "text": "flutter pub get --enforce-lockfile"
+        },
+        {
+          "line": 72,
+          "text": "run: flutter analyze"
+        },
+        {
+          "line": 78,
+          "text": "flutter test test/product_multi_item_review_proposal_test.dart"
+        },
+        {
+          "line": 79,
+          "text": "flutter test test/product_multi_item_proposal_assembler_test.dart"
+        },
+        {
+          "line": 80,
+          "text": "flutter test test/product_multi_item_transport_contract_test.dart"
+        },
+        {
+          "line": 81,
+          "text": "flutter test test/product_multi_item_transport_evidence_test.dart"
+        },
+        {
+          "line": 82,
+          "text": "flutter test test/product_recognition_review_decoder_test.dart"
+        },
+        {
+          "line": 83,
+          "text": "flutter test test/gemini_product_recognition_single_request_integration_contract_test.dart"
+        },
+        {
+          "line": 84,
+          "text": "flutter test test/product_recognition_coordinator_runtime_review_evidence_test.dart"
+        },
+        {
+          "line": 85,
+          "text": "flutter test test/product_recognition_execution_review_evidence_test.dart"
+        },
+        {
+          "line": 86,
+          "text": "flutter test test/product_recognition_execution_review_proposal_card_test.dart"
+        },
+        {
+          "line": 87,
+          "text": "flutter test test/product_recognition_review_orchestration_guard_test.dart"
+        },
+        {
+          "line": 93,
+          "text": "flutter test test/p4_19_5_product_review_ux_test.dart"
+        },
+        {
+          "line": 94,
+          "text": "flutter test test/p4_19_3_product_review_transaction_draft_test.dart"
+        },
+        {
+          "line": 95,
+          "text": "flutter test test/p4_20_4_invoice_transaction_handoff_boundary_test.dart"
+        },
+        {
+          "line": 96,
+          "text": "flutter test test/p4_20_5_release_authority_test.dart"
+        },
+        {
+          "line": 97,
+          "text": "flutter test test/p4_12_34_1_version_contract_test.dart"
+        },
+        {
+          "line": 98,
+          "text": "flutter test test/p4_12_38_exact_head_test.dart"
+        },
+        {
+          "line": 104,
+          "text": "flutter test test/p4_20_5_merchant_identity_effective_dated_rebinding_test.dart"
+        },
+        {
+          "line": 105,
+          "text": "flutter test test/p4_20_5_merchant_identity_backup_restore_test.dart"
+        },
+        {
+          "line": 106,
+          "text": "flutter test test/p4_20_5_merchant_identity_proposal_learning_test.dart"
+        },
+        {
+          "line": 107,
+          "text": "flutter test test/p4_20_5_merchant_legal_name_history_test.dart"
+        },
+        {
+          "line": 108,
+          "text": "flutter test test/p4_20_5_merchant_branch_outlet_history_test.dart"
+        },
+        {
+          "line": 109,
+          "text": "flutter test test/p4_20_5_merchant_identity_provenance_report_test.dart"
+        },
+        {
+          "line": 110,
+          "text": "flutter test test/p4_20_5_invoice_review_provenance_panel_test.dart"
+        },
+        {
+          "line": 111,
+          "text": "flutter test test/p4_20_4_merchant_decision_composer_test.dart"
+        },
+        {
+          "line": 112,
+          "text": "flutter test test/p4_20_4_merchant_decision_review_section_test.dart"
+        },
+        {
+          "line": 113,
+          "text": "flutter test test/p4_20_0_merchant_identity_runtime_test.dart"
+        },
+        {
+          "line": 116,
+          "text": "run: flutter test"
+        },
+        {
+          "line": 125,
+          "text": "- uses: actions/checkout@v4"
+        },
+        {
+          "line": 127,
+          "text": "ref: ${{ github.sha }}"
+        },
+        {
+          "line": 139,
+          "text": "- uses: actions/setup-java@v4"
+        },
+        {
+          "line": 144,
+          "text": "- uses: subosito/flutter-action@v2"
+        },
+        {
+          "line": 159,
+          "text": "python3 - <<'PY'"
+        },
+        {
+          "line": 197,
+          "text": "flutter pub get --enforce-lockfile"
+        },
+        {
+          "line": 226,
+          "text": "python3 - <<'PY'"
+        },
+        {
+          "line": 273,
+          "text": "run: flutter build apk --release --no-pub --build-number=463"
+        },
+        {
+          "line": 321,
+          "text": "- uses: actions/upload-artifact@v4"
+        },
+        {
+          "line": 324,
+          "text": "path: |"
+        }
+      ],
+      "limitations": "Bounded static reader review; no literal canonical path match does not prove indirect/dynamic compatibility. No signed workflow executed; existing build number/keys untouched."
+    },
+    {
+      "path": ".github/workflows/p4_17_2_signed_canary.yml",
+      "sha": "245c9867f0012d7b735b042d71da6574750ba061",
+      "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "source_bytes": 12691,
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 45,
+          "text": "run: flutter pub get"
+        },
+        {
+          "line": 48,
+          "text": "run: flutter analyze"
+        },
+        {
+          "line": 53,
+          "text": "flutter test test/p4_17_adaptive_live_overlay_test.dart"
+        },
+        {
+          "line": 54,
+          "text": "flutter test test/p4_17_2_traditional_camera_zoom_test.dart"
+        },
+        {
+          "line": 55,
+          "text": "flutter test test/p4_17_2_traditional_seller_tax_labeled_ocr_test.dart"
+        },
+        {
+          "line": 56,
+          "text": "flutter test test/p4_17_2_frozen_seller_tax_exact_match_test.dart"
+        },
+        {
+          "line": 57,
+          "text": "flutter test test/p4_17_4_seller_tax_capture_only_policy_test.dart"
+        },
+        {
+          "line": 58,
+          "text": "flutter test test/p4_16_16_field_evidence_fusion_test.dart"
+        },
+        {
+          "line": 59,
+          "text": "flutter test test/p4_16_production_invoice_integration_contract_test.dart"
+        },
+        {
+          "line": 60,
+          "text": "flutter test test/p4_16_5_live_evidence_contract_test.dart"
+        },
+        {
+          "line": 61,
+          "text": "flutter test test/p4_12_34_1_version_contract_test.dart"
+        },
+        {
+          "line": 62,
+          "text": "flutter test test/p4_12_38_exact_head_test.dart"
+        },
+        {
+          "line": 63,
+          "text": "flutter test test/private_cloud_invoice_lab_gate_test.dart"
+        },
+        {
+          "line": 91,
+          "text": "run: flutter create --platforms=android ."
+        },
+        {
+          "line": 96,
+          "text": "python3 - <<'PY'"
+        },
+        {
+          "line": 159,
+          "text": "run: flutter pub get"
+        },
+        {
+          "line": 206,
+          "text": "python3 - <<'PY'"
+        },
+        {
+          "line": 246,
+          "text": "run: flutter build apk --release --no-pub --build-number=426"
+        },
+        {
+          "line": 291,
+          "text": "path: |"
+        }
+      ],
+      "limitations": "Bounded static review; absence of literal paths does not establish dynamic compatibility. No signed workflows executed; original signing inputs untouched."
+    },
+    {
+      "path": ".github/workflows/p4_18_0_signed_canary.yml",
+      "sha": "adc408d8f1d3623cb1f775853013329bb66d5e81",
+      "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+      "scan": "EXACT_CONTENT_LITERAL_PATH_AND_READER_CANDIDATE_REVIEW",
+      "source_bytes": 10296,
+      "direct_refs": [],
+      "observed_reader_edges": [
+        {
+          "line": 32,
+          "text": "- uses: actions/checkout@v4"
+        },
+        {
+          "line": 35,
+          "text": "- uses: subosito/flutter-action@v2"
+        },
+        {
+          "line": 41,
+          "text": "run: flutter analyze"
+        },
+        {
+          "line": 45,
+          "text": "flutter test test/p4_18_6_local_total_and_variant_diagnostics_test.dart"
+        },
+        {
+          "line": 46,
+          "text": "flutter test test/p4_18_5_traditional_multi_variant_ocr_test.dart"
+        },
+        {
+          "line": 47,
+          "text": "flutter test test/p4_18_4_live_frozen_evidence_continuity_test.dart"
+        },
+        {
+          "line": 48,
+          "text": "flutter test test/p4_18_0_local_completeness_policy_test.dart"
+        },
+        {
+          "line": 49,
+          "text": "flutter test test/p4_18_0_explicit_gemini_upload_boundary_test.dart"
+        },
+        {
+          "line": 50,
+          "text": "flutter test test/p4_18_1_review_value_propagation_test.dart"
+        },
+        {
+          "line": 51,
+          "text": "flutter test test/p4_18_1_traditional_seller_tax_safety_test.dart"
+        },
+        {
+          "line": 52,
+          "text": "flutter test test/p4_17_4_seller_tax_capture_only_policy_test.dart"
+        },
+        {
+          "line": 53,
+          "text": "flutter test test/p4_17_2_frozen_seller_tax_exact_match_test.dart"
+        },
+        {
+          "line": 54,
+          "text": "flutter test test/p4_16_production_invoice_integration_contract_test.dart"
+        },
+        {
+          "line": 55,
+          "text": "flutter test test/p4_16_5_live_evidence_contract_test.dart"
+        },
+        {
+          "line": 56,
+          "text": "flutter test test/p4_12_34_1_version_contract_test.dart"
+        },
+        {
+          "line": 57,
+          "text": "flutter test test/p4_12_38_exact_head_test.dart"
+        },
+        {
+          "line": 66,
+          "text": "- uses: actions/checkout@v4"
+        },
+        {
+          "line": 69,
+          "text": "- uses: actions/setup-java@v4"
+        },
+        {
+          "line": 73,
+          "text": "- uses: subosito/flutter-action@v2"
+        },
+        {
+          "line": 78,
+          "text": "run: flutter create --platforms=android ."
+        },
+        {
+          "line": 82,
+          "text": "python3 - <<'PY'"
+        },
+        {
+          "line": 149,
+          "text": "python3 - <<'PY'"
+        },
+        {
+          "line": 163,
+          "text": "run: flutter build apk --release --no-pub --build-number=434"
+        },
+        {
+          "line": 192,
+          "text": "- uses: actions/upload-artifact@v4"
+        },
+        {
+          "line": 195,
+          "text": "path: |"
+        }
+      ],
+      "limitations": "Bounded static review; absence of literal paths does not establish dynamic compatibility. No signed workflows executed; original signing inputs untouched."
     }
   ],
   "signing_contract": {
@@ -512,6 +889,48 @@
     },
     "signing_path_blob_preflight": "PASS_STATIC_ONLY",
     "original_records_retained": true,
+    "cutover": "HOLD"
+  },
+  "d05_partial_batch": {
+    "status": "PREPARED_PARTIAL_ONE_OF_THREE",
+    "writer": "OWNER_DIRECT_PREPARED",
+    "authority_head": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+    "previous_count": 17,
+    "prepared_count": 18,
+    "remaining_paths": [
+      ".github/workflows/p4_17_2_signed_canary.yml",
+      ".github/workflows/p4_18_0_signed_canary.yml"
+    ],
+    "runtime": "NOT_RUN",
+    "cutover": "HOLD"
+  },
+  "d05_batch18_20": {
+    "status": "BOUNDED_STATIC_COMPLETE_RUNTIME_HOLD",
+    "writer": "OWNER_DIRECT",
+    "authority_head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+    "prior_checkpoint": 7588403255,
+    "prepared_blob": "02f616dbc5e9b9d0213ce755dbc944ed1cfa244f",
+    "previous_count": 17,
+    "current_count": 20,
+    "prior_records_unchanged": true,
+    "signing_path_and_blob_unchanged": true,
+    "results": [
+      {
+        "path": ".github/workflows/p4_17_2_signed_canary.yml",
+        "sha": "245c9867f0012d7b735b042d71da6574750ba061",
+        "size": 12691,
+        "direct": [],
+        "edges": 19
+      },
+      {
+        "path": ".github/workflows/p4_18_0_signed_canary.yml",
+        "sha": "adc408d8f1d3623cb1f775853013329bb66d5e81",
+        "size": 10296,
+        "direct": [],
+        "edges": 25
+      }
+    ],
+    "runtime": "NOT_RUN",
     "cutover": "HOLD"
   }
 }
