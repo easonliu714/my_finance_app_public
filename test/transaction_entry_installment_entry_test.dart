@@ -49,6 +49,57 @@ void main() {
     expect(find.text('轉為信用卡分期'), findsOneWidget);
     expect(find.text('建立分期計畫'), findsOneWidget);
   });
+  // A reload opened from account details is bound to that account ID.
+  for (final scenario in ['missing', 'archived', 'renamed', 'replacement', 'valid']) {
+    testWidgets('reload destination $scenario preserves identity on save',
+        (tester) async {
+      final store = _FakeTransactionStore();
+      const bank = AccountRecord(id: 'bank', name: '銀行帳戶',
+          type: AccountType.bank, initialBalance: 1000, sortOrder: 10);
+      const wallet = AccountRecord(id: 'wallet', name: '原儲值卡',
+          type: AccountType.storedValue, initialBalance: 0, sortOrder: 20);
+      const other = AccountRecord(id: 'other', name: '其他儲值卡',
+          type: AccountType.eWallet, initialBalance: 0, sortOrder: 30);
+      final accounts = <AccountRecord>[
+        bank, other,
+        if (scenario == 'valid') wallet,
+        if (scenario == 'archived') wallet.copyWith(isArchived: true),
+        if (scenario == 'renamed') wallet.copyWith(name: '已改名儲值卡'),
+        if (scenario == 'replacement') wallet.copyWith(id: 'replacement'),
+      ];
+      await tester.binding.setSurfaceSize(const Size(430, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_testApp(
+        const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+          initialType: TransactionType.transfer,
+          fromAccountName: '銀行帳戶',
+          toAccountName: '原儲值卡',
+          requiredTopUpDestinationId: 'wallet',
+          amount: 50,
+        ))),
+        transactionStore: store,
+        installmentRepository: InMemoryCreditCardInstallmentRepository(),
+        accountStore: _FakeAccountStore(accounts),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('原儲值卡'), findsOneWidget);
+      expect(store.records, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      if (scenario == 'valid') {
+        expect(store.records, hasLength(1));
+        expect(store.records.single.fromAccountName, '銀行帳戶');
+        expect(store.records.single.toAccountName, '原儲值卡');
+        expect(store.records.single.amount, 50);
+      } else {
+        expect(store.records, isEmpty);
+        expect(find.byType(TransactionEntryPage), findsOneWidget);
+        expect(find.textContaining('儲值帳戶已變更或無效'), findsOneWidget);
+      }
+    });
+  }
+
   // Two distinct legal (name, suffix) pairs render the same ledger key.
   const collidingAccounts = [
     AccountRecord(id: 'literal', name: '銀行・1234',

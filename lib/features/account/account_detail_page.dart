@@ -359,6 +359,7 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage> {
       TransactionEntryPage.routeName,
       extra: TransactionEntrySeed(
         toAccountName: account.displayName,
+        requiredTopUpDestinationId: account.id,
         initialType: TransactionType.transfer,
       ),
     );

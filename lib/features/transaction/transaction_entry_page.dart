@@ -24,6 +24,7 @@ class TransactionEntrySeed {
     this.accountName,
     this.fromAccountName,
     this.toAccountName,
+    this.requiredTopUpDestinationId,
     this.amount,
     this.category,
     this.merchantName,
@@ -39,6 +40,8 @@ class TransactionEntrySeed {
   final String? accountName;
   final String? fromAccountName;
   final String? toAccountName;
+  // Account-detail reload must retain its original destination identity.
+  final String? requiredTopUpDestinationId;
   final double? amount;
   final String? category;
   final String? merchantName;
@@ -116,6 +119,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   final List<String> _tags = const ['日常', '工作', '家庭', '報銷', '旅遊'];
 
   bool get _isEditing => widget.initialRecord != null;
+  String? get _requiredTopUpDestinationId => widget.seed?.requiredTopUpDestinationId;
   bool get _requiresExplicitAccount =>
       widget.seed?.requireExplicitAccountSelection == true;
   bool get _requiresExplicitCategory =>
@@ -332,6 +336,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _selectType(TransactionType nextType) {
+    if (_requiredTopUpDestinationId != null && nextType != TransactionType.transfer) {
+      _showTopToast('儲值入口僅能建立轉帳，其他交易請重新新增');
+      return;
+    }
     setState(() {
       _selectedType = nextType;
       if (!_categoriesFor(nextType).contains(_selectedCategory)) _selectedCategory = _categoriesFor(nextType).first;
@@ -357,6 +365,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     // Invoice review handoffs must reach the ordinary explicit Save boundary;
     // the installment shortcut persists its source transaction before that.
     if (_stableSeedRecordId != null) return false;
+    if (_requiredTopUpDestinationId != null) return false;
     if (_selectedType != TransactionType.expense) return false;
     final rawAmount = double.tryParse(_amountText) ?? 0;
     if (_selectedCurrency.roundAmount(rawAmount.abs()) <= 0) return false;
@@ -458,7 +467,9 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     }
 
     final toSeed = _seededToAccountName;
-    if (!names.contains(_selectedToAccount)) {
+    // Keep a reload destination even when its account disappears. Never
+    // replace the intended target with another available account.
+    if (_requiredTopUpDestinationId == null && !names.contains(_selectedToAccount)) {
       _selectedToAccount = toSeed != null && names.contains(toSeed)
           ? toSeed
           : names.length > 1
@@ -472,7 +483,8 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     if (_selectedType == TransactionType.transfer &&
         _selectedFromAccount == _selectedToAccount &&
         names.length > 1) {
-      if (toSeed != null && names.contains(toSeed)) {
+      if (_requiredTopUpDestinationId != null ||
+          (toSeed != null && names.contains(toSeed))) {
         _selectedFromAccount = names.firstWhere(
           (name) => name != _selectedToAccount,
           orElse: () => names.first,
@@ -504,6 +516,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _selectTransferTo(String value, List<AccountRecord> accounts) {
+    if (_requiredTopUpDestinationId != null && value != _seededToAccountName) {
+      _showTopToast('儲值目的帳戶已指定，請返回重新選擇帳戶');
+      return;
+    }
     setState(() {
       _selectedToAccount = value;
       _applyTransferCurrency(accounts);
@@ -511,6 +527,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _swapTransferAccounts(List<AccountRecord> accounts) {
+    if (_requiredTopUpDestinationId != null) {
+      _showTopToast('儲值目的帳戶不可交換，請返回重新選擇帳戶');
+      return;
+    }
     setState(() {
       final oldFrom = _selectedFromAccount;
       _selectedFromAccount = _selectedToAccount;
@@ -935,6 +955,26 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       includeArchived: true,
     );
     if (!mounted) throw StateError('交易頁面已關閉，未保存');
+    // Re-read the actual account identity before any provider write. A
+    // same-name replacement, archived or renamed wallet is not consent.
+    final destinationId = _requiredTopUpDestinationId;
+    if (destinationId != null) {
+      final targets = accounts.where((account) =>
+          account.id == destinationId &&
+          !account.isArchived &&
+          (account.type == AccountType.storedValue ||
+           account.type == AccountType.eWallet) &&
+          account.displayName == _seededToAccountName &&
+          account.displayName == record.toAccountName).toList();
+      final sources = accounts.where((account) =>
+          !account.isArchived &&
+          account.displayName == record.fromAccountName).toList();
+      if (record.type != TransactionType.transfer ||
+          targets.length != 1 || sources.length != 1 ||
+          sources.single.id == destinationId) {
+        throw StateError('儲值帳戶已變更或無效，請返回重新選擇帳戶');
+      }
+    }
     final selectedNames = <String>{
       record.accountName,
       if (record.fromAccountName != null) record.fromAccountName!,
