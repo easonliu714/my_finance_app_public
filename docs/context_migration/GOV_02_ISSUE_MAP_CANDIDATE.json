@@ -1636,12 +1636,12 @@
       "start_dependencies": [],
       "dependency_mapping": "PENDING_OR_NOT_APPLICABLE",
       "closure_conditions": "See exact issue body snapshot and canonical locator; full subgate DoD mapping pending",
-      "DoD_status": "PENDING",
+      "DoD_status": "NINE_ACCEPTANCE_CLAUSES_MAPPED_PRODUCT_HOLD",
       "closure": null,
       "source_evidence": {
         "comment": "https://github.com/easonliu714/my_finance_app_public/issues/29#issuecomment-5752685698"
       },
-      "HOLD": null,
+      "HOLD": "Voice explicit final Save, account stable identity, actual SQLite exactly-once, native privacy/permission/locale device acceptance remain HOLD; no accepted historical baseline revoked.",
       "responsibility": "Existing authorization; no reassignment",
       "NEVER_RERUN": "Issue #29 closure records verified current-main implementation; residual scope still needs crosswalk",
       "Archive": {
@@ -1654,7 +1654,268 @@
         ]
       },
       "issue_body_snapshot": "Created from owner requirements on 2026-08-21 after P4.19.4 real-device PASS.\n\n## Goal\nAdd a user-facing `語音輸入` accounting path that lets the user speak a natural-language transaction, converts speech to text, deterministically/AI-assisted parses it into an editable transaction draft, and requires explicit review before any formal accounting write.\n\nExample prompt shown in the UI:\n> 我在 OK 便利商店用一卡通支付 72 元，買了 1 杯大熱拿、一個花生吐司\n\nThe example is instructional only; users may speak equivalent natural wording.\n\n## UX\n- Add a clear `語音輸入` entry point alongside existing accounting input shortcuts without removing manual/photo/invoice flows.\n- Before recording, show 2–4 localized examples that teach useful sentence structure: merchant, payment account/method, total amount, optional item names and quantities.\n- Show live/finished transcript before parsing and allow text correction.\n- Parsing result opens an editable review/draft surface; it never writes a transaction immediately.\n- Unknown/ambiguous fields remain empty or review-required instead of being guessed.\n- The UI language and all prompts/errors follow the app locale; no hard-coded mixed-language production copy.\n\n## Parsing contract\nFor speech similar to the example, attempt to extract at least:\n- transaction type: expense by default only when the utterance clearly describes a purchase/payment;\n- merchant: `OK便利商店`;\n- payment account/method candidate: `一卡通` mapped only when an existing formal account/payment option matches;\n- total amount: `72`;\n- item list when stated: `大熱拿 × 1`, `花生吐司 × 1`;\n- date/time: current time may be proposed only when the utterance does not specify another date/time and the normal new-transaction default already uses now; never infer a historical time from unrelated wording;\n- category: may be suggested using existing merchant/item learning, but ambiguous classification remains editable/reviewable.\n\n## Architecture\nUse an explicit staged pipeline:\n\n```text\nmicrophone / OS speech recognizer\n  → transcript\n  → transcript review/correction\n  → structured parse candidate\n  → existing transaction draft/review boundary\n  → explicit Save\n  → one formal transaction\n```\n\nPreferred first implementation is local/platform speech-to-text where available. If a future network speech/LLM parser is introduced, it requires a separate privacy/consent contract and must not silently upload unrelated financial history.\n\nThe structured parser should be separable from microphone capture so the same parser can be unit-tested with text fixtures and may later support pasted natural-language input.\n\n## Safety / privacy\n- Microphone permission is requested only when the user invokes voice input.\n- Do not continuously listen in the background.\n- Raw audio is not retained by default.\n- Transcript is shown to the user before formal write.\n- Speech recognition/parsing cannot create merchants/accounts silently.\n- A parsed result creates at most a draft; formal transaction creation stays behind the existing explicit Save action.\n- No API key, audio bytes, transcript, or financial data is written to logs/evidence exports unless explicitly governed and redacted.\n- Recording cancellation or recognition failure creates zero formal transactions.\n\n## Localization / accessibility\n- Examples, recording state, errors, permission rationale and parse warnings follow app locale.\n- Provide text-entry fallback if microphone permission/service is unavailable.\n- Do not make voice input mandatory for any accounting workflow.\n\n## Acceptance gates\n- The example utterance parses to merchant `OK便利商店`, payment candidate `一卡通`, amount `72`, and two item candidates with quantity 1 when matching formal master data exists.\n- Missing merchant/payment/category remains editable and never auto-creates master rows.\n- Transcript can be corrected before/after parsing.\n- Cancel/retry is idempotent and creates no transaction.\n- Exactly one formal transaction is created only after explicit final Save.\n- Permission denied / speech service unavailable / offline state has a usable text fallback.\n- No background recording and no retained raw audio by default.\n- UI copy follows app locale.\n- Analyze + unit/widget tests + full CI + signed real-device microphone/permission/review gates pass before merge.",
-      "github_state_reason": null
+      "github_state_reason": null,
+      "dod_crosswalk": {
+        "status": "D04_STATIC_SEMANTIC_DAG_COMPLETE_PRODUCT_ACCEPTANCE_HOLD",
+        "authority_head": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "writer": "OWNER_DIRECT",
+        "source_locators": {
+          "page": {
+            "path": "lib/features/voice/voice_transaction_entry_page.dart",
+            "sha": "15ce2bc97535e194c0b3424c330e4b59dfa7c0c8",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                174,
+                174
+              ],
+              [
+                405,
+                436
+              ],
+              [
+                447,
+                495
+              ],
+              [
+                504,
+                585
+              ],
+              [
+                585,
+                678
+              ]
+            ]
+          },
+          "parser": {
+            "path": "lib/features/voice/voice_transaction_parser.dart",
+            "sha": "27a3e9f6ada10b828a76d4b4fa97cbfa89a97530",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                50,
+                83
+              ],
+              [
+                89,
+                123
+              ]
+            ]
+          },
+          "speech": {
+            "path": "lib/features/voice/voice_speech_recognition.dart",
+            "sha": "5cc8a2f7a4054b778954083a93272cf82f51650f",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                57,
+                110
+              ],
+              [
+                147,
+                174
+              ],
+              [
+                252,
+                252
+              ],
+              [
+                361,
+                361
+              ]
+            ]
+          },
+          "tests": {
+            "path": "test/p4_19_7_voice_transaction_test.dart",
+            "sha": "969f3e7d9cc5ba13cce322d2a251e9265840b07a",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                16,
+                82
+              ],
+              [
+                84,
+                147
+              ],
+              [
+                148,
+                241
+              ],
+              [
+                242,
+                307
+              ],
+              [
+                308,
+                342
+              ]
+            ]
+          },
+          "entry": {
+            "path": "lib/features/transaction/transaction_entry_page.dart",
+            "sha": "9d799fdfc0999096a312099970bd072315573fae",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                356,
+                395
+              ],
+              [
+                418,
+                487
+              ],
+              [
+                930,
+                1005
+              ]
+            ]
+          },
+          "provider": {
+            "path": "lib/features/transaction/transaction_providers.dart",
+            "sha": "92cbe79ac34731082117658e67b61347b274b815",
+            "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+            "lines": [
+              [
+                13,
+                13
+              ],
+              [
+                139,
+                147
+              ]
+            ]
+          }
+        },
+        "nodes": [
+          {
+            "id": "VOICE_CAPTURE_FALLBACK",
+            "state": "STATIC_MAPPED_EXISTING_TEST_SOURCE",
+            "clauses": [
+              6,
+              7,
+              8
+            ],
+            "source_keys": [
+              "page",
+              "speech"
+            ],
+            "test_keys": [
+              "tests"
+            ],
+            "depends_on": [],
+            "remaining": "Manual session start/stop/cancel, fallback messages and disposal traced; native permission/offline/no raw audio retention/locale matrix not proven on device."
+          },
+          {
+            "id": "PARSE_AND_REFERENCE_MATCH",
+            "state": "STATIC_MAPPED_EXISTING_TEST_SOURCE",
+            "clauses": [
+              1,
+              2
+            ],
+            "source_keys": [
+              "parser",
+              "page"
+            ],
+            "test_keys": [
+              "tests"
+            ],
+            "depends_on": [],
+            "remaining": "Deterministic parse and unique string matching fixtures; identical display names from different IDs can collapse in string matcher; master-row noncreation and category/locale residual."
+          },
+          {
+            "id": "REVIEW_AND_RECONFIRM",
+            "state": "STATIC_MAPPED_EXISTING_TEST_SOURCE",
+            "clauses": [
+              3,
+              4
+            ],
+            "source_keys": [
+              "page",
+              "speech"
+            ],
+            "test_keys": [
+              "tests"
+            ],
+            "depends_on": [
+              "VOICE_CAPTURE_FALLBACK",
+              "PARSE_AND_REFERENCE_MATCH"
+            ],
+            "remaining": "Edits invalidate review, cancellation/failure does not invoke posting in reviewed path. Retry/idempotency of formal writer still unproven."
+          },
+          {
+            "id": "FORMAL_SAVE_AND_IDENTITY",
+            "state": "STATIC_MAPPED_PRODUCT_HOLD",
+            "clauses": [
+              5
+            ],
+            "source_keys": [
+              "page",
+              "entry",
+              "provider"
+            ],
+            "test_keys": [
+              "tests"
+            ],
+            "depends_on": [
+              "REVIEW_AND_RECONFIRM"
+            ],
+            "remaining": "Voice hands accountName string to seed, no stableRecordId/explicit-account flag; widget test uses replacement route, not actual writer. Missing/stale seed fallback and installment shortcut can bypass final Save boundary; crosswalk before product changes, no demonstrated owner ledger incident. Existing Q11 name ambiguity guard not full stable identity."
+          },
+          {
+            "id": "RELEASE_DEVICE_PRIVACY",
+            "state": "STATIC_MAPPED_ACCEPTANCE_HOLD",
+            "clauses": [
+              9
+            ],
+            "source_keys": [
+              "page",
+              "speech",
+              "entry"
+            ],
+            "test_keys": [
+              "tests"
+            ],
+            "depends_on": [
+              "FORMAL_SAVE_AND_IDENTITY"
+            ],
+            "remaining": "Exact CI1574 aggregate success verified; no individual voice log revalidation this round, signed/device/mic permission/runtime privacy not verified. No merge or production grant."
+          }
+        ],
+        "edges": [
+          {
+            "from": "VOICE_CAPTURE_FALLBACK",
+            "to": "REVIEW_AND_RECONFIRM"
+          },
+          {
+            "from": "PARSE_AND_REFERENCE_MATCH",
+            "to": "REVIEW_AND_RECONFIRM"
+          },
+          {
+            "from": "REVIEW_AND_RECONFIRM",
+            "to": "FORMAL_SAVE_AND_IDENTITY"
+          },
+          {
+            "from": "FORMAL_SAVE_AND_IDENTITY",
+            "to": "RELEASE_DEVICE_PRIVACY"
+          }
+        ],
+        "validation": {
+          "clauses": 9,
+          "nodes": 5,
+          "acyclic": true,
+          "edge_endpoints_valid": true,
+          "source_tree_pins_match": true,
+          "aggregate_ci": "CI1574 success; individual voice logs not revalidated",
+          "runtime": "NOT_RUN",
+          "scope": "Bounded candidate semantic mapping only."
+        },
+        "scheduled_read_evidence": {
+          "run": "bd187de0-9350-832b-8956-2a04d66c1c5f",
+          "reported_partial": "voice source/test lines; no persistent patch",
+          "owner_independent_source_read": true
+        }
+      }
     },
     {
       "id": "issue29",
@@ -2600,6 +2861,10 @@
     "issue9_dod_clauses_mapped": 4,
     "issue9_dod_nodes": 4,
     "issue9_dod_edges": 3,
-    "issue9_dod_subset_acyclic": true
+    "issue9_dod_subset_acyclic": true,
+    "issue28_dod_clauses_mapped": 9,
+    "issue28_dod_nodes": 5,
+    "issue28_dod_edges": 4,
+    "issue28_dod_subset_acyclic": true
   }
 }
