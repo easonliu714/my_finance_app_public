@@ -1954,5 +1954,338 @@
     },
     "reader_runtime": "NOT_RUN",
     "cutover": false
+  },
+  "d17_reader_probe": {
+    "status": "BOUNDED_STATIC_POINTER_PROBE_PASS",
+    "parent": "aea0635ad4d5ba3f2ab7ae08e53aa97c2f32f079",
+    "original": {
+      "sha": "f07d906957330b99b11d7a1a0fe34265a11aad07",
+      "groups": 30
+    },
+    "continuation": {
+      "sha": "b2bf2806d0a4e543e47620b46f36903483552578",
+      "groups": 12
+    },
+    "unique_groups": 42,
+    "exact_nontruncated_trees": 20,
+    "exact_tree_blob_matches": 42,
+    "tree_batches": [
+      {
+        "refs": 10,
+        "groups": 22
+      },
+      {
+        "refs": 10,
+        "groups": 20
+      }
+    ],
+    "records": [
+      {
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "c3f4c2d56cda57e95d634e91e53bcc6ec04d3b02"
+      },
+      {
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "1b9de518a86b75677151c0240bbb0d47d7ea1975"
+      },
+      {
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/public_project_governance.md",
+        "blob": "6dd1224239ddec96bfa68a31d488c4e5f9b8b024"
+      },
+      {
+        "ref": "3bdd07ad769a1a4617cfeddbec605ad308ae5be8",
+        "path": "docs/public_release_signing_security.md",
+        "blob": "cf18cd2cc990480a440a7659bf042a1a93c5369e"
+      },
+      {
+        "ref": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+        "path": "docs/public_project_governance.md",
+        "blob": "dd9314913b7567b04036df1146b774d29e539ed6"
+      },
+      {
+        "ref": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+        "path": "docs/public_release_signing_security.md",
+        "blob": "9ad40b06762dbc5e9faca37fbc11da0fbdfcf6a9"
+      },
+      {
+        "ref": "5ab5c8a7487e61e03c7d60991b3d4cf252a70d56",
+        "path": "docs/issue_13_cloud500_pdf_diagnostic_lab.md",
+        "blob": "6aa811d35516c2bdebc29835b3590adcde65f75a"
+      },
+      {
+        "ref": "a8f1ad67671b93d9bbe52d5cf7599e2f308474b8",
+        "path": "docs/product_roadmap.md",
+        "blob": "a12c90e9976644d821b218cf76984333e0ac09d8"
+      },
+      {
+        "ref": "2fee26f15ed112b5b48d4d833cbde8e2593b0cd3",
+        "path": "docs/archive/PROJECT_COLLABORATION_INSTRUCTIONS_V1_1_2026-12-03.md",
+        "blob": "564afdf60a62b863478e8667b69ba4458310447f"
+      },
+      {
+        "ref": "2fee26f15ed112b5b48d4d833cbde8e2593b0cd3",
+        "path": "docs/archive/PRIMARY_WRITER_V1_3_2026-12-03.txt",
+        "blob": "527bb11536a40d1b14d69c5132fbc8d382fcbcbd"
+      },
+      {
+        "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "ab9a8f3e287403d424957ca5df8409d46c8298fc"
+      },
+      {
+        "ref": "34ad6e3f13509b321a96354fce7d1f045dd289c2",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "c4916dcfcc6778ee5cc55d304348bb7468619720"
+      },
+      {
+        "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "034576b8c364450cebbd1c317fe18553d8d17e4a"
+      },
+      {
+        "ref": "47a0e2b87fc34b1acdec5acf05ac064ea9bf6190",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "c4cc77a363bb3713d46f2fe173e6c71144de067a"
+      },
+      {
+        "ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "ef8e28b1c217268728358c1d2f3fc9a29c774b1d"
+      },
+      {
+        "ref": "5b741efc7f7e97b982ccb72ee58b335c1469ad2d",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "acf39cf9b145efdcda204ee7f3a5bc4ac97481ac"
+      },
+      {
+        "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "9c700e80636f14939c083fc6f9bdcb6749ea960d"
+      },
+      {
+        "ref": "698e7b780f24442c32d1bba7805033f09e800279",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "ea9e1a1ceb5ec5f7eb701a61585c05632a7577dc"
+      },
+      {
+        "ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "a539e539b6f7a83e7b5f3e1fc54900ed181965f0"
+      },
+      {
+        "ref": "613af07f94931f5277866d099c4ec5e4172b078c",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "4020a9e5c4156fb91315c7a1c50bc6e1e9d9d6fb"
+      },
+      {
+        "ref": "846bb353c6abb0273204e61bb71380ebfa8aed53",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "a2bb17d20ba11915112669d2884a049a4e69f1e5"
+      },
+      {
+        "ref": "846bb353c6abb0273204e61bb71380ebfa8aed53",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "230738a1ac7e7e0af00290eb5996b4bc1cb78ada"
+      },
+      {
+        "ref": "525a2514326414775b16685da4525161f89e9cf6",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "bd9aa648372e16b50b768034b7f3bab4332b2a17"
+      },
+      {
+        "ref": "525a2514326414775b16685da4525161f89e9cf6",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "e3ea4d67a7dcae90332bf4b930570fbaf414dba1"
+      },
+      {
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "f39bf6b30bbcd3bef5b4721a9819ce68da205f5c"
+      },
+      {
+        "ref": "1ae09cf45da5d78c6fa028fe7a42ec0d1961bf43",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "371b62abaa9fbff9bc178bdd1c0b141cea69114a"
+      },
+      {
+        "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "74ed90cce605441318b15a87ab780d7cb4e785e2"
+      },
+      {
+        "ref": "9f4fbd7ff0ce2d12f8a29bac62118e000721ed5c",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "16b26730d92249b7256d252407fc0ba332426060"
+      },
+      {
+        "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "1c4df713b1dbae2d4fef12e1573acf43d969c588"
+      },
+      {
+        "ref": "6e6266e99a6e4cd4c3436025d450ee07a5846f72",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "ed3e921685b554065f1e9068d358616ca4e9dbe6"
+      },
+      {
+        "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "b93f72457c542706fc5deb908d0030532baad460"
+      },
+      {
+        "ref": "fdc1cdda61a44e6c5622fd377a7537b68139e47b",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "2a84d3bc9d8a03620bcea32fa64cc0246210c000"
+      },
+      {
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "bc13c94fcc5a351a38f53a07b87eab226586d8c1"
+      },
+      {
+        "ref": "9f5fb00c0ab962ed771b1d2567a4b15652753086",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "0c4abd6f411facd92c3f9bc475fb8e33bd8b0ee3"
+      },
+      {
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "ed4a95e8d0f334b8b41705c8a4138d73318bbd36"
+      },
+      {
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "1ed4b0baaca1c8c26aebb39f80dd94d2b7919f9d"
+      },
+      {
+        "ref": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "696a46abd086f5941e4702c8fd600ce52ccb222d"
+      },
+      {
+        "ref": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "18f2b164052a49f5074bd32eb1489bd8b65bf30e"
+      },
+      {
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "d1d6d64dda5245d18bdd6e14e2a7ff7ad8654fa1"
+      },
+      {
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "1507f094f9c8717d0d9874e5a00055cd773b4648"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "218ee7b89415db07892789a4ed09c5c4f61e29f5"
+      }
+    ],
+    "representative_heading_reads": [
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd",
+        "start": 11,
+        "end": 16,
+        "heading": "## CURRENT — 2026-12-12 Asia/Taipei | #28 Q18e reviewed voice draft identity; #50 CI148 independent APK verification; GOV02 D15",
+        "classification": "CURRENT_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd",
+        "start": 17,
+        "end": 26,
+        "heading": "## HISTORICAL — 2026-12-12 13:51 Asia/Taipei | #28 Q18d analyzer repair; #50 Lab APK identity gate; GOV02 D14",
+        "classification": "HISTORICAL_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd",
+        "start": 27,
+        "end": 36,
+        "heading": "## HISTORICAL — 2026-12-12 Asia/Taipei | #28 Q18d reviewed payment identity at transactional writer; GOV02 D13",
+        "classification": "HISTORICAL_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd",
+        "start": 37,
+        "end": 46,
+        "heading": "## HISTORICAL — 2026-12-11 Asia/Taipei | #28 Q18c reviewed payment account identity; GOV02 D12",
+        "classification": "HISTORICAL_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "218ee7b89415db07892789a4ed09c5c4f61e29f5",
+        "start": 1,
+        "end": 6,
+        "heading": "## CURRENT — 2026-12-12 Asia/Taipei | #28 Q18e reviewed voice draft identity; #50 CI148 independent APK verification; GOV02 D15",
+        "classification": "CURRENT_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "218ee7b89415db07892789a4ed09c5c4f61e29f5",
+        "start": 7,
+        "end": 16,
+        "heading": "## HISTORICAL — 2026-12-12 13:51 Asia/Taipei | #28 Q18d analyzer repair; #50 Lab APK identity gate; GOV02 D14",
+        "classification": "HISTORICAL_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "218ee7b89415db07892789a4ed09c5c4f61e29f5",
+        "start": 17,
+        "end": 26,
+        "heading": "## HISTORICAL — 2026-12-12 Asia/Taipei | #28 Q18d reviewed payment identity at transactional writer; GOV02 D13",
+        "classification": "HISTORICAL_LABEL"
+      },
+      {
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "218ee7b89415db07892789a4ed09c5c4f61e29f5",
+        "start": 27,
+        "end": 36,
+        "heading": "## HISTORICAL — 2026-12-11 Asia/Taipei | #28 Q18c reviewed payment account identity; GOV02 D12",
+        "classification": "HISTORICAL_LABEL"
+      }
+    ],
+    "negative_probes": [
+      {
+        "name": "wrong_ref",
+        "rejected": true
+      },
+      {
+        "name": "wrong_path",
+        "rejected": true
+      },
+      {
+        "name": "stale_blob",
+        "rejected": true
+      },
+      {
+        "name": "missing_blob",
+        "rejected": true
+      }
+    ],
+    "reader_runtime": "NOT_RUN",
+    "cutover": false,
+    "remaining": "Q18b/c/d missing canonical locator custody, Q18f successor custody and full runtime/semantic parity HOLD",
+    "writer": "OWNER_DIRECT"
   }
 }
