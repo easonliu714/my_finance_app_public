@@ -10,7 +10,7 @@ import 'transaction_store.dart';
 import 'transaction_type.dart';
 
 class AutoTopUpTransactionStore
-    implements TransactionStore, ReviewedPaymentTransactionStore {
+    implements ReviewedPaymentTransactionStore, ExactTransactionIdentityStore {
   AutoTopUpTransactionStore._()
       : _base = TransactionRepository.instance;
 
@@ -87,6 +87,10 @@ class AutoTopUpTransactionStore
   Future<void> deleteLoanRepaymentCluster(TransactionRecord record) {
     return _base.deleteLoanRepaymentCluster(record);
   }
+
+  @override
+  Future<bool> containsTransactionId(String id) =>
+      _base.containsTransactionId(id);
 
   @override
   Future<List<TransactionRecord>> listRecent({int limit = 50}) {

@@ -11,7 +11,7 @@ import 'transaction_ledger_refresh_signal.dart';
 import 'transaction_store.dart';
 import 'transaction_type.dart';
 
-class TransactionRepository implements TransactionStore {
+class TransactionRepository implements ExactTransactionIdentityStore {
   TransactionRepository._() : _databaseProvider = null;
 
   @visibleForTesting
@@ -241,6 +241,23 @@ class TransactionRepository implements TransactionStore {
         '利息支出',
       ],
     );
+  }
+
+  // Query the canonical primary key directly; no recent-row window or schema
+  // mutation is needed to check whether an already-confirmed ID exists.
+  @override
+  Future<bool> containsTransactionId(String id) async {
+    final normalized = id.trim();
+    if (normalized.isEmpty) return false;
+    final db = await database;
+    final rows = await db.query(
+      'transactions',
+      columns: const ['id'],
+      where: 'id = ?',
+      whereArgs: [normalized],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
   }
 
   @override

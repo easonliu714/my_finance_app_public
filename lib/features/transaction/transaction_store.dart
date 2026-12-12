@@ -19,3 +19,8 @@ abstract class ReviewedPaymentTransactionStore implements TransactionStore {
     required String expectedAccountId,
   });
 }
+
+/// Exact, bounded primary-key lookup for stores backed by the formal ledger.
+abstract class ExactTransactionIdentityStore implements TransactionStore {
+  Future<bool> containsTransactionId(String id);
+}

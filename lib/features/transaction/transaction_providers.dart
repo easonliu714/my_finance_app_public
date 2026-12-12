@@ -20,6 +20,12 @@ extension TransactionStoreIdentityLookup on TransactionStore {
   Future<bool> existsById(String id) async {
     final normalized = id.trim();
     if (normalized.isEmpty) return false;
+    final store = this;
+    if (store is ExactTransactionIdentityStore) {
+      return store.containsTransactionId(normalized);
+    }
+    // Legacy/in-memory implementations retain their existing test contract.
+    // The production store always implements exact primary-key lookup.
     final records = await listRecent(limit: 5000);
     return records.any((record) => record.id == normalized);
   }

@@ -9,6 +9,8 @@ import 'package:my_finance_app/features/account/wallet_top_up_recommendation.dar
 import 'package:my_finance_app/features/account/wallet_top_up_repository.dart';
 import 'package:my_finance_app/features/transaction/auto_top_up_transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_record.dart';
+import 'package:my_finance_app/features/transaction/transaction_providers.dart';
+import 'package:my_finance_app/features/transaction/transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_repository.dart';
 import 'package:my_finance_app/features/transaction/transaction_ledger_refresh_signal.dart';
 import 'package:my_finance_app/features/transaction/transaction_type.dart';
@@ -18,6 +20,35 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
+  });
+
+  test('exact seeded identity lookup finds rows outside recent 5000',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final TransactionStore store =
+        AutoTopUpTransactionStore.forTesting(repository);
+    final old = _expense(id: 'voice-old-fixture', amount: 72).copyWith(
+      occurredAt: DateTime.utc(2020, 1, 1),
+    );
+    await db.insert('transactions', old.toMap());
+    final batch = db.batch();
+    for (var i = 0; i < 5000; i++) {
+      batch.insert('transactions', _expense(id: 'new-$i', amount: 1).toMap());
+    }
+    await batch.commit(noResult: true);
+    expect((await store.listRecent(limit: 5000)).any((r) => r.id == old.id),
+        isFalse);
+    expect(await store.existsById(old.id), isTrue);
+    expect(await store.existsById('  ${old.id}  '), isTrue);
+    expect(await store.existsById('missing-fixture'), isFalse);
+    expect(await store.existsById('  '), isFalse);
+    expect(await repository.containsTransactionId(old.id), isTrue);
+    expect(await _count(db, 'transactions'), 5001);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect((await db.query('transactions', where: 'id = ?',
+        whereArgs: [old.id])).single['amount'], 72);
   });
 
   for (final archived in [false, true]) {
