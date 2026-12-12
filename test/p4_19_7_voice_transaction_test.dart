@@ -306,6 +306,40 @@ void main() {
     expect(capturedSeed!.note, contains('大熱拿 × 1'));
     expect(capturedSeed!.note, contains('花生吐司 × 1'));
     expect(capturedSeed!.note, isNot(contains(VoiceTransactionEntryPage.exampleTranscript)));
+    final stableId = capturedSeed!.stableRecordId;
+    expect(stableId, startsWith('voice-'));
+
+    // Returning from entry and editing/reconfirming the same parsed draft
+    // must not allocate a new formal transaction identity.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '70');
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+    expect(capturedSeed!.amount, 70);
+
+    // Explicitly starting a new parsed source may represent another real
+    // purchase, even when the same example text is reused.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.exampleKey));
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, startsWith('voice-'));
+    expect(capturedSeed!.stableRecordId, isNot(stableId));
   });
 
   testWidgets('post-confirm edit invalidates stale handoff authority', (tester) async {

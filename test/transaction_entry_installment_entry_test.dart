@@ -223,6 +223,45 @@ void main() {
     });
   }
 
+  testWidgets('reviewed stable draft replay does not invoke formal writer',
+      (tester) async {
+    final store = _FakeTransactionStore();
+    final existing = TransactionRecord(
+      id: 'voice-replay-fixture',
+      type: TransactionType.expense,
+      amount: 72,
+      category: '早餐',
+      occurredAt: DateTime(2026, 12, 12),
+      accountName: '現金',
+      memberName: '自己',
+      merchantName: '',
+      tagName: '',
+      note: '',
+    );
+    store.records.add(existing);
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+        accountName: '現金',
+        reviewedPaymentAccountId: 'cash',
+        stableRecordId: 'voice-replay-fixture',
+        amount: 70,
+        requireFinalSave: true,
+      ))),
+      transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(store.records, [existing]);
+    expect(store.reviewedAccountIds, isEmpty);
+    expect(find.textContaining('此草稿已建立交易'), findsOneWidget);
+    expect(find.byType(TransactionEntryPage), findsOneWidget);
+  });
+
   // A reload opened from account details is bound to that account ID.
   for (final scenario in ['missing', 'archived', 'renamed', 'replacement', 'valid']) {
     testWidgets('reload destination $scenario preserves identity on save',

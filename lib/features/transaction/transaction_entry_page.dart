@@ -1065,7 +1065,11 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       if (!wasExisting && stableRecordId != null) {
         final exists = await ref.read(transactionStoreProvider).existsById(stableRecordId);
         if (exists) {
-          if (mounted) _showTopToast('此發票已建立交易，未重複新增');
+          if (mounted) {
+            _showTopToast(_reviewedPaymentAccountId != null
+                ? '此草稿已建立交易，未重複新增'
+                : '此發票已建立交易，未重複新增');
+          }
           return;
         }
       }

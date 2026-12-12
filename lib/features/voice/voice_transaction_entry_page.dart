@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../account/account_record.dart';
 import '../account/account_repository.dart';
@@ -155,6 +156,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   bool _speechListening = false;
   bool _reviewConfirmed = false;
   bool _reviewNeedsReconfirm = false;
+  bool _handoffInProgress = false;
+  // One random identity per parsed draft; review edits/re-entry reuse it.
+  String? _draftRecordId;
   String _speechMessage = '可直接輸入文字；只有按下麥克風時才會啟動系統語音辨識。';
   String? _selectedCategory;
   String? _selectedMerchant;
@@ -435,7 +439,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: VoiceTransactionEntryPage.handoffKey,
-                    onPressed: _openTransactionEntry,
+                    onPressed: _handoffInProgress ? null : _openTransactionEntry,
                     icon: const Icon(Icons.edit_note_outlined),
                     label: const Text('帶入新增記帳'),
                   ),
@@ -632,6 +636,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   void _invalidateParsedState({bool setStateRequired = true}) {
     void change() {
       _candidate = null;
+      _draftRecordId = null;
       _amountController.clear();
       _selectedCategory = null;
       _selectedMerchant = null;
@@ -661,18 +666,22 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     if (_reviewFormKey.currentState?.validate() != true) return;
     if (!_accountIdsByLabel.containsKey(_selectedAccount)) return;
     setState(() {
+      _draftRecordId ??= 'voice-${const Uuid().v4()}';
       _reviewConfirmed = true;
       _reviewNeedsReconfirm = false;
     });
   }
 
-  void _openTransactionEntry() {
+  Future<void> _openTransactionEntry() async {
+    if (_handoffInProgress) return;
+    final draftRecordId = _draftRecordId;
     final candidate = _candidate;
     final amount = double.tryParse(_amountController.text.trim());
     final category = _selectedCategory?.trim() ?? '';
     final merchant = _selectedMerchant?.trim() ?? '';
     final account = _selectedAccount?.trim() ?? '';
-    if (!_reviewConfirmed ||
+    if (draftRecordId == null ||
+        !_reviewConfirmed ||
         _reviewNeedsReconfirm ||
         candidate == null ||
         candidate.intent != VoiceTransactionIntent.expense ||
@@ -686,19 +695,27 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
       return;
     }
 
-    context.pushNamed(
-      TransactionEntryPage.routeName,
-      extra: TransactionEntrySeed(
-        initialType: TransactionType.expense,
-        requireFinalSave: true,
-        accountName: account,
-        reviewedPaymentAccountId: _accountIdsByLabel[account],
-        amount: amount,
-        category: category,
-        merchantName: merchant,
-        note: _buildSafeNote(candidate),
-      ),
-    );
+    // Reuse the existing transaction entry stable-ID guard. Do not derive
+    // identity from transcript content or create a new ID on each handoff.
+    setState(() => _handoffInProgress = true);
+    try {
+      await context.pushNamed<void>(
+        TransactionEntryPage.routeName,
+        extra: TransactionEntrySeed(
+          initialType: TransactionType.expense,
+          requireFinalSave: true,
+          stableRecordId: draftRecordId,
+          accountName: account,
+          reviewedPaymentAccountId: _accountIdsByLabel[account],
+          amount: amount,
+          category: category,
+          merchantName: merchant,
+          note: _buildSafeNote(candidate),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _handoffInProgress = false);
+    }
   }
 
   String _merchantHelperText(VoiceTransactionParseCandidate candidate) {
