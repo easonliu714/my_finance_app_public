@@ -182,7 +182,7 @@ void main() {
           where: 'id = ?', whereArgs: [_wallet.id]);
       final events = await db.query('account_events');
       await expectLater(
-        AutoTopUpTransactionStore.forTesting(db).insertReviewedExpense(
+        AutoTopUpTransactionStore.forTesting(TransactionRepository.forTesting(db)).insertReviewedExpense(
           source, expectedAccountId: _wallet.id,
         ),
         throwsA(isA<StateError>().having(
@@ -201,7 +201,7 @@ void main() {
     addTearDown(db.close);
     await _saveFixedProfile(db);
     final source = _expense(id: 'reviewed-valid', amount: 50);
-    await AutoTopUpTransactionStore.forTesting(db).insertReviewedExpense(
+    await AutoTopUpTransactionStore.forTesting(TransactionRepository.forTesting(db)).insertReviewedExpense(
       source, expectedAccountId: _wallet.id,
     );
     final rows = await db.query('transactions');

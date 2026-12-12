@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
-import '../../database/production_database_coordinator.dart';
 import '../account/account_record.dart';
 import '../account/stored_value_auto_top_up_service.dart';
 import '../account/wallet_top_up_execution.dart';
@@ -13,22 +12,19 @@ import 'transaction_type.dart';
 class AutoTopUpTransactionStore
     implements TransactionStore, ReviewedPaymentTransactionStore {
   AutoTopUpTransactionStore._()
-      : _databaseOverride = null,
-        _base = TransactionRepository.instance;
+      : _base = TransactionRepository.instance;
 
   @visibleForTesting
-  AutoTopUpTransactionStore.forTesting(Database database)
-      : _databaseOverride = database,
-        _base = TransactionRepository.forTesting(database);
+  // The test caller creates the repository. Both routes share its DB.
+  AutoTopUpTransactionStore.forTesting(TransactionRepository repository)
+      : _base = repository;
 
   static final AutoTopUpTransactionStore instance =
       AutoTopUpTransactionStore._();
 
-  final Database? _databaseOverride;
   final TransactionRepository _base;
 
-  Future<Database> get _database async =>
-      _databaseOverride ?? await ProductionDatabaseCoordinator.instance.database;
+  Future<Database> get _database => _base.database;
 
   @override
   Future<void> insert(TransactionRecord record) async {
