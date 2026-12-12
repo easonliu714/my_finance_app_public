@@ -282,7 +282,8 @@ jobs:
           "$AAPT" dump badging "$APK" > issue13-cloud500-diag-badging.txt
           python3 tool/issue13_lab_permission_gate.py \
             issue13-cloud500-diag-permissions.txt \
-            issue13-cloud500-diag-badging.txt
+            issue13-cloud500-diag-badging.txt \
+            "$APK" "$LAB_BUILD_NUMBER" "0.4.${GITHUB_RUN_NUMBER}"
 
       - name: Verify stable Lab signer
         shell: bash
@@ -310,7 +311,9 @@ jobs:
             echo "LAB_VERSION_NAME=0.4.${GITHUB_RUN_NUMBER}"
             echo "LAB_VERSION_CODE=${LAB_BUILD_NUMBER}"
             echo "LAB_SIGNER_SHA256=51c7fc93ef3d2a04bcd993e6e716b37949efdb74be9af7f48689cfc7ff5c3c53"
-            echo "LAB_OVERWRITE_UPDATE_READY=TRUE"
+            echo "LAB_ACTUAL_APK_PACKAGE_VERSION_GATE=PASS"
+            echo "LAB_APK_ZIP_CRC_GATE=PASS"
+            echo "LAB_OVERWRITE_UPDATE_READY=HOLD_DEVICE_REQUIRED"
             echo "TARGET_PERIOD=115-07-08"
             echo "EXPECTED_PDF_BYTES=135200798"
             echo "EXPECTED_PDF_SHA256=f50d0dcebc7497c51ce2eea9da9525232e638fdc4103decc6a8e0a1c1dac5571"
