@@ -1,6 +1,6 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
-import '../../database/production_database_coordinator.dart';
 import '../account/account_record.dart';
 import '../account/stored_value_auto_top_up_service.dart';
 import '../account/wallet_top_up_execution.dart';
@@ -9,25 +9,61 @@ import 'transaction_repository.dart';
 import 'transaction_store.dart';
 import 'transaction_type.dart';
 
-class AutoTopUpTransactionStore implements TransactionStore {
-  AutoTopUpTransactionStore._();
+class AutoTopUpTransactionStore
+    implements ReviewedPaymentTransactionStore, ExactTransactionIdentityStore {
+  AutoTopUpTransactionStore._()
+      : _base = TransactionRepository.instance;
+
+  @visibleForTesting
+  // The test caller creates the repository. Both routes share its DB.
+  AutoTopUpTransactionStore.forTesting(TransactionRepository repository)
+      : _base = repository;
 
   static final AutoTopUpTransactionStore instance =
       AutoTopUpTransactionStore._();
 
-  final TransactionRepository _base = TransactionRepository.instance;
+  final TransactionRepository _base;
 
-  Future<Database> get _database =>
-      ProductionDatabaseCoordinator.instance.database;
+  Future<Database> get _database => _base.database;
 
   @override
   Future<void> insert(TransactionRecord record) async {
     final db = await _database;
-    if (await _isDebitCardExpense(db, record)) {
-      await _base.insert(record);
+    final debitCard = await _findDebitCardExpenseAccount(db, record);
+    if (debitCard != null) {
+      await _base.insertDebitCardExpense(
+        record, expectedAccountId: debitCard.id,
+      );
       return;
     }
     await StoredValueAutoTopUpService(db).insertSourceTransaction(record);
+  }
+
+  @override
+  Future<void> insertReviewedExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) async {
+    if (record.type != TransactionType.expense ||
+        expectedAccountId.trim().isEmpty) {
+      throw StateError('草稿付款帳戶身分已變更，未保存交易');
+    }
+    final db = await _database;
+    final debitCard = await _findDebitCardExpenseAccount(db, record);
+    if (debitCard != null) {
+      // Preserve the reviewed identity through the existing debit route;
+      // both the repository and authorization service recheck it.
+      if (debitCard.id != expectedAccountId) {
+        throw StateError('草稿付款帳戶身分已變更，未保存交易');
+      }
+      await _base.insertDebitCardExpense(
+        record, expectedAccountId: expectedAccountId,
+      );
+      return;
+    }
+    await StoredValueAutoTopUpService(db).insertSourceTransaction(
+      record, expectedPaymentAccountId: expectedAccountId,
+    );
   }
 
   @override
@@ -51,6 +87,10 @@ class AutoTopUpTransactionStore implements TransactionStore {
   Future<void> deleteLoanRepaymentCluster(TransactionRecord record) {
     return _base.deleteLoanRepaymentCluster(record);
   }
+
+  @override
+  Future<bool> containsTransactionId(String id) =>
+      _base.containsTransactionId(id);
 
   @override
   Future<List<TransactionRecord>> listRecent({int limit = 50}) {
@@ -86,13 +126,13 @@ class AutoTopUpTransactionStore implements TransactionStore {
     }
   }
 
-  Future<bool> _isDebitCardExpense(
+  Future<AccountRecord?> _findDebitCardExpenseAccount(
     DatabaseExecutor db,
     TransactionRecord record,
   ) async {
     if (record.type != TransactionType.expense ||
         !await _tableExists(db, 'accounts')) {
-      return false;
+      return null;
     }
     final rows = await db.query(
       'accounts',
@@ -101,9 +141,9 @@ class AutoTopUpTransactionStore implements TransactionStore {
     );
     for (final row in rows) {
       final account = AccountRecord.fromMap(row);
-      if (account.displayName == record.accountName.trim()) return true;
+      if (account.displayName == record.accountName.trim()) return account;
     }
-    return false;
+    return null;
   }
 
   Future<bool> _tableExists(

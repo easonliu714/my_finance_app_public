@@ -20,6 +20,12 @@ extension TransactionStoreIdentityLookup on TransactionStore {
   Future<bool> existsById(String id) async {
     final normalized = id.trim();
     if (normalized.isEmpty) return false;
+    final store = this;
+    if (store is ExactTransactionIdentityStore) {
+      return store.containsTransactionId(normalized);
+    }
+    // Legacy/in-memory implementations retain their existing test contract.
+    // The production store always implements exact primary-key lookup.
     final records = await listRecent(limit: 5000);
     return records.any((record) => record.id == normalized);
   }
@@ -119,7 +125,9 @@ class TransactionLedgerController
     state = const AsyncValue.loading();
     try {
       final now = DateTime.now();
-      final records = await _store.listRecent();
+      // Dashboard and report are ledger views, not a 50-row recent-items preview.
+      // limit <= 0 is the repository contract for an unbounded ledger read.
+      final records = await _store.listRecent(limit: 0);
       final income = await _store.monthlyIncome(now);
       final expense = await _store.monthlyExpense(now);
       state = AsyncValue.data(
@@ -136,6 +144,21 @@ class TransactionLedgerController
 
   Future<void> add(TransactionRecord record) async {
     await _store.insert(record);
+    await load();
+  }
+
+  Future<void> addReviewedExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) async {
+    final store = _store;
+    if (store is! ReviewedPaymentTransactionStore) {
+      throw StateError('交易儲存不支援草稿帳戶身分驗證，未保存');
+    }
+    await store.insertReviewedExpense(
+      record,
+      expectedAccountId: expectedAccountId,
+    );
     await load();
   }
 

@@ -10,3 +10,17 @@ abstract class TransactionStore {
   Future<double> monthlyIncome(DateTime month);
   Future<double> monthlyExpense(DateTime month);
 }
+
+/// Capability for reviewed expense inserts: the expected payment identity must
+/// reach the actual transactional writer, never a name-only fallback.
+abstract class ReviewedPaymentTransactionStore implements TransactionStore {
+  Future<void> insertReviewedExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  });
+}
+
+/// Exact, bounded primary-key lookup for stores backed by the formal ledger.
+abstract class ExactTransactionIdentityStore implements TransactionStore {
+  Future<bool> containsTransactionId(String id);
+}

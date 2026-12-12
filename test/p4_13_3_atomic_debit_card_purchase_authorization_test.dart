@@ -103,6 +103,59 @@ void main() {
     expect(await _count(db, 'debit_card_authorization_audits'), 0);
   });
 
+  // Two distinct (name, suffix) pairs can render the same ledger label.
+  // Include archived rows because their historical transactions remain visible.
+  for (final target in ['bank-1', 'debit-1']) {
+    for (final archived in [false, true]) {
+      test('ambiguous $target label (archived=$archived) writes no rows',
+          () async {
+        final db = await _openAuthorizationDatabase(bankBalance: 1000);
+        addTearDown(db.close);
+        final original = AccountRecord.fromMap(
+          (await db.query('accounts', where: 'id = ?', whereArgs: [target]))
+              .single,
+        );
+        final composed = original.copyWith(suffix: '1234');
+        await db.update('accounts', composed.toMap(),
+            where: 'id = ?', whereArgs: [target]);
+        await db.insert('accounts', AccountRecord(
+          id: 'collision',
+          name: composed.displayName,
+          type: AccountType.cash,
+          initialBalance: 0,
+          sortOrder: 99,
+          isArchived: archived,
+        ).toMap());
+        final baseRequest = _request(amount: 100);
+        final request = DebitCardPurchaseAuthorizationRequest(
+          requestId: baseRequest.requestId,
+          settlementId: baseRequest.settlementId,
+          debitCardAccountId: baseRequest.debitCardAccountId,
+          requestedAt: baseRequest.requestedAt,
+          transaction: target == 'debit-1'
+              ? baseRequest.transaction.copyWith(accountName: composed.displayName)
+              : baseRequest.transaction,
+        );
+        final before = await db.query('account_events');
+        final service = DebitCardPurchaseAuthorizationService(
+          databaseProvider: () async => db,
+        );
+        await expectLater(
+          service.authorize(request),
+          throwsA(isA<DebitCardPurchaseAuthorizationException>()
+              .having((e) => e.code, 'code',
+                  DebitCardPurchaseAuthorizationErrorCode.invalidRequest)
+              .having((e) => e.message, 'message',
+                  contains('Account display name is ambiguous'))),
+        );
+        expect(await _count(db, 'transactions'), 0);
+        expect(await _count(db, 'debit_card_settlements'), 0);
+        expect(await _count(db, 'debit_card_authorization_audits'), 0);
+        expect(await db.query('account_events'), before);
+      });
+    }
+  }
+
   test('failure after transaction insert rolls back every success row', () async {
     final db = await _openAuthorizationDatabase(bankBalance: 1000);
     addTearDown(db.close);

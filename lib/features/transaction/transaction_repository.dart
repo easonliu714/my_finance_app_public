@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
 import '../../database/production_database_coordinator.dart';
@@ -6,11 +7,18 @@ import 'debit_card_purchase_authorization.dart';
 import 'debit_card_purchase_authorization_service.dart';
 import 'debit_card_settlement_confirmation.dart';
 import 'transaction_record.dart';
+import 'transaction_ledger_refresh_signal.dart';
 import 'transaction_store.dart';
 import 'transaction_type.dart';
 
-class TransactionRepository implements TransactionStore {
-  TransactionRepository._();
+class TransactionRepository implements ExactTransactionIdentityStore {
+  TransactionRepository._() : _databaseProvider = null;
+
+  @visibleForTesting
+  TransactionRepository.forTesting(Database database)
+      : _databaseProvider = (() async => database);
+
+  final Future<Database> Function()? _databaseProvider;
 
   static final TransactionRepository instance = TransactionRepository._();
 
@@ -19,6 +27,7 @@ class TransactionRepository implements TransactionStore {
   /// This repository must not independently create, version, or upgrade
   /// `my_finance_app.db`.
   Future<Database> get database =>
+      _databaseProvider?.call() ??
       ProductionDatabaseCoordinator.instance.database;
 
   Future<void> _ensureTransactionCurrencyColumns(Database db) async {
@@ -56,12 +65,41 @@ class TransactionRepository implements TransactionStore {
   }
 
   @override
-  Future<void> insert(TransactionRecord record) async {
+  Future<void> insert(TransactionRecord record) => _insert(record);
+
+  // The adapter has already selected a debit-card identity. Never silently
+  // fall back to an ordinary write if that routing decision becomes stale.
+  Future<void> insertDebitCardExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) => _insert(record, expectedDebitAccountId: expectedAccountId);
+
+  Future<void> _insert(
+    TransactionRecord record, {
+    String? expectedDebitAccountId,
+  }) async {
     final db = await database;
     await _ensureTransactionCurrencyColumns(db);
     await _ensureRepaymentGroupColumn(db);
 
-    final debitCard = await _findDebitCardExpenseAccount(db, record);
+    // Resolve routing and perform any ordinary insert in one SQLite snapshot.
+    // Debit authorization owns its own transaction (including replay); never
+    // invoke it while holding this transaction.
+    final debitCard = await db.transaction<AccountRecord?>((txn) async {
+      final candidate = await _findDebitCardExpenseAccount(txn, record);
+      if (expectedDebitAccountId != null &&
+          candidate?.id != expectedDebitAccountId) {
+        throw StateError('簽帳金融卡帳戶識別已變更，未保存交易');
+      }
+      if (candidate != null) return candidate;
+      await _requireUnambiguousTransactionLabels(txn, record);
+      await txn.insert(
+        'transactions',
+        record.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      return null;
+    });
     if (debitCard != null) {
       final service = DebitCardPurchaseAuthorizationService(
         databaseProvider: () async => db,
@@ -75,14 +113,7 @@ class TransactionRepository implements TransactionStore {
           requestedAt: DateTime.now().toUtc(),
         ),
       );
-      return;
     }
-
-    await db.insert(
-      'transactions',
-      record.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
   }
 
   @override
@@ -90,20 +121,61 @@ class TransactionRepository implements TransactionStore {
     final db = await database;
     await _ensureTransactionCurrencyColumns(db);
     await _ensureRepaymentGroupColumn(db);
-    await _requireMutableTransaction(db, record.id);
-    await db.update(
-      'transactions',
-      record.toMap(),
-      where: 'id = ?',
-      whereArgs: [record.id],
-    );
+    // Keep immutability and the identity check atomic with the actual update.
+    Future<int> updateRecord() => db.transaction((txn) async {
+      await _requireMutableTransaction(txn, record.id);
+      await _requireUnambiguousTransactionLabels(txn, record);
+      return txn.update(
+        'transactions',
+        record.toMap(),
+        where: 'id = ?',
+        whereArgs: [record.id],
+      );
+    });
+    if (record.id.startsWith('invoice-award-income:')) {
+      await TransactionLedgerRefreshSignal.instance
+          .withConsentInvalidatingMutation(updateRecord);
+    } else {
+      await updateRecord();
+    }
+  }
+
+  Future<void> _requireUnambiguousTransactionLabels(
+    DatabaseExecutor db,
+    TransactionRecord record,
+  ) async {
+    // Match existing name-based ledger semantics, including archived accounts
+    // and both exact/trimmed labels. Preserve historical unmatched labels.
+    if (!await _tableExists(db, 'accounts')) return;
+    final accounts = (await db.query('accounts'))
+        .map(AccountRecord.fromMap)
+        .toList(growable: false);
+    final labels = <String>{
+      record.accountName,
+      if (record.fromAccountName != null) record.fromAccountName!,
+      if (record.toAccountName != null) record.toAccountName!,
+    };
+    for (final label in labels) {
+      if (accounts.where((account) =>
+          account.displayName == label ||
+          account.displayName == label.trim()).length > 1) {
+        throw StateError('帳戶名稱識別不唯一：$label，未保存交易');
+      }
+    }
   }
 
   @override
   Future<void> deleteById(String id) async {
     final db = await database;
     await _requireMutableTransaction(db, id);
-    await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+    Future<int> deleteRecord() =>
+        db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+    if (id.startsWith('invoice-award-income:')) {
+      await TransactionLedgerRefreshSignal.instance
+          .withConsentInvalidatingMutation(deleteRecord);
+    } else {
+      await deleteRecord();
+    }
   }
 
   @override
@@ -171,6 +243,23 @@ class TransactionRepository implements TransactionStore {
     );
   }
 
+  // Query the canonical primary key directly; no recent-row window or schema
+  // mutation is needed to check whether an already-confirmed ID exists.
+  @override
+  Future<bool> containsTransactionId(String id) async {
+    final normalized = id.trim();
+    if (normalized.isEmpty) return false;
+    final db = await database;
+    final rows = await db.query(
+      'transactions',
+      columns: const ['id'],
+      where: 'id = ?',
+      whereArgs: [normalized],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
   @override
   Future<List<TransactionRecord>> listRecent({int limit = 50}) async {
     final db = await database;
@@ -179,7 +268,7 @@ class TransactionRepository implements TransactionStore {
     final rows = await db.query(
       'transactions',
       orderBy: 'occurred_at DESC, created_at DESC',
-      limit: limit,
+      limit: limit > 0 ? limit : null,
     );
     return rows.map(TransactionRecord.fromMap).toList();
   }

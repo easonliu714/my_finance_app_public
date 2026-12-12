@@ -48,6 +48,8 @@ void main() {
     expect(provider, contains('AutoTopUpTransactionStore.instance'));
     expect(manualInvoice, contains('AutoTopUpTransactionStore.instance'));
     expect(adapter, contains('StoredValueAutoTopUpService'));
+    expect(adapter, contains('_base.insertDebitCardExpense('));
+    expect(adapter, contains('expectedAccountId: debitCard.id'));
     expect(adapter, contains('WalletTopUpExecutionMutationBlocked'));
   });
 

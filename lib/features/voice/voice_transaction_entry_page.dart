@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
+import '../account/account_record.dart';
 import '../account/account_repository.dart';
 import '../category/expense_category_repository.dart';
 import '../category/expense_category_schema.dart';
@@ -20,6 +22,7 @@ class VoiceTransactionEntryPage extends StatefulWidget {
     this.categoryOptionsOverride,
     this.merchantOptionsOverride,
     this.accountOptionsOverride,
+    this.accountRecordsOverride,
   });
 
   static const String routeName = 'voice-transaction-entry';
@@ -134,6 +137,7 @@ class VoiceTransactionEntryPage extends StatefulWidget {
   final List<String>? categoryOptionsOverride;
   final List<String>? merchantOptionsOverride;
   final List<String>? accountOptionsOverride;
+  final List<AccountRecord>? accountRecordsOverride;
 
   @override
   State<VoiceTransactionEntryPage> createState() =>
@@ -152,6 +156,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   bool _speechListening = false;
   bool _reviewConfirmed = false;
   bool _reviewNeedsReconfirm = false;
+  bool _handoffInProgress = false;
+  // One random identity per parsed draft; review edits/re-entry reuse it.
+  String? _draftRecordId;
   String _speechMessage = '可直接輸入文字；只有按下麥克風時才會啟動系統語音辨識。';
   String? _selectedCategory;
   String? _selectedMerchant;
@@ -159,6 +166,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   List<String> _categoryOptions = const <String>[];
   List<String> _merchantOptions = const <String>['不使用商家'];
   List<String> _accountOptions = const <String>[];
+  Map<String, String> _accountIdsByLabel = const <String, String>{};
 
   @override
   void initState() {
@@ -431,7 +439,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: VoiceTransactionEntryPage.handoffKey,
-                    onPressed: _openTransactionEntry,
+                    onPressed: _handoffInProgress ? null : _openTransactionEntry,
                     icon: const Icon(Icons.edit_note_outlined),
                     label: const Text('帶入新增記帳'),
                   ),
@@ -447,7 +455,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   Future<void> _loadReferenceData() async {
     if (widget.categoryOptionsOverride != null ||
         widget.merchantOptionsOverride != null ||
-        widget.accountOptionsOverride != null) {
+        widget.accountOptionsOverride != null ||
+        widget.accountRecordsOverride != null) {
       setState(() {
         _categoryOptions = _normalize(
           widget.categoryOptionsOverride ?? canonicalDefaultExpenseCategories,
@@ -456,7 +465,10 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           '不使用商家',
           ...?widget.merchantOptionsOverride,
         ]);
-        _accountOptions = _normalize(widget.accountOptionsOverride ?? const <String>[]);
+        _setAccountReferences(widget.accountRecordsOverride ?? const <AccountRecord>[]);
+        if (widget.accountRecordsOverride == null) {
+          _accountOptions = _normalize(widget.accountOptionsOverride ?? const <String>[]);
+        }
       });
       return;
     }
@@ -476,9 +488,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           '不使用商家',
           ...merchants.map((item) => item.displayName),
         ]);
-        _accountOptions = _normalize(
-          accounts.where((item) => !item.isArchived).map((item) => item.displayName),
-        );
+        _setAccountReferences(accounts);
       });
     } catch (_) {
       if (!mounted) return;
@@ -486,11 +496,26 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         _categoryOptions = _normalize(canonicalDefaultExpenseCategories);
         _merchantOptions = const <String>['不使用商家'];
         _accountOptions = const <String>[];
+        _accountIdsByLabel = const <String, String>{};
         _speechMessage = '正式資料讀取失敗；帳戶保持空白，因此目前不能確認交易草稿。';
       });
     } finally {
       if (mounted) setState(() => _referenceDataBusy = false);
     }
+  }
+
+  // A display label is not an identity. Exclude ambiguous active labels
+  // instead of silently choosing one of the matching accounts.
+  void _setAccountReferences(List<AccountRecord> accounts) {
+    final grouped = <String, List<AccountRecord>>{};
+    for (final account in accounts.where((item) => !item.isArchived)) {
+      grouped.putIfAbsent(account.displayName, () => <AccountRecord>[]).add(account);
+    }
+    _accountIdsByLabel = {
+      for (final entry in grouped.entries)
+        if (entry.value.length == 1) entry.key: entry.value.single.id,
+    };
+    _accountOptions = _normalize(_accountIdsByLabel.keys);
   }
 
   void _applyExample() {
@@ -611,6 +636,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   void _invalidateParsedState({bool setStateRequired = true}) {
     void change() {
       _candidate = null;
+      _draftRecordId = null;
       _amountController.clear();
       _selectedCategory = null;
       _selectedMerchant = null;
@@ -638,19 +664,24 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     final candidate = _candidate;
     if (candidate == null || candidate.intent != VoiceTransactionIntent.expense) return;
     if (_reviewFormKey.currentState?.validate() != true) return;
+    if (!_accountIdsByLabel.containsKey(_selectedAccount)) return;
     setState(() {
+      _draftRecordId ??= 'voice-${const Uuid().v4()}';
       _reviewConfirmed = true;
       _reviewNeedsReconfirm = false;
     });
   }
 
-  void _openTransactionEntry() {
+  Future<void> _openTransactionEntry() async {
+    if (_handoffInProgress) return;
+    final draftRecordId = _draftRecordId;
     final candidate = _candidate;
     final amount = double.tryParse(_amountController.text.trim());
     final category = _selectedCategory?.trim() ?? '';
     final merchant = _selectedMerchant?.trim() ?? '';
     final account = _selectedAccount?.trim() ?? '';
-    if (!_reviewConfirmed ||
+    if (draftRecordId == null ||
+        !_reviewConfirmed ||
         _reviewNeedsReconfirm ||
         candidate == null ||
         candidate.intent != VoiceTransactionIntent.expense ||
@@ -659,21 +690,32 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         amount <= 0 ||
         category.isEmpty ||
         merchant.isEmpty ||
-        account.isEmpty) {
+        account.isEmpty ||
+        !_accountIdsByLabel.containsKey(account)) {
       return;
     }
 
-    context.pushNamed(
-      TransactionEntryPage.routeName,
-      extra: TransactionEntrySeed(
-        initialType: TransactionType.expense,
-        accountName: account,
-        amount: amount,
-        category: category,
-        merchantName: merchant,
-        note: _buildSafeNote(candidate),
-      ),
-    );
+    // Reuse the existing transaction entry stable-ID guard. Do not derive
+    // identity from transcript content or create a new ID on each handoff.
+    setState(() => _handoffInProgress = true);
+    try {
+      await context.pushNamed<void>(
+        TransactionEntryPage.routeName,
+        extra: TransactionEntrySeed(
+          initialType: TransactionType.expense,
+          requireFinalSave: true,
+          stableRecordId: draftRecordId,
+          accountName: account,
+          reviewedPaymentAccountId: _accountIdsByLabel[account],
+          amount: amount,
+          category: category,
+          merchantName: merchant,
+          note: _buildSafeNote(candidate),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _handoffInProgress = false);
+    }
   }
 
   String _merchantHelperText(VoiceTransactionParseCandidate candidate) {

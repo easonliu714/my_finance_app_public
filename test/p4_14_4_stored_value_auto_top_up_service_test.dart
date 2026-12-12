@@ -7,7 +7,12 @@ import 'package:my_finance_app/features/account/wallet_top_up_execution.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_persistence.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_recommendation.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_repository.dart';
+import 'package:my_finance_app/features/transaction/auto_top_up_transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_record.dart';
+import 'package:my_finance_app/features/transaction/transaction_providers.dart';
+import 'package:my_finance_app/features/transaction/transaction_store.dart';
+import 'package:my_finance_app/features/transaction/transaction_repository.dart';
+import 'package:my_finance_app/features/transaction/transaction_ledger_refresh_signal.dart';
 import 'package:my_finance_app/features/transaction/transaction_type.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -15,6 +20,226 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
+  });
+
+  test('exact seeded identity lookup finds rows outside recent 5000',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final TransactionStore store =
+        AutoTopUpTransactionStore.forTesting(repository);
+    final old = _expense(id: 'voice-old-fixture', amount: 72).copyWith(
+      occurredAt: DateTime.utc(2020, 1, 1),
+    );
+    await db.insert('transactions', old.toMap());
+    final batch = db.batch();
+    for (var i = 0; i < 5000; i++) {
+      batch.insert('transactions', _expense(id: 'new-$i', amount: 1).toMap());
+    }
+    await batch.commit(noResult: true);
+    expect((await store.listRecent(limit: 5000)).any((r) => r.id == old.id),
+        isFalse);
+    expect(await store.existsById(old.id), isTrue);
+    expect(await store.existsById('  ${old.id}  '), isTrue);
+    expect(await store.existsById('missing-fixture'), isFalse);
+    expect(await store.existsById('  '), isFalse);
+    expect(await repository.containsTransactionId(old.id), isTrue);
+    expect(await _count(db, 'transactions'), 5001);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect((await db.query('transactions', where: 'id = ?',
+        whereArgs: [old.id])).single['amount'], 72);
+  });
+
+  for (final archived in [false, true]) {
+    test('repository ordinary insert and update reject ambiguous label archived=$archived',
+        () async {
+      final db = await _openDatabase();
+      addTearDown(db.close);
+      final repository = TransactionRepository.forTesting(db);
+      final original = _expense(id: 'ordinary-original', amount: 50);
+      await repository.insert(original);
+      final composed = _wallet.copyWith(suffix: '1234');
+      await db.update('accounts', composed.toMap(),
+          where: 'id = ?', whereArgs: [_wallet.id]);
+      await db.insert('accounts', AccountRecord(
+        id: 'ordinary-collision',
+        name: composed.displayName,
+        type: AccountType.cash,
+        initialBalance: 0,
+        sortOrder: 99,
+        isArchived: archived,
+      ).toMap());
+      final before = await db.query('transactions');
+      final eventsBefore = await db.query('account_events');
+      final error = throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+      ));
+      await expectLater(repository.insert(
+        original.copyWith(id: 'ordinary-new', accountName: composed.displayName),
+      ), error);
+      await expectLater(repository.update(
+        original.copyWith(accountName: composed.displayName, amount: 99),
+      ), error);
+      await expectLater(repository.insert(
+        original.copyWith(
+          id: 'ordinary-transfer',
+          type: TransactionType.transfer,
+          accountName: _funding.displayName,
+          fromAccountName: _funding.displayName,
+          toAccountName: composed.displayName,
+        ),
+      ), error);
+      expect(await db.query('transactions'), before);
+      expect(await db.query('account_events'), eventsBefore);
+      expect(await _count(db, 'wallet_top_up_executions'), 0);
+    });
+  }
+
+  test('repository unique and legacy unmatched labels preserve ordinary writes',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final unique = _expense(id: 'ordinary-unique', amount: 50);
+    await repository.insert(unique);
+    await repository.update(unique.copyWith(amount: 75));
+    final legacy = unique.copyWith(
+      id: 'ordinary-legacy', accountName: 'legacy unmatched',
+    );
+    await repository.insert(legacy);
+    await repository.update(legacy.copyWith(amount: 25));
+    final rows = await db.query('transactions', orderBy: 'id');
+    expect(rows, hasLength(2));
+    expect(rows[0]['account_name'], 'legacy unmatched');
+    expect(rows[0]['amount'], 25);
+    expect(rows[1]['account_name'], _wallet.displayName);
+    expect(rows[1]['amount'], 75);
+  });
+
+  test('repository invoice award update keeps consent invalidation', () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final source = _expense(id: 'invoice-award-income:fixture', amount: 50);
+    await repository.insert(source);
+    final signal = TransactionLedgerRefreshSignal.instance;
+    final generation = signal.consentGeneration;
+    await repository.update(source.copyWith(amount: 75));
+    expect(signal.isConsentCurrent(generation), isFalse);
+    expect((await db.query('transactions')).single['amount'], 75);
+  });
+
+  test('stale non-debit route rejects new debit expense without writes',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final source = _expense(id: 'stale-nondebit', amount: 50);
+    await db.update('accounts', _wallet.copyWith(type: AccountType.debitCard).toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    final events = await db.query('account_events');
+    await expectLater(StoredValueAutoTopUpService(db).insertSourceTransaction(source),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('簽帳金融卡帳戶識別已變更'),
+        )));
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect(await db.query('account_events'), events);
+  });
+
+  test('stale debit route cannot fall back to an ordinary insert', () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final repository = TransactionRepository.forTesting(db);
+    final source = _expense(id: 'stale-debit', amount: 50);
+    final events = await db.query('account_events');
+    await expectLater(repository.insertDebitCardExpense(
+        source, expectedAccountId: _wallet.id),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('簽帳金融卡帳戶識別已變更'),
+        )));
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect(await db.query('account_events'), events);
+  });
+
+  test('stale debit route cannot silently substitute another account id',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    await db.update('accounts', _wallet.copyWith(type: AccountType.debitCard).toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    final repository = TransactionRepository.forTesting(db);
+    await expectLater(repository.insertDebitCardExpense(
+        _expense(id: 'stale-debit-id', amount: 50),
+        expectedAccountId: 'different-prior-id'),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('簽帳金融卡帳戶識別已變更'),
+        )));
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+  });
+
+  test('existing non-debit source replay stays non-writing after type change',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final service = StoredValueAutoTopUpService(db);
+    final source = _expense(id: 'stale-route-replay', amount: 50);
+    final first = await service.insertSourceTransaction(source);
+    expect(first.sourceInserted, isTrue);
+    await db.update('accounts', _wallet.copyWith(type: AccountType.debitCard).toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    final rows = await db.query('transactions');
+    final replay = await service.insertSourceTransaction(source);
+    expect(replay.replayed, isTrue);
+    expect(replay.sourceInserted, isFalse);
+    expect(await db.query('transactions'), rows);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+  });
+
+  for (final scenario in ['replacement', 'archived', 'renamed', 'debit-replacement']) {
+    test('reviewed writer rejects $scenario before any financial row', () async {
+      final db = await _openDatabase();
+      addTearDown(db.close);
+      final source = _expense(id: 'reviewed-$scenario', amount: 50);
+      final changed = switch (scenario) {
+        'replacement' => _wallet.copyWith(id: 'different-id'),
+        'archived' => _wallet.copyWith(isArchived: true),
+        'renamed' => _wallet.copyWith(name: 'renamed-wallet'),
+        _ => _wallet.copyWith(id: 'different-id', type: AccountType.debitCard),
+      };
+      await db.update('accounts', changed.toMap(),
+          where: 'id = ?', whereArgs: [_wallet.id]);
+      final events = await db.query('account_events');
+      await expectLater(
+        AutoTopUpTransactionStore.forTesting(TransactionRepository.forTesting(db)).insertReviewedExpense(
+          source, expectedAccountId: _wallet.id,
+        ),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('草稿付款帳戶身分已變更'),
+        )),
+      );
+      expect(await _count(db, 'transactions'), 0);
+      expect(await _count(db, 'wallet_top_up_executions'), 0);
+      expect(await db.query('account_events'), events);
+    });
+  }
+
+  test('reviewed writer preserves valid wallet identity and existing rule atomicity',
+      () async {
+    final db = await _openDatabase(walletBalance: 149, fundingBalance: 1000);
+    addTearDown(db.close);
+    await _saveFixedProfile(db);
+    final source = _expense(id: 'reviewed-valid', amount: 50);
+    await AutoTopUpTransactionStore.forTesting(TransactionRepository.forTesting(db)).insertReviewedExpense(
+      source, expectedAccountId: _wallet.id,
+    );
+    final rows = await db.query('transactions');
+    expect(rows, hasLength(2));
+    expect(rows.where((row) => row['id'] == source.id).single['account_name'],
+        _wallet.displayName);
+    expect(await _count(db, 'wallet_top_up_executions'), 1);
   });
 
   test('fresh Schema V21 creates immutable execution ledger', () async {
@@ -132,6 +357,100 @@ void main() {
     expect(result.execution?.topUpAmount, 500);
     expect(result.execution?.fundingBalanceBeforeTopUp, 300);
     expect(await _count(db, 'transactions'), 1);
+  });
+
+  for (final archived in [false, true]) {
+    test('ambiguous source label archived=$archived rejects every new row',
+        () async {
+      final db = await _openDatabase(walletBalance: 600, fundingBalance: 2000);
+      addTearDown(db.close);
+      await _saveFixedProfile(db);
+      final composed = _wallet.copyWith(suffix: '1234');
+      await db.update('accounts', composed.toMap(),
+          where: 'id = ?', whereArgs: [_wallet.id]);
+      await db.insert('accounts', AccountRecord(
+        id: 'collision',
+        name: composed.displayName,
+        type: AccountType.cash,
+        initialBalance: 0,
+        sortOrder: 99,
+        isArchived: archived,
+      ).toMap());
+      final before = await db.query('account_events');
+      await expectLater(
+        StoredValueAutoTopUpService(db).insertSourceTransaction(
+          _expense(id: 'ambiguous-source', amount: 501)
+              .copyWith(accountName: composed.displayName),
+        ),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+        )),
+      );
+      expect(await _count(db, 'transactions'), 0);
+      expect(await _count(db, 'wallet_top_up_executions'), 0);
+      expect(await db.query('account_events'), before);
+    });
+  }
+
+  test('ambiguous funding label rolls back source and automatic transfer',
+      () async {
+    final db = await _openDatabase(walletBalance: 600, fundingBalance: 2000);
+    addTearDown(db.close);
+    await _saveFixedProfile(db);
+    final composed = _funding.copyWith(suffix: '1234');
+    await db.update('accounts', composed.toMap(),
+        where: 'id = ?', whereArgs: [_funding.id]);
+    await db.insert('accounts', AccountRecord(
+      id: 'collision',
+      name: composed.displayName,
+      type: AccountType.cash,
+      initialBalance: 0,
+      sortOrder: 99,
+      isArchived: true,
+    ).toMap());
+    final before = await db.query('account_events');
+    await expectLater(
+      StoredValueAutoTopUpService(db).insertSourceTransaction(
+        _expense(id: 'ambiguous-funding', amount: 501),
+      ),
+      throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+      )),
+    );
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
+    expect(await db.query('account_events'), before);
+  });
+
+  test('ambiguous transfer destination rejects non-expense source',
+      () async {
+    final db = await _openDatabase();
+    addTearDown(db.close);
+    final composed = _wallet.copyWith(suffix: '1234');
+    await db.update('accounts', composed.toMap(),
+        where: 'id = ?', whereArgs: [_wallet.id]);
+    await db.insert('accounts', AccountRecord(
+      id: 'collision',
+      name: composed.displayName,
+      type: AccountType.cash,
+      initialBalance: 0,
+      sortOrder: 99,
+    ).toMap());
+    await expectLater(
+      StoredValueAutoTopUpService(db).insertSourceTransaction(
+        _expense(id: 'ambiguous-transfer', amount: 50).copyWith(
+          type: TransactionType.transfer,
+          accountName: _funding.displayName,
+          fromAccountName: _funding.displayName,
+          toAccountName: composed.displayName,
+        ),
+      ),
+      throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', contains('帳戶名稱識別不唯一'),
+      )),
+    );
+    expect(await _count(db, 'transactions'), 0);
+    expect(await _count(db, 'wallet_top_up_executions'), 0);
   });
 
   test('execution ledger is append-only', () async {

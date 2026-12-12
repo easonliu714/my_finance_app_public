@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/merchant/canonical_merchant_repository.dart';
 import 'package:my_finance_app/features/transaction/transaction_entry_page.dart';
 import 'package:my_finance_app/features/voice/voice_speech_recognition.dart';
@@ -153,7 +154,7 @@ void main() {
           speechPort: _UnavailableSpeechPort(),
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -181,7 +182,7 @@ void main() {
           speechPort: speech,
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通 Money'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -212,7 +213,7 @@ void main() {
           speechPort: speech,
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通 Money'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -253,7 +254,7 @@ void main() {
             speechPort: _UnavailableSpeechPort(),
             categoryOptionsOverride: const ['早餐'],
             merchantOptionsOverride: const ['OK便利商店'],
-            accountOptionsOverride: const ['一卡通 Money'],
+            accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
           ),
         ),
         GoRoute(
@@ -295,14 +296,50 @@ void main() {
 
     expect(find.text('transaction-seed-received'), findsOneWidget);
     expect(capturedSeed, isNotNull);
+    expect(capturedSeed!.requireFinalSave, isTrue);
     expect(capturedSeed!.amount, 72);
     expect(capturedSeed!.accountName, '一卡通 Money');
+    expect(capturedSeed!.reviewedPaymentAccountId, 'voice-wallet');
     expect(capturedSeed!.merchantName, 'OK便利商店');
     expect(capturedSeed!.category, '早餐');
     expect(capturedSeed!.note, contains('來源：語音／文字快速記帳'));
     expect(capturedSeed!.note, contains('大熱拿 × 1'));
     expect(capturedSeed!.note, contains('花生吐司 × 1'));
     expect(capturedSeed!.note, isNot(contains(VoiceTransactionEntryPage.exampleTranscript)));
+    final stableId = capturedSeed!.stableRecordId;
+    expect(stableId, startsWith('voice-'));
+
+    // Returning from entry and editing/reconfirming the same parsed draft
+    // must not allocate a new formal transaction identity.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '70');
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+    expect(capturedSeed!.amount, 70);
+
+    // Explicitly starting a new parsed source may represent another real
+    // purchase, even when the same example text is reused.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.exampleKey));
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, startsWith('voice-'));
+    expect(capturedSeed!.stableRecordId, isNot(stableId));
   });
 
   testWidgets('post-confirm edit invalidates stale handoff authority', (tester) async {
@@ -313,7 +350,7 @@ void main() {
           speechPort: _UnavailableSpeechPort(),
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );

@@ -114,6 +114,20 @@ class DebitCardPurchaseAuthorizationService {
         linkedBank: linkedBank,
       );
 
+      // The ledger and balance queries still use display names. An ID-bound
+      // card/profile is not sufficient when another (even archived) account
+      // renders the same label. Check the transaction's own SQLite snapshot
+      // before reading funding balances or creating any success rows.
+      for (final account in [debitCard, linkedBank]) {
+        if (accounts.where((item) => item.displayName == account.displayName)
+                .length != 1) {
+          throw const DebitCardPurchaseAuthorizationException(
+            DebitCardPurchaseAuthorizationErrorCode.invalidRequest,
+            'Account display name is ambiguous; purchase not authorized.',
+          );
+        }
+      }
+
       final bankEvents = await _listAccountEvents(
         txn,
         linkedBank.displayName,
