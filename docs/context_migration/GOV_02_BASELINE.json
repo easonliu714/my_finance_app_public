@@ -1903,5 +1903,56 @@
     "cutover": false,
     "remaining": "Q18b/c/d canonical custody and full reader runtime/semantic parity remain HOLD",
     "writer": "OWNER_DIRECT"
+  },
+  "d16_q18e": {
+    "parent_blob": "c4e38c01b539101de1dd18374d719c6fbcf7c362",
+    "full_hash": [
+      {
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "ref": "4d59367d53cb3e71580df2d11728b78c1000c5b1",
+        "expected": "c4f6a5953e5f4c0f56200fc4e1e7282e296a2207",
+        "bytes": 83710,
+        "sha": "c4f6a5953e5f4c0f56200fc4e1e7282e296a2207"
+      },
+      {
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "ref": "4d59367d53cb3e71580df2d11728b78c1000c5b1",
+        "expected": "99ee1f23b343e1d168c464af52ba18fc6a06172b",
+        "bytes": 1094876,
+        "sha": "99ee1f23b343e1d168c464af52ba18fc6a06172b"
+      },
+      {
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "expected": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd",
+        "bytes": 86571,
+        "sha": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd"
+      },
+      {
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "expected": "218ee7b89415db07892789a4ed09c5c4f61e29f5",
+        "bytes": 1097737,
+        "sha": "218ee7b89415db07892789a4ed09c5c4f61e29f5"
+      }
+    ],
+    "history_insertion_relabel_parity": "PASS_TWO_PATHS",
+    "prior_groups_preserved": true,
+    "ci": {
+      "run": 48958604456,
+      "job": 150582323825,
+      "conclusion": "success",
+      "tests": 2582,
+      "skipped": 1
+    },
+    "remaining": "Q18b/c/d missing locator groups, new 42-group independent pointer validation, reader runtime NOT_RUN",
+    "continuation": {
+      "sha": "b2bf2806d0a4e543e47620b46f36903483552578",
+      "groups": 12,
+      "combined": 42,
+      "bytes": 584481
+    },
+    "reader_runtime": "NOT_RUN",
+    "cutover": false
   }
 }
