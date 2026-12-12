@@ -1215,5 +1215,135 @@
       "groups": 6,
       "combined": 36
     }
+  },
+  "d13_q18a": {
+    "writer": "OWNER_DIRECT",
+    "status": "D13_STATIC_CROSSWALK_AND_NARROW_HISTORICAL_CI_PASS",
+    "previous": "844e193ff212490202bf24b50bba04def7e1deaf",
+    "failed_head": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+    "repaired_head": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+    "latest_reviewed_head": "a073af96c6c3750d6df1442584a70394144c8698",
+    "pins": [
+      {
+        "path": "lib/features/voice/voice_transaction_entry_page.dart",
+        "previous": "15ce2bc97535e194c0b3424c330e4b59dfa7c0c8",
+        "failed_blob": "b05c7ac76da79cf3b1d269f009afe3226480955e",
+        "repaired": "b05c7ac76da79cf3b1d269f009afe3226480955e",
+        "current": "bb828dfbb17f38920fbc6929327525160f0456c4",
+        "lines": [
+          [
+            647,
+            670
+          ]
+        ],
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c"
+      },
+      {
+        "path": "lib/features/transaction/transaction_entry_page.dart",
+        "previous": "bd2e97e8d0a5a68d1344974a9cd5f5b901a75f36",
+        "failed_blob": "181f868276dcbd38df999133162d9ebb4d7f1914",
+        "repaired": "ce01fe675523f9da32d36e92ecdabb7ac32ed9f6",
+        "current": "ba6ee8da7adc97742761a9b6e5677042710ee80d",
+        "lines": [
+          [
+            368,
+            373
+          ],
+          [
+            386,
+            394
+          ]
+        ],
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c"
+      },
+      {
+        "path": "test/p4_19_7_voice_transaction_test.dart",
+        "previous": "969f3e7d9cc5ba13cce322d2a251e9265840b07a",
+        "failed_blob": "51fa5f105c8f108e20a21e7a8795fe57071040b6",
+        "repaired": "51fa5f105c8f108e20a21e7a8795fe57071040b6",
+        "current": "b24faf617fc916ae53736b4bf68f2c3cc6a39309",
+        "lines": [
+          [
+            242,
+            298
+          ],
+          [
+            309,
+            309
+          ]
+        ],
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c"
+      },
+      {
+        "path": "test/transaction_entry_installment_entry_test.dart",
+        "previous": "b622c4154e6e0b5cbe592014d7ea1e6394dcebab",
+        "failed_blob": "5cf789e2e0bba7386796742ce01a6a0d5dd9beee",
+        "repaired": "5cf789e2e0bba7386796742ce01a6a0d5dd9beee",
+        "current": "b528f6dd8436beaa7ac28bc55d9dc901fe63ab76",
+        "lines": [
+          [
+            19,
+            19
+          ],
+          [
+            52,
+            75
+          ],
+          [
+            79,
+            97
+          ]
+        ],
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c"
+      }
+    ],
+    "tree_verification": "four complete nontruncated recursive trees, 16/16 locators verified in prior tool batch",
+    "failed_ci": {
+      "run": 48780169653,
+      "number": 1576,
+      "job": 149966219399,
+      "step": 11,
+      "reason": "curly_braces_in_flow_control_structures",
+      "conclusion": "failure",
+      "flutter_test": "NOT_RUN"
+    },
+    "repaired_ci": {
+      "run": 48789387541,
+      "number": 1577,
+      "jobs": [
+        149998097751,
+        149998098445,
+        149998098511
+      ],
+      "individual_job": 149998097751,
+      "conclusion": "success",
+      "individual_cases": [
+        "review confirmation stays draft-only and handoff uses reviewed seed",
+        "post-confirm edit invalidates stale handoff authority",
+        "new credit card expense shows textual installment entry and saves before opening sheet",
+        "reviewed credit card draft requires final Save and cannot use installment shortcut",
+        "reviewed credit card draft discarded before Save creates no transaction"
+      ]
+    },
+    "latest_q18c": {
+      "head": "a073af96c6c3750d6df1442584a70394144c8698",
+      "run": 48811706056,
+      "number": 1579,
+      "jobs": [
+        150076501708,
+        150076502043,
+        150076502143
+      ],
+      "individual_job": 150076502143,
+      "individual_identity_cases": [
+        "replacement",
+        "stale-provider",
+        "valid",
+        "reselect"
+      ],
+      "conclusion": "success"
+    },
+    "scope": "Explicit final Save and stable payment ID UI/provider narrow pass; durable exactly-once, transaction-time identity, native privacy, signed and device HOLD; no authority cutover",
+    "cutover": false
   }
 }
