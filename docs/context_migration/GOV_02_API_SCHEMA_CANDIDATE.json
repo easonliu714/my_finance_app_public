@@ -1439,5 +1439,240 @@
     "history_parity": true,
     "cutover": false,
     "remaining": "SQLite write-time identity and enabled-rule consent HOLD; no device or production acceptance"
+  },
+  "d14_q18a_historical_successor": {
+    "writer": "OWNER_DIRECT",
+    "status": "D14_STATIC_CANONICAL_CUSTODY_COMPLETE",
+    "parent": "844e193ff212490202bf24b50bba04def7e1deaf",
+    "failed_head": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+    "repaired_head": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+    "records": [
+      {
+        "path": "lib/database/production_database_coordinator.dart",
+        "original_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "previous_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "failed_sha": "ee0d7e385798c998700f28cca1495cb34332cb07",
+        "repaired_sha": "ee0d7e385798c998700f28cca1495cb34332cb07"
+      },
+      {
+        "path": "lib/features/account/account_repository.dart",
+        "original_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "previous_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "failed_sha": "12d27590e2dd1403c7822407217652f153bb7181",
+        "repaired_sha": "12d27590e2dd1403c7822407217652f153bb7181"
+      },
+      {
+        "path": "lib/features/transaction/transaction_repository.dart",
+        "original_sha": "162ec05482c8afdc7bac9982dc4c6c1ef4ee3824",
+        "previous_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "failed_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae",
+        "repaired_sha": "bae82e7700f26ccb2ea355d88de25ac03e73f8ae"
+      },
+      {
+        "path": "lib/database/production_schema_v24.dart",
+        "original_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "previous_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "failed_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb",
+        "repaired_sha": "5fa9a21850ff487c6e5ed02d619671ef097be2cb"
+      },
+      {
+        "path": "lib/database/production_schema_v23.dart",
+        "original_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "previous_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "failed_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026",
+        "repaired_sha": "5f6573a052639c847c29fb994f5b1d80dfd34026"
+      },
+      {
+        "path": "lib/database/production_schema_audit.dart",
+        "original_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "previous_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "failed_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73",
+        "repaired_sha": "3d78b162681cd43ae84b7582d0f13ea13a208b73"
+      },
+      {
+        "path": "lib/database/app_database.dart",
+        "original_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "previous_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "failed_sha": "578b05121be1f76b156b458a6a280f6ce83b2104",
+        "repaired_sha": "578b05121be1f76b156b458a6a280f6ce83b2104"
+      },
+      {
+        "path": "lib/features/backup/full_backup_scope.dart",
+        "original_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "previous_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "failed_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33",
+        "repaired_sha": "3df5b1dbeddedbdacb044d4d6310717947d16b33"
+      },
+      {
+        "path": "lib/features/category/expense_category_schema.dart",
+        "original_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "previous_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "failed_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d",
+        "repaired_sha": "3ec264f479d7e6e1397330b1bb30969491e13b5d"
+      },
+      {
+        "path": "lib/features/category/expense_category_repository.dart",
+        "original_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "previous_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "failed_sha": "922b622021c246a97c7d36489e162e7c1f13d661",
+        "repaired_sha": "922b622021c246a97c7d36489e162e7c1f13d661"
+      },
+      {
+        "path": "lib/routing/app_router.dart",
+        "original_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "previous_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "failed_sha": "72ee103864c3a5703737416fbcc970abc8e8c113",
+        "repaired_sha": "72ee103864c3a5703737416fbcc970abc8e8c113"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_formal_income_posting_service.dart",
+        "original_sha": "c24603ec9c05c0ffd3221b7d835e5c235c406ff5",
+        "previous_sha": "735949af725213a2711740e01deac70028a497af",
+        "failed_sha": "735949af725213a2711740e01deac70028a497af",
+        "repaired_sha": "735949af725213a2711740e01deac70028a497af"
+      },
+      {
+        "path": "lib/features/transaction/transaction_ledger_refresh_signal.dart",
+        "original_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "previous_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "failed_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72",
+        "repaired_sha": "0fdc8dea13cd8830150b9252a0e308c0f2c6fe72"
+      },
+      {
+        "path": "lib/features/backup/full_restore_service.dart",
+        "original_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "previous_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "failed_sha": "4630051585f4052386aee0f7b18db0121cc26b20",
+        "repaired_sha": "4630051585f4052386aee0f7b18db0121cc26b20"
+      },
+      {
+        "path": "lib/features/invoice/invoice_award_official_acquisition.dart",
+        "original_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "previous_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "failed_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207",
+        "repaired_sha": "64ab8f8256ac6e69f4053b7a0ebbb89fbfc59207"
+      },
+      {
+        "path": "lib/features/invoice/gemini/gemini_invoice_review_client.dart",
+        "original_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "previous_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "failed_sha": "954bce9f8069179275260f422180fe08c398a2bd",
+        "repaired_sha": "954bce9f8069179275260f422180fe08c398a2bd"
+      }
+    ],
+    "counts": {
+      "total": 16,
+      "unchanged": 16,
+      "original_match": 14
+    },
+    "canonical_full_hash": [
+      {
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "sha": "ed4a95e8d0f334b8b41705c8a4138d73318bbd36",
+        "bytes": 69341,
+        "hash_match": true
+      },
+      {
+        "ref": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "sha": "1ed4b0baaca1c8c26aebb39f80dd94d2b7919f9d",
+        "bytes": 1080507,
+        "hash_match": true
+      },
+      {
+        "ref": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "sha": "696a46abd086f5941e4702c8fd600ce52ccb222d",
+        "bytes": 71479,
+        "hash_match": true
+      },
+      {
+        "ref": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "sha": "18f2b164052a49f5074bd32eb1489bd8b65bf30e",
+        "bytes": 1082645,
+        "hash_match": true
+      },
+      {
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "sha": "d1d6d64dda5245d18bdd6e14e2a7ff7ad8654fa1",
+        "bytes": 73371,
+        "hash_match": true
+      },
+      {
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "sha": "1507f094f9c8717d0d9874e5a00055cd773b4648",
+        "bytes": 1084537,
+        "hash_match": true
+      }
+    ],
+    "history_parity": [
+      {
+        "parent": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "ref": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "pass": true
+      },
+      {
+        "parent": "844e193ff212490202bf24b50bba04def7e1deaf",
+        "ref": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "pass": true
+      },
+      {
+        "parent": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "pass": true
+      },
+      {
+        "parent": "6a6a969c5a221e06514178e711b1dbd0f2b919ec",
+        "ref": "d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "pass": true
+      }
+    ],
+    "continuation": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION.json",
+      "blob": "c4e38c01b539101de1dd18374d719c6fbcf7c362",
+      "bytes": 483813,
+      "groups": 10,
+      "combined": 40,
+      "prior_blob": "a53bd77a57140a8290d3902704ba80182e21c345"
+    },
+    "ci": {
+      "run": 48789387541,
+      "number": 1577,
+      "jobs": [
+        149998097751,
+        149998098445,
+        149998098511
+      ],
+      "individual_job": 149998097751,
+      "conclusion": "success",
+      "individual_cases": [
+        "review confirmation stays draft-only and handoff uses reviewed seed",
+        "post-confirm edit invalidates stale handoff authority",
+        "new credit card expense shows textual installment entry and saves before opening sheet",
+        "reviewed credit card draft requires final Save and cannot use installment shortcut",
+        "reviewed credit card draft discarded before Save creates no transaction"
+      ]
+    },
+    "failed_ci": {
+      "run": 48780169653,
+      "number": 1576,
+      "job": 149966219399,
+      "step": 11,
+      "reason": "curly_braces_in_flow_control_structures",
+      "conclusion": "failure",
+      "flutter_test": "NOT_RUN"
+    },
+    "individual_log_readback": "2026-12-12 exact failed analyzer line and five repaired test success lines re-read; no new runtime run credited",
+    "cutover": false,
+    "reader_runtime": "NOT_RUN",
+    "remaining": "Independent 40-group pointer probe; Q18b/c/d successor custody; full migration and device HOLD"
   }
 }
