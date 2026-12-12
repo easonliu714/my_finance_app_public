@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
 import '../../database/production_database_coordinator.dart';
@@ -9,16 +10,25 @@ import 'transaction_repository.dart';
 import 'transaction_store.dart';
 import 'transaction_type.dart';
 
-class AutoTopUpTransactionStore implements TransactionStore {
-  AutoTopUpTransactionStore._();
+class AutoTopUpTransactionStore
+    implements TransactionStore, ReviewedPaymentTransactionStore {
+  AutoTopUpTransactionStore._()
+      : _databaseOverride = null,
+        _base = TransactionRepository.instance;
+
+  @visibleForTesting
+  AutoTopUpTransactionStore.forTesting(Database database)
+      : _databaseOverride = database,
+        _base = TransactionRepository.forTesting(database);
 
   static final AutoTopUpTransactionStore instance =
       AutoTopUpTransactionStore._();
 
-  final TransactionRepository _base = TransactionRepository.instance;
+  final Database? _databaseOverride;
+  final TransactionRepository _base;
 
-  Future<Database> get _database =>
-      ProductionDatabaseCoordinator.instance.database;
+  Future<Database> get _database async =>
+      _databaseOverride ?? await ProductionDatabaseCoordinator.instance.database;
 
   @override
   Future<void> insert(TransactionRecord record) async {
@@ -31,6 +41,33 @@ class AutoTopUpTransactionStore implements TransactionStore {
       return;
     }
     await StoredValueAutoTopUpService(db).insertSourceTransaction(record);
+  }
+
+  @override
+  Future<void> insertReviewedExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) async {
+    if (record.type != TransactionType.expense ||
+        expectedAccountId.trim().isEmpty) {
+      throw StateError('草稿付款帳戶身分已變更，未保存交易');
+    }
+    final db = await _database;
+    final debitCard = await _findDebitCardExpenseAccount(db, record);
+    if (debitCard != null) {
+      // Preserve the reviewed identity through the existing debit route;
+      // both the repository and authorization service recheck it.
+      if (debitCard.id != expectedAccountId) {
+        throw StateError('草稿付款帳戶身分已變更，未保存交易');
+      }
+      await _base.insertDebitCardExpense(
+        record, expectedAccountId: expectedAccountId,
+      );
+      return;
+    }
+    await StoredValueAutoTopUpService(db).insertSourceTransaction(
+      record, expectedPaymentAccountId: expectedAccountId,
+    );
   }
 
   @override

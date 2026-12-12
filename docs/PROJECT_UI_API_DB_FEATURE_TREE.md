@@ -1,4 +1,14 @@
-## CURRENT — 2026-12-11 Asia/Taipei | #28 Q18c reviewed payment account identity; GOV02 D12
+## CURRENT — 2026-12-12 Asia/Taipei | #28 Q18d reviewed payment identity at transactional writer; GOV02 D13
+
+PR45 OPEN/DRAFT parent a073af96c6c3750d6df1442584a70394144c8698, exact CI1579 run48811706056 SUCCESS 3/3 jobs150076501708/150076502043/150076502143. Individual job150076502143 confirms four Q18c identity widgets and voice seed handoff, five Q18b regressions. Narrow UI/provider identity PASS, not durable exactly-once or device.
+
+P0 Q18d: reviewed expense ID previously stopped at UI pre-write snapshot; actual adapter routed by label. New ReviewedPaymentTransactionStore capability and TransactionLedgerController.addReviewedExpense carry expected ID, reject unsupported store; TransactionEntryPage._persistRecord uses explicit reviewed insert only. AutoTopUpTransactionStore.insertReviewedExpense passes original ID through existing debit repository/authorization path (no fallback), or expectedPaymentAccountId to StoredValueAutoTopUpService.insertSourceTransaction. Non-debit verifies active ID + label within same SQLite transaction before new source insert and local rule-generated transfer/audit; existing duplicate replay, legacy ordinary inserts, ambiguity and debit routing preserved. Four negative FFI scenarios replacement/archived/renamed/debit replacement, positive valid wallet rule atomicity and four widget forwarding assertions authored. Local TEST NOT_RUN, exact CI required. New scope is transaction-time reviewed payment identity for new writes, not durable source replay, schema-level ledger identity, enabled-rule consent or device acceptance; no actual ledger or external trust changes.
+
+GOV02 D13 G f14596c9879f6d3c08076fff5556187c47767297 #47 comment7641797311: 16/16 four exact tree source/test pins, historical Q18a CI1576 FAIL / CI1577 SUCCESS and five individual logs; Q18c CI1579 four identity cases. #28 narrow final Save and identity UI/provider PASS, historical evidence retained. Original30 + continuation6 unchanged; D14 canonical custody and independent updated reader pointer still pending; GOV02 PARTIAL, no cutover.
+
+Main a8f1ad67671b93d9bbe52d5cf7599e2f308474b8; Lab B5e305b8567030b47c8c92d3aedb250071fbd4898 CI147 historical static SUCCESS; artifact16020889981 expired 2026-12-12 09:37:22 Asia/Taipei, artifact list empty at fresh read. No Ready APK; actual official PDF/device HOLD. Product version4.20.37+495 unchanged; signed successor >Owner495 not authorized, SIGNED/OWNER_DEVICE/MERGED_MAIN HOLD. Both schedules remain paused per Owner; dialogue-only. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-11 Asia/Taipei | #28 Q18c reviewed payment account identity; GOV02 D12
 
 PR45 OPEN/DRAFT parent 7f86e4c24bc5192348cbc6cd17a1d5e414628fbc, exact CI1578 run48801387700 SUCCESS 3/3 jobs150040036638/150040036766/150040036987; actual five Q18b widget log cases missing/archived/renamed/stale-provider and explicit replacement PASS in job150040036638; prior Q18a and manual installment PASS. Q18b narrow UI/provider active-label fence verified, not SQLite/device.
 

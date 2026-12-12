@@ -141,6 +141,21 @@ class TransactionLedgerController
     await load();
   }
 
+  Future<void> addReviewedExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) async {
+    final store = _store;
+    if (store is! ReviewedPaymentTransactionStore) {
+      throw StateError('交易儲存不支援草稿帳戶身分驗證，未保存');
+    }
+    await store.insertReviewedExpense(
+      record,
+      expectedAccountId: expectedAccountId,
+    );
+    await load();
+  }
+
   Future<void> updateRecord(TransactionRecord record) async {
     await _store.update(record);
     await load();

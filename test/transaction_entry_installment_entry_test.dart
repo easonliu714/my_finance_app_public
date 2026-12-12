@@ -214,9 +214,11 @@ void main() {
         expect(store.records, hasLength(1));
         expect(store.records.single.accountName, '原付款卡');
         expect(store.records.single.amount, 72);
+        expect(store.reviewedAccountIds, [scenario == 'reselect' ? 'replacement' : 'original']);
       } else {
         expect(store.records, isEmpty);
         expect(find.textContaining('草稿付款帳戶身分已變更'), findsOneWidget);
+        expect(store.reviewedAccountIds, isEmpty);
       }
     });
   }
@@ -345,8 +347,19 @@ Widget _testApp(Widget child, {required _FakeTransactionStore transactionStore, 
   );
 }
 
-class _FakeTransactionStore implements TransactionStore {
+class _FakeTransactionStore
+    implements TransactionStore, ReviewedPaymentTransactionStore {
   final List<TransactionRecord> records = [];
+  final List<String> reviewedAccountIds = [];
+
+  @override
+  Future<void> insertReviewedExpense(
+    TransactionRecord record, {
+    required String expectedAccountId,
+  }) async {
+    reviewedAccountIds.add(expectedAccountId);
+    await insert(record);
+  }
 
   @override
   Future<void> insert(TransactionRecord record) async {

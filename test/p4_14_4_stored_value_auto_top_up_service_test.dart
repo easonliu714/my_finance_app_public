@@ -7,6 +7,7 @@ import 'package:my_finance_app/features/account/wallet_top_up_execution.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_persistence.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_recommendation.dart';
 import 'package:my_finance_app/features/account/wallet_top_up_repository.dart';
+import 'package:my_finance_app/features/transaction/auto_top_up_transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_record.dart';
 import 'package:my_finance_app/features/transaction/transaction_repository.dart';
 import 'package:my_finance_app/features/transaction/transaction_ledger_refresh_signal.dart';
@@ -164,6 +165,50 @@ void main() {
     expect(replay.sourceInserted, isFalse);
     expect(await db.query('transactions'), rows);
     expect(await _count(db, 'wallet_top_up_executions'), 0);
+  });
+
+  for (final scenario in ['replacement', 'archived', 'renamed', 'debit-replacement']) {
+    test('reviewed writer rejects $scenario before any financial row', () async {
+      final db = await _openDatabase();
+      addTearDown(db.close);
+      final source = _expense(id: 'reviewed-$scenario', amount: 50);
+      final changed = switch (scenario) {
+        'replacement' => _wallet.copyWith(id: 'different-id'),
+        'archived' => _wallet.copyWith(isArchived: true),
+        'renamed' => _wallet.copyWith(name: 'renamed-wallet'),
+        _ => _wallet.copyWith(id: 'different-id', type: AccountType.debitCard),
+      };
+      await db.update('accounts', changed.toMap(),
+          where: 'id = ?', whereArgs: [_wallet.id]);
+      final events = await db.query('account_events');
+      await expectLater(
+        AutoTopUpTransactionStore.forTesting(db).insertReviewedExpense(
+          source, expectedAccountId: _wallet.id,
+        ),
+        throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('草稿付款帳戶身分已變更'),
+        )),
+      );
+      expect(await _count(db, 'transactions'), 0);
+      expect(await _count(db, 'wallet_top_up_executions'), 0);
+      expect(await db.query('account_events'), events);
+    });
+  }
+
+  test('reviewed writer preserves valid wallet identity and existing rule atomicity',
+      () async {
+    final db = await _openDatabase(walletBalance: 149, fundingBalance: 1000);
+    addTearDown(db.close);
+    await _saveFixedProfile(db);
+    final source = _expense(id: 'reviewed-valid', amount: 50);
+    await AutoTopUpTransactionStore.forTesting(db).insertReviewedExpense(
+      source, expectedAccountId: _wallet.id,
+    );
+    final rows = await db.query('transactions');
+    expect(rows, hasLength(2));
+    expect(rows.where((row) => row['id'] == source.id).single['account_name'],
+        _wallet.displayName);
+    expect(await _count(db, 'wallet_top_up_executions'), 1);
   });
 
   test('fresh Schema V21 creates immutable execution ledger', () async {

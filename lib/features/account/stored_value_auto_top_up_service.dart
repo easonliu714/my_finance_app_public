@@ -23,8 +23,9 @@ class StoredValueAutoTopUpService {
   final DateTime Function() clock;
 
   Future<StoredValueAutoTopUpInsertResult> insertSourceTransaction(
-    TransactionRecord source,
-  ) {
+    TransactionRecord source, {
+    String? expectedPaymentAccountId,
+  }) {
     return database.transaction((txn) async {
       final existingSource = await txn.query(
         'transactions',
@@ -47,6 +48,16 @@ class StoredValueAutoTopUpService {
       final accounts = (await txn.query('accounts'))
           .map(AccountRecord.fromMap)
           .toList(growable: false);
+      // This check shares the SQLite transaction with source insertion and
+      // any local rule-generated transfer/audit. No UI snapshot is trusted.
+      if (expectedPaymentAccountId != null &&
+          (source.type != TransactionType.expense ||
+              !accounts.any((account) =>
+                  account.id == expectedPaymentAccountId &&
+                  !account.isArchived &&
+                  account.displayName == source.accountName))) {
+        throw StateError('草稿付款帳戶身分已變更，未保存交易');
+      }
       _requireUnambiguousLabels(accounts, <String>{
         source.accountName,
         if (source.fromAccountName != null) source.fromAccountName!,

@@ -1031,7 +1031,16 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
         throw StateError('帳戶名稱識別不唯一：$name，請先確認帳戶設定');
       }
     }
-    if (widget.initialRecord != null || _savedNewRecord != null) {
+    if (reviewedId != null) {
+      // Reviewed draft identity is required at the actual writer as well.
+      // A reviewed create must never become a name-only update.
+      if (widget.initialRecord != null || _savedNewRecord != null) {
+        throw StateError('已保存草稿請從交易明細編輯');
+      }
+      await ref.read(transactionLedgerProvider.notifier).addReviewedExpense(
+        record, expectedAccountId: reviewedId,
+      );
+    } else if (widget.initialRecord != null || _savedNewRecord != null) {
       await ref.read(transactionLedgerProvider.notifier).updateRecord(record);
     } else {
       await ref.read(transactionLedgerProvider.notifier).add(record);
