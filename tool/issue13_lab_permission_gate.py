@@ -74,6 +74,26 @@ def validate_apk_zip(apk: Path) -> None:
             raise ValueError("LAB_APK_ZIP_CRC_MISMATCH")
 
 
+def dual_source_scope(dispatch_source: str) -> str:
+    """Build-time source pin parity only; never assert actual PDF verification."""
+    expected = {
+        "mayJuneSortedSha256": "1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe",
+        "mayJuneDrawSha256": "bd80ee884233f7f38ad9004622d2bb004204f2dca50de373788e022c7018dba6",
+    }
+    for name, sha in expected.items():
+        matches = re.findall(r"static const\s+" + name + r"\s*=\s*'([^']+)'\s*;", dispatch_source)
+        if matches != [sha]:
+            raise ValueError("LAB_MAY_JUNE_SOURCE_PIN_MISMATCH=" + name)
+    return "\n".join((
+        "OWNER_ATTESTED_DUAL_PERIOD=115-05-06",
+        "OWNER_ATTESTED_SORTED_SHA256=" + expected["mayJuneSortedSha256"],
+        "OWNER_ATTESTED_DRAW_SHA256=" + expected["mayJuneDrawSha256"],
+        "OWNER_ATTESTED_SOURCE_PIN_PARITY=PASS_STATIC_ONLY",
+        "OWNER_ATTESTED_PDF_RUNTIME=HOLD_DEVICE_REQUIRED",
+        "OWNER_ATTESTED_GLOBAL_NEGATIVE=HOLD",
+    ))
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 6:
         print("usage: issue13_lab_permission_gate.py AAPT_PERMISSION_DUMP AAPT_BADGING_DUMP APK VERSION_CODE VERSION_NAME", file=sys.stderr)

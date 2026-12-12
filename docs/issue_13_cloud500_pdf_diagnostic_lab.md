@@ -1,4 +1,8 @@
-## CURRENT — 2026-12-12 Asia/Taipei | #50 Lab APK compiled identity and CRC delivery gate
+## CURRENT — 2026-12-12 Asia/Taipei | #50 distinguish dual-period source pins in APK evidence
+
+CI148 historical APK static verification PASS; its TARGET_PERIOD is the legacy 115-07-08 single-PDF route, not the separate #49 Owner-attested May-June source pair. The existing LabL1DispatchFence already pins distinct 115-05-06 sorted/draw hashes. Add a build-time fail-closed parity check for both exact role pins and record the two scopes separately in APK authority evidence; role swap, missing and duplicate pin regressions authored. No actual PDF import, global negative, device result, production activation, signer or permission change. Successor CI and APK inspection required; prior CI148 artifact remains historical exact-head evidence. OWNER_ACTION=NONE.
+
+## HISTORICAL — 2026-12-12 Asia/Taipei | #50 Lab APK compiled identity and CRC delivery gate
 
 Parent 5e305b8567030b47c8c92d3aedb250071fbd4898 exact CI147 run47729433356 SUCCESS historical; artifact16020889981 expired 2026-12-12 09:37:22+08:00, no live APK. Prior workflow reported overwrite-ready from static inputs/signature alone. Extend existing permission gate to verify aapt actual isolated package and expected build code/name, reject missing/duplicate/mismatched metadata, verify ZIP member uniqueness, required manifest/dex and full CRC; retain actual permissions and pinned Lab signer. Record static gates separately and overwrite readiness HOLD_DEVICE_REQUIRED. Four authored Python tests cover metadata, permission-package mismatch, CRC/missing/duplicate ZIP and CLI. No signing identity, retention, production permission or official PDF runtime change. Successor exact CI/artifact inspection and Android install/device remain HOLD. Owner-attested source acceptance preserved; no global NOT_WIN. A canonical sync pending. OWNER_ACTION=NONE.
 

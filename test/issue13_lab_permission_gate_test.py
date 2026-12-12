@@ -8,7 +8,7 @@ from pathlib import Path
 
 from tool.issue13_lab_permission_gate import (
     FORBIDDEN, REQUIRED, main, validate_apk_identity, validate_apk_zip,
-    validate_permissions,
+    validate_permissions, dual_source_scope,
 )
 
 
@@ -51,6 +51,25 @@ class LabPermissionGateTest(unittest.TestCase):
     def test_empty_or_non_permission_lines_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "REQUIRED_MISSING"):
             validate_permissions("uses-feature: name='android.hardware.camera'\n")
+
+
+class LabDualSourceScopeTest(unittest.TestCase):
+    def test_actual_dispatch_source_pins_and_role_swap_rejection(self):
+        source = (Path(__file__).resolve().parents[1] /
+                  "lib/issue13_lab_l1_dispatch_fence.dart").read_text(encoding="utf-8")
+        result = dual_source_scope(source)
+        self.assertIn("OWNER_ATTESTED_DUAL_PERIOD=115-05-06", result)
+        self.assertIn("OWNER_ATTESTED_SOURCE_PIN_PARITY=PASS_STATIC_ONLY", result)
+        self.assertIn("OWNER_ATTESTED_PDF_RUNTIME=HOLD_DEVICE_REQUIRED", result)
+        self.assertIn("OWNER_ATTESTED_GLOBAL_NEGATIVE=HOLD", result)
+        sorted_sha = "1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe"
+        draw_sha = "bd80ee884233f7f38ad9004622d2bb004204f2dca50de373788e022c7018dba6"
+        for invalid in (source.replace(sorted_sha, draw_sha),
+                        source.replace(draw_sha, sorted_sha),
+                        source.replace("mayJuneSortedSha256", "missingSortedPin"),
+                        source + "\nstatic const mayJuneDrawSha256 = '" + draw_sha + "';"):
+            with self.assertRaisesRegex(ValueError, "SOURCE_PIN_MISMATCH"):
+                dual_source_scope(invalid)
 
 
 class LabApkIdentityGateTest(unittest.TestCase):

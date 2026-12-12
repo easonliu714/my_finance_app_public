@@ -315,6 +315,8 @@ jobs:
             echo "LAB_APK_ZIP_CRC_GATE=PASS"
             echo "LAB_OVERWRITE_UPDATE_READY=HOLD_DEVICE_REQUIRED"
             echo "TARGET_PERIOD=115-07-08"
+            echo "TARGET_PERIOD_SCOPE=LEGACY_SINGLE_PDF_DIAGNOSTIC"
+            python3 -c 'from pathlib import Path; from tool.issue13_lab_permission_gate import dual_source_scope; print(dual_source_scope(Path("lib/issue13_lab_l1_dispatch_fence.dart").read_text(encoding="utf-8")))'
             echo "EXPECTED_PDF_BYTES=135200798"
             echo "EXPECTED_PDF_SHA256=f50d0dcebc7497c51ce2eea9da9525232e638fdc4103decc6a8e0a1c1dac5571"
             echo "PDFIUMANDROID_VERSION=2.0.1"
