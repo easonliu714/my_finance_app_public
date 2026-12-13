@@ -2619,5 +2619,49 @@
     "semantic_parity": "HOLD",
     "cutover": "HOLD",
     "next": "Independent fresh pointer/range verification of four new groups; runtime and semantic parity"
+  },
+  "d22_independent_q18gh": {
+    "writer": "OWNER_DIRECT",
+    "parent": "9d270119ef9b27463a74879197d9d75aaba31146",
+    "locator_blob": "8c92383ea01a2d7aeca07aa128613d665c2ff67e",
+    "checks": [
+      {
+        "ref": "e86346ff753f96c20217dfc4af369f53b9ba69eb",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "ae55fb70c1e6bc77d1822c04503a36d372aeb3c3",
+        "bytes": 91454,
+        "headings": 37,
+        "pass": true
+      },
+      {
+        "ref": "e86346ff753f96c20217dfc4af369f53b9ba69eb",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "872a7a2af0726ff946f8eb14de72e39d9cebcccd",
+        "bytes": 1102620,
+        "headings": 359,
+        "pass": true
+      },
+      {
+        "ref": "06d130daed2fc86f221419a7f27ac236d24490b9",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "86f1b7b6b8b4e4681e20032e4246349a3560d243",
+        "bytes": 93787,
+        "headings": 38,
+        "pass": true
+      },
+      {
+        "ref": "06d130daed2fc86f221419a7f27ac236d24490b9",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "aea838137dfa612e1522b1db1922cb18d13c3882",
+        "bytes": 1104953,
+        "headings": 360,
+        "pass": true
+      }
+    ],
+    "verified_groups": 56,
+    "heading_checks": 794,
+    "reader_runtime": "NOT_RUN",
+    "semantic_parity": "HOLD",
+    "cutover": "HOLD"
   }
 }
