@@ -111,3 +111,7 @@ D18 additional eight exact ref/path/blob groups resolved against four nontruncat
 ## 2026-12-13 OWNER_DIRECT D20 independent Q18f pointer verification
 
 D19 continuation_02 exact blob 97333161c109cfede2ffabe33bfdd749c474e23a: two exact ref/path/blob groups resolved against nontruncated Git tree, byte lengths and all 394 heading/range checks matched immutable text (LF split retains terminal empty line; excluding it differs only in final range). Prior 50 retained; cumulative 52/52. Locator files unchanged. Reader runtime NOT_RUN, semantic parity/cutover HOLD. Next Q18g successor custody and runtime parity. No authority change.
+
+## 2026-12-13 OWNER_DIRECT D21 Q18g/h canonical custody
+
+Six complete Git blob SHA1 checks and four insertion/relabel history parity checks PASS across Q18f/g/h; new four groups match nontruncated exact trees and byte lengths. Original30, prior continuation20 and existing continuation_02 two groups preserved. Four new groups, 56 total, continuation_02 8c92383ea01a2d7aeca07aa128613d665c2ff67e (300626 bytes). Prior 52 independently verified; four new independent pointer/range checks remain. Exact Q18g CI1584 and Q18h CI1585 both 3/3 SUCCESS. Reader runtime NOT_RUN, semantic parity and cutover HOLD. No authority change.
