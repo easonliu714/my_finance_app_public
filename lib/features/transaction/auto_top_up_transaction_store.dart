@@ -57,13 +57,16 @@ class AutoTopUpTransactionStore
         throw StateError('草稿付款帳戶身分已變更，未保存交易');
       }
       await _base.insertDebitCardExpense(
-        record, expectedAccountId: expectedAccountId,
+        record, expectedAccountId: expectedAccountId, rejectReplay: true,
       );
       return;
     }
-    await StoredValueAutoTopUpService(db).insertSourceTransaction(
+    final result = await StoredValueAutoTopUpService(db).insertSourceTransaction(
       record, expectedPaymentAccountId: expectedAccountId,
     );
+    // The atomic writer, not the earlier UI lookup, decides whether this
+    // reviewed draft actually created a transaction.
+    if (result.replayed) throw const ReviewedDraftAlreadyRecorded();
   }
 
   @override

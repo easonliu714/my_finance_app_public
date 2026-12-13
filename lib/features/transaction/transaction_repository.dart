@@ -72,11 +72,14 @@ class TransactionRepository implements ExactTransactionIdentityStore {
   Future<void> insertDebitCardExpense(
     TransactionRecord record, {
     required String expectedAccountId,
-  }) => _insert(record, expectedDebitAccountId: expectedAccountId);
+    bool rejectReplay = false,
+  }) => _insert(record, expectedDebitAccountId: expectedAccountId,
+      rejectDebitReplay: rejectReplay);
 
   Future<void> _insert(
     TransactionRecord record, {
     String? expectedDebitAccountId,
+    bool rejectDebitReplay = false,
   }) async {
     final db = await database;
     await _ensureTransactionCurrencyColumns(db);
@@ -104,7 +107,7 @@ class TransactionRepository implements ExactTransactionIdentityStore {
       final service = DebitCardPurchaseAuthorizationService(
         databaseProvider: () async => db,
       );
-      await service.authorize(
+      final receipt = await service.authorize(
         DebitCardPurchaseAuthorizationRequest(
           requestId: 'debit-purchase:${record.id}',
           settlementId: 'debit-settlement:${record.id}',
@@ -113,6 +116,9 @@ class TransactionRepository implements ExactTransactionIdentityStore {
           requestedAt: DateTime.now().toUtc(),
         ),
       );
+      if (rejectDebitReplay && receipt.replayed) {
+        throw const ReviewedDraftAlreadyRecorded();
+      }
     }
   }
 

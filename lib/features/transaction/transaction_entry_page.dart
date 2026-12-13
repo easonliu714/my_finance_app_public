@@ -17,6 +17,7 @@ import '../plan/source_transaction_installment_entry_card.dart';
 import 'grouped_account_choice_sheet.dart';
 import 'transaction_providers.dart';
 import 'transaction_record.dart';
+import 'transaction_store.dart';
 import 'transaction_type.dart';
 
 class TransactionEntrySeed {
@@ -1079,6 +1080,9 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       if (!mounted) return;
       _showTopToast(wasExisting ? '已更新記帳' : '已保存記帳');
       Navigator.of(context).pop();
+    } on ReviewedDraftAlreadyRecorded {
+      // A concurrent writer may win after the exact-ID preflight.
+      if (mounted) _showTopToast('此草稿已建立交易，未重複新增');
     } catch (error) {
       if (!mounted) return;
       _showTopToast('${wasExisting ? '更新' : '保存'}失敗：$error');

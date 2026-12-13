@@ -4,10 +4,13 @@ import 'package:my_finance_app/features/account/account_event_record.dart';
 import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/account/debit_card_account_profile.dart';
 import 'package:my_finance_app/features/account/debit_card_repository.dart';
+import 'package:my_finance_app/features/transaction/auto_top_up_transaction_store.dart';
 import 'package:my_finance_app/features/transaction/debit_card_purchase_authorization.dart';
 import 'package:my_finance_app/features/transaction/debit_card_purchase_authorization_service.dart';
 import 'package:my_finance_app/features/transaction/debit_card_settlement.dart';
 import 'package:my_finance_app/features/transaction/transaction_record.dart';
+import 'package:my_finance_app/features/transaction/transaction_repository.dart';
+import 'package:my_finance_app/features/transaction/transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_type.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -71,6 +74,29 @@ void main() {
       (await db.query('debit_card_settlements')).single['status'],
       DebitCardSettlementStatus.pending.name,
     );
+  });
+
+  test('reviewed debit replay reports no new write and preserves authorization',
+      () async {
+    final db = await _openAuthorizationDatabase(bankBalance: 1000);
+    addTearDown(db.close);
+    final store = AutoTopUpTransactionStore.forTesting(
+        TransactionRepository.forTesting(db));
+    final source = _request(amount: 300).transaction;
+    await store.insertReviewedExpense(source, expectedAccountId: 'debit-1');
+    final rows = await db.query('transactions');
+    final settlements = await db.query('debit_card_settlements');
+    final audits = await db.query('debit_card_authorization_audits');
+    expect(rows, hasLength(1));
+    expect(settlements, hasLength(1));
+    expect(audits, hasLength(1));
+    await expectLater(
+      store.insertReviewedExpense(source, expectedAccountId: 'debit-1'),
+      throwsA(isA<ReviewedDraftAlreadyRecorded>()),
+    );
+    expect(await db.query('transactions'), rows);
+    expect(await db.query('debit_card_settlements'), settlements);
+    expect(await db.query('debit_card_authorization_audits'), audits);
   });
 
   test('insufficient funds write no financial or audit rows', () async {

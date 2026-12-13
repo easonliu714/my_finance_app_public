@@ -242,6 +242,31 @@ void main() {
     expect(await _count(db, 'wallet_top_up_executions'), 1);
   });
 
+  test('reviewed replay reports no new write and preserves rule ledger',
+      () async {
+    final db = await _openDatabase(walletBalance: 149, fundingBalance: 1000);
+    addTearDown(db.close);
+    await _saveFixedProfile(db);
+    final store = AutoTopUpTransactionStore.forTesting(
+        TransactionRepository.forTesting(db));
+    final source = _expense(id: 'reviewed-race', amount: 50);
+    await store.insertReviewedExpense(source, expectedAccountId: _wallet.id);
+    final rows = await db.query('transactions');
+    final executions = await db.query('wallet_top_up_executions');
+    final events = await db.query('account_events');
+    expect(rows, hasLength(2));
+    expect(executions, hasLength(1));
+    for (final replay in [source, source.copyWith(amount: 51)]) {
+      await expectLater(
+        store.insertReviewedExpense(replay, expectedAccountId: _wallet.id),
+        throwsA(isA<ReviewedDraftAlreadyRecorded>()),
+      );
+    }
+    expect(await db.query('transactions'), rows);
+    expect(await db.query('wallet_top_up_executions'), executions);
+    expect(await db.query('account_events'), events);
+  });
+
   test('fresh Schema V21 creates immutable execution ledger', () async {
     final db = await _openDatabase();
     addTearDown(db.close);

@@ -262,6 +262,33 @@ void main() {
     expect(find.byType(TransactionEntryPage), findsOneWidget);
   });
 
+  testWidgets('reviewed writer replay after preflight never shows save success',
+      (tester) async {
+    final store = _FakeTransactionStore()..replayAtReviewedWrite = true;
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      const MaterialApp(home: TransactionEntryPage(seed: TransactionEntrySeed(
+        accountName: '現金',
+        reviewedPaymentAccountId: 'cash',
+        stableRecordId: 'voice-race',
+        amount: 72,
+        requireFinalSave: true,
+      ))),
+      transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(store.reviewedAccountIds, ['cash']);
+    expect(store.records, isEmpty);
+    expect(find.textContaining('此草稿已建立交易'), findsOneWidget);
+    expect(find.text('已保存記帳'), findsNothing);
+    expect(find.byType(TransactionEntryPage), findsOneWidget);
+  });
+
   // A reload opened from account details is bound to that account ID.
   for (final scenario in ['missing', 'archived', 'renamed', 'replacement', 'valid']) {
     testWidgets('reload destination $scenario preserves identity on save',
@@ -390,6 +417,7 @@ class _FakeTransactionStore
     implements TransactionStore, ReviewedPaymentTransactionStore {
   final List<TransactionRecord> records = [];
   final List<String> reviewedAccountIds = [];
+  bool replayAtReviewedWrite = false;
 
   @override
   Future<void> insertReviewedExpense(
@@ -397,6 +425,7 @@ class _FakeTransactionStore
     required String expectedAccountId,
   }) async {
     reviewedAccountIds.add(expectedAccountId);
+    if (replayAtReviewedWrite) throw const ReviewedDraftAlreadyRecorded();
     await insert(record);
   }
 
