@@ -16,6 +16,41 @@ import 'package:my_finance_app/features/transaction/transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_type.dart';
 
 void main() {
+  testWidgets('reviewed stable Save returns opt-in receipt only on success',
+      (tester) async {
+    final store = _FakeTransactionStore();
+    String? receipt;
+    await tester.binding.setSurfaceSize(const Size(430, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_testApp(
+      MaterialApp(home: Builder(builder: (context) => Scaffold(
+        body: TextButton(onPressed: () async {
+          receipt = await Navigator.of(context).push<String>(
+            MaterialPageRoute<String>(builder: (_) => const TransactionEntryPage(
+              seed: TransactionEntrySeed(accountName: '現金',
+                reviewedPaymentAccountId: 'cash', stableRecordId: 'voice-receipt',
+                amount: 72, requireFinalSave: true, returnSavedRecordId: true),
+            )),
+          );
+        }, child: const Text('open reviewed')),
+      ))), transactionStore: store,
+      installmentRepository: InMemoryCreditCardInstallmentRepository(),
+    ));
+    await tester.tap(find.text('open reviewed'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(receipt, isNull);
+    expect(store.records, isEmpty);
+    await tester.tap(find.text('open reviewed'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+    expect(receipt, 'voice-receipt');
+    expect(store.records.single.id, 'voice-receipt');
+    expect(store.reviewedAccountIds, ['cash']);
+  });
+
   testWidgets('new credit card expense shows textual installment entry and saves before opening sheet', (tester) async {
     final transactionStore = _FakeTransactionStore();
     final installmentRepository = InMemoryCreditCardInstallmentRepository();

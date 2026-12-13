@@ -307,6 +307,7 @@ void main() {
     expect(find.text('transaction-seed-received'), findsOneWidget);
     expect(capturedSeed, isNotNull);
     expect(capturedSeed!.requireFinalSave, isTrue);
+    expect(capturedSeed!.returnSavedRecordId, isTrue);
     expect(capturedSeed!.amount, 72);
     expect(capturedSeed!.accountName, '一卡通 Money');
     expect(capturedSeed!.reviewedPaymentAccountId, 'voice-wallet');
@@ -347,10 +348,23 @@ void main() {
     expect(capturedSeed!.stableRecordId, stableId);
     expect(capturedSeed!.amount, 70);
 
+    // A wrong receipt must not consume the reviewed draft.
+    router.pop<String>('unrelated-id');
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+
+    // Only the matching successful Save receipt consumes this draft.
+    router.pop<String>(stableId);
+    await tester.pumpAndSettle();
+    expect(_transcriptText(tester), isEmpty);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    expect(find.text('此草稿已保存記帳；請輸入下一筆交易。'), findsOneWidget);
+
     // Explicitly starting a new parsed source may represent another real
     // purchase, even when the same example text is reused.
-    router.pop();
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(VoiceTransactionEntryPage.exampleKey));
     await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
     await tester.pumpAndSettle();

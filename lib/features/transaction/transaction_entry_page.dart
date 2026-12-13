@@ -28,6 +28,7 @@ class TransactionEntrySeed {
     this.requiredTopUpDestinationId,
     this.reviewedPaymentAccountId,
     this.requireFinalSave = false,
+    this.returnSavedRecordId = false,
     this.amount,
     this.category,
     this.merchantName,
@@ -49,6 +50,8 @@ class TransactionEntrySeed {
   final String? reviewedPaymentAccountId;
   // Reviewed drafts may only create a transaction via the final Save action.
   final bool requireFinalSave;
+  // Opt-in result for a successful new stable-ID write only.
+  final bool returnSavedRecordId;
   final double? amount;
   final String? category;
   final String? merchantName;
@@ -1079,7 +1082,15 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       ref.invalidate(accountListProvider);
       if (!mounted) return;
       _showTopToast(wasExisting ? '已更新記帳' : '已保存記帳');
-      Navigator.of(context).pop();
+      // Existing callers keep their null route result. Only a successful
+      // new reviewed stable-ID Save returns a receipt to the opted-in caller.
+      if (!wasExisting && _requiresFinalSave &&
+          widget.seed?.returnSavedRecordId == true &&
+          stableRecordId != null && record.id == stableRecordId) {
+        Navigator.of(context).pop<String>(record.id);
+      } else {
+        Navigator.of(context).pop();
+      }
     } on ReviewedDraftAlreadyRecorded {
       // A concurrent writer may win after the exact-ID preflight.
       if (mounted) _showTopToast('此草稿已建立交易，未重複新增');

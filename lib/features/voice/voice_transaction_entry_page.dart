@@ -709,11 +709,12 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     // identity from transcript content or create a new ID on each handoff.
     setState(() => _handoffInProgress = true);
     try {
-      await context.pushNamed<void>(
+      final savedId = await context.pushNamed<String>(
         TransactionEntryPage.routeName,
         extra: TransactionEntrySeed(
           initialType: TransactionType.expense,
           requireFinalSave: true,
+          returnSavedRecordId: true,
           stableRecordId: draftRecordId,
           accountName: account,
           reviewedPaymentAccountId: _accountIdsByLabel[account],
@@ -723,6 +724,16 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           note: _buildSafeNote(candidate),
         ),
       );
+      // Cancellation or an unrelated result cannot consume the review.
+      // Clear the source too, so the saved text is not silently reparsed.
+      if (mounted && savedId == draftRecordId &&
+          _draftRecordId == draftRecordId) {
+        setState(() {
+          _transcriptController.clear();
+          _invalidateParsedState(setStateRequired: false);
+          _speechMessage = '此草稿已保存記帳；請輸入下一筆交易。';
+        });
+      }
     } finally {
       if (mounted) setState(() => _handoffInProgress = false);
     }
