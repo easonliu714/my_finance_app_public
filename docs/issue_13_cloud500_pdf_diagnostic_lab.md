@@ -632,3 +632,8 @@ CI #130 exposed stale single-token positive fixtures after the Oracle required e
 
 ## 2026-12-13 OWNER_DIRECT — #50 bounded 115-05-06 sorted structural audit
 The existing offline JSONL audit default remains legacy 115-07-08. Explicit `--owner-may-june-sorted` binds the #49 exact sorted role (119769589 bytes, SHA256 1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe), fixes 77000 pages and 50 canonical unique sorted tokens per page, rejects scope/count/order mismatches and uses only page-local tokens plus prior maximum rather than retaining a global identifier set. Wrong role hash remains rejected. JSONL extraction completeness is UNATTESTED; independent HTTPS parity NOT_VERIFIED; global NOT_WIN, actual Android process/device and production integration remain HOLD. This is host evidence preparation, not a new PDF export route, actual source execution or release authorization. Synthetic tests authored; successor exact CI required.
+
+
+## 2026-12-13 — #50 bounded batch intake fail-closed successor (Owner-direct)
+
+Exact predecessor `246125623d6079ead8b5f90e5e23ec21f771d161` CI #152 run 49104161614 SUCCESS; artifact 16672551763 active at read, CI ZIP digest sha256:8aa74dda211cbc0dbff2fa8a4ce9bf55cceee50aea2c82ab45ee0774b79bf9fe; independent bytes NOT_VERIFIED this round. Cap filename page digits before integer conversion, enforce actual bytes read (not only pre-read stat), convert deep JSON recursion into controlled HOLD. Three synthetic regressions authored, exact successor CI required. No real PDF or native May-June export, extraction/negative/device/production remain HOLD.

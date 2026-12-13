@@ -16,7 +16,7 @@ from issue13_lab_l1_official_pdf_audit import (
     MAY_JUNE_SORTED_BYTES, MAY_JUNE_SORTED_SHA256, MAY_JUNE_PERIOD,
 )
 
-BATCH_NAME = re.compile(r"l1-pages-([1-9][0-9]*)-([0-9]{1,24})\.jsonl\Z")
+BATCH_NAME = re.compile(r"l1-pages-([1-9][0-9]{0,5})-([0-9]{1,24})\.jsonl\Z")
 MAX_BATCH_BYTES = 4_000_000
 MAX_LINE_BYTES = 1_000_000
 
@@ -28,16 +28,20 @@ def _read_batch(path):
     if size == 0 or size > MAX_BATCH_BYTES:
         raise ValueError("L1_CHAIN_BATCH_BYTES_BUDGET")
     rows = []
+    bytes_read = 0
     with path.open("rb") as source:
         while True:
             line = source.readline(MAX_LINE_BYTES + 1)
             if not line:
                 break
+            bytes_read += len(line)
+            if bytes_read > MAX_BATCH_BYTES:
+                raise ValueError("L1_CHAIN_BATCH_BYTES_BUDGET")
             if len(line) > MAX_LINE_BYTES or not line.endswith(b"\n"):
                 raise ValueError("L1_CHAIN_JSONL_LINE_BUDGET")
             try:
                 row = json.loads(line.decode("utf-8"), object_pairs_hook=_unique_keys)
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
                 raise ValueError("L1_CHAIN_JSONL_INVALID") from exc
             rows.append(row)
             if len(rows) > 4:

@@ -113,6 +113,35 @@ class ChainTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "DUPLICATE_PAGE_EVIDENCE_FIELD"):
             audit_chain(self.root)
 
+    def test_deeply_nested_json_returns_controlled_hold_report(self):
+        (self.root / "l1-pages-1-123456.jsonl").write_text(
+            "[" * 2000 + "0" + "]" * 2000 + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "L1_CHAIN_JSONL_INVALID"):
+            audit_chain(self.root)
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "hold.json"
+            with patch("issue13_lab_l1_batch_chain_audit.pdf_identity",
+                       return_value={"sha256": EXPECTED_SHA256}):
+                self.assertEqual(main(["--official-pdf", "fixture",
+                    "--batch-dir", str(self.root), "--output", str(output)]), 49)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(report["page_evidence"], "HOLD")
+            self.assertEqual(report["global_not_win_authority"], "HOLD")
+
+    def test_unbounded_page_filename_rejected_before_integer_conversion(self):
+        (self.root / "l1-pages-1234567-1.jsonl").write_text("x")
+        with self.assertRaisesRegex(ValueError, "L1_CHAIN_UNEXPECTED_ENTRY"):
+            audit_chain(self.root)
+
+    def test_actual_read_budget_checked_even_if_stat_is_stale(self):
+        from issue13_lab_l1_batch_chain_audit import _read_batch
+        batch = write_batch(self.root, 1, [page(1, 1, "AB12345678")])
+        with patch("issue13_lab_l1_batch_chain_audit.MAX_BATCH_BYTES", 10), \
+             patch.object(Path, "stat", return_value=os.stat_result(
+                 (0o100644, 0, 0, 1, 0, 0, 1, 0, 0, 0))):
+            with self.assertRaisesRegex(ValueError, "L1_CHAIN_BATCH_BYTES_BUDGET"):
+                _read_batch(batch)
+
     def test_over_budget_line_rejected(self):
         (self.root / "l1-pages-1-123456.jsonl").write_bytes(b"x" * 1000001 + b"\n")
         with self.assertRaisesRegex(ValueError, "L1_CHAIN_JSONL_LINE_BUDGET"):
