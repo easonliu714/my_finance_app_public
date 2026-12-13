@@ -191,10 +191,20 @@ void main() {
     await tester.tap(find.byKey(VoiceTransactionEntryPage.exampleKey));
     await tester.pump();
     expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
 
     await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
     expect(speech.isListening, isTrue);
     expect(_transcriptText(tester), isEmpty);
 
@@ -308,6 +318,20 @@ void main() {
     expect(capturedSeed!.note, isNot(contains(VoiceTransactionEntryPage.exampleTranscript)));
     final stableId = capturedSeed!.stableRecordId;
     expect(stableId, startsWith('voice-'));
+
+    // A denied/failed microphone launch is not a new parsed source.
+    // Preserve the existing draft identity and reviewed fields.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+    expect(capturedSeed!.amount, 72);
+    expect(capturedSeed!.reviewedPaymentAccountId, 'voice-wallet');
 
     // Returning from entry and editing/reconfirming the same parsed draft
     // must not allocate a new formal transaction identity.

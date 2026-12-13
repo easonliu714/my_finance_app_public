@@ -153,6 +153,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   VoiceTransactionParseCandidate? _candidate;
   bool _referenceDataBusy = false;
   bool _speechBusy = false;
+  bool _speechStarting = false;
   bool _speechListening = false;
   bool _reviewConfirmed = false;
   bool _reviewNeedsReconfirm = false;
@@ -222,6 +223,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                   TextField(
                     key: VoiceTransactionEntryPage.transcriptFieldKey,
                     controller: _transcriptController,
+                    readOnly: _speechBusy,
                     minLines: 3,
                     maxLines: 6,
                     textInputAction: TextInputAction.newline,
@@ -274,7 +276,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
               ),
             ),
           ),
-          if (candidate != null) ...[
+          if (candidate != null && !_speechBusy) ...[
             const SizedBox(height: 14),
             _CandidateCard(candidate: candidate),
             const SizedBox(height: 14),
@@ -541,8 +543,10 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
 
     final previousTranscript = _transcriptController.text;
     setState(() {
+      // Starting the recognizer is not yet a new draft. Keep the old
+      // review and identity until a new session or new speech actually exists.
       _transcriptController.clear();
-      _invalidateParsedState(setStateRequired: false);
+      _speechStarting = true;
       _speechBusy = true;
       _speechMessage = '正在啟動系統語音辨識…';
     });
@@ -558,7 +562,12 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         _transcriptController.selection = TextSelection.collapsed(
           offset: _transcriptController.text.length,
         );
+      } else {
+        // A successful session or captured words deliberately replace the
+        // previous source. Failed startup with no words preserves its ID.
+        _invalidateParsedState(setStateRequired: false);
       }
+      _speechStarting = false;
       _speechBusy = false;
       _speechListening = result.started;
       _speechMessage = result.started
@@ -601,7 +610,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   void _handleSpeechError(String message) {
     if (!mounted) return;
     setState(() {
-      _speechBusy = false;
+      // Startup owns the busy fence until its final result is known.
+      if (!_speechStarting) _speechBusy = false;
       _speechListening = false;
       _speechMessage = message;
     });
