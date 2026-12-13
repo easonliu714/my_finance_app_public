@@ -128,6 +128,16 @@ class ChainTest(unittest.TestCase):
             self.assertEqual(report["page_evidence"], "HOLD")
             self.assertEqual(report["global_not_win_authority"], "HOLD")
 
+    def test_nested_object_rejected_but_quoted_brackets_and_escapes_allowed(self):
+        from issue13_lab_l1_batch_chain_audit import _read_batch
+        valid = page(1, 1, 'AB12345678 [text] {"quoted"} \\')
+        batch = write_batch(self.root, 1, [valid])
+        self.assertEqual(_read_batch(batch), [valid])
+        invalid = dict(valid, text={"nested": "AB12345678"})
+        write_batch(self.root, 1, [invalid])
+        with self.assertRaisesRegex(ValueError, "L1_CHAIN_JSONL_INVALID"):
+            _read_batch(batch)
+
     def test_unbounded_page_filename_rejected_before_integer_conversion(self):
         (self.root / "l1-pages-1234567-1.jsonl").write_text("x")
         with self.assertRaisesRegex(ValueError, "L1_CHAIN_UNEXPECTED_ENTRY"):

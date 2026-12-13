@@ -637,3 +637,6 @@ The existing offline JSONL audit default remains legacy 115-07-08. Explicit `--o
 ## 2026-12-13 — #50 bounded batch intake fail-closed successor (Owner-direct)
 
 Exact predecessor `246125623d6079ead8b5f90e5e23ec21f771d161` CI #152 run 49104161614 SUCCESS; artifact 16672551763 active at read, CI ZIP digest sha256:8aa74dda211cbc0dbff2fa8a4ce9bf55cceee50aea2c82ab45ee0774b79bf9fe; independent bytes NOT_VERIFIED this round. Cap filename page digits before integer conversion, enforce actual bytes read (not only pre-read stat), convert deep JSON recursion into controlled HOLD. Three synthetic regressions authored, exact successor CI required. No real PDF or native May-June export, extraction/negative/device/production remain HOLD.
+
+
+CI #153 exact `d46268066b81d369db0cdda746ed0ce16329d1e8` run 49123777597 FAILED, job 151110796472 step 4. Python decoded 2,000 nested arrays before rejecting schema, contrary to the fixture's assumed recursion limit. Successor checks the flat scalar-object contract before JSON decoding, including nested objects/arrays and quoted bracket/escape positive regression. Retains defensive RecursionError handling, no test relaxation, no source/negative/device authority. New exact CI required.
