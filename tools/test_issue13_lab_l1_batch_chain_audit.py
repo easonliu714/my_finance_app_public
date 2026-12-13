@@ -1,12 +1,15 @@
 """Synthetic-only L1 native-batch chain regressions; no official verdict."""
 import json
+import os
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
-from issue13_lab_l1_batch_chain_audit import audit_chain
+from issue13_lab_l1_batch_chain_audit import audit_chain, main
 from issue13_lab_l1_official_pdf_audit import (
     ENGINE, EXPECTED_SHA256, PERIOD, TIER,
+    MAY_JUNE_SORTED_SHA256, MAY_JUNE_PERIOD,
 )
 
 
@@ -27,6 +30,45 @@ class ChainTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
+
+    def test_owner_sorted_chain_scope_and_exact_counts(self):
+        def owner_row(i, count=50):
+            row = page(i, 5, " ".join(
+                f"AB{n:08d}" for n in range((i - 1) * 50, (i - 1) * 50 + count)))
+            row["period"] = MAY_JUNE_PERIOD
+            row["pdf_sha256"] = MAY_JUNE_SORTED_SHA256
+            return row
+        write_batch(self.root, 1, [owner_row(i) for i in range(1, 5)])
+        write_batch(self.root, 5, [owner_row(5)])
+        with patch("issue13_lab_l1_batch_audit.MAY_JUNE_PAGES", 5), \
+             patch("issue13_lab_l1_official_pdf_audit.MAY_JUNE_PAGES", 5):
+            result = audit_chain(self.root, owner_may_june_sorted=True)
+            self.assertEqual(result["canonical_tokens"], 250)
+            self.assertEqual(result["global_not_win_authority"], "HOLD")
+            self.assertEqual(result["extraction_completeness"], "UNATTESTED")
+            write_batch(self.root, 5, [owner_row(5, 49)])
+            with self.assertRaisesRegex(ValueError, "L1_BATCH_OWNER_TOKEN_COUNT"):
+                audit_chain(self.root, owner_may_june_sorted=True)
+        with self.assertRaisesRegex(ValueError, "L1_BATCH_SOURCE_SCOPE"):
+            audit_chain(self.root)
+
+    def test_owner_chain_output_never_overwrites_input_or_racing_report(self):
+        batch = write_batch(self.root, 1, [page(1, 1, "AB12345678")])
+        before = batch.read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            alias = Path(tmp) / "alias"
+            os.link(batch, alias)
+            args = ["--official-pdf", "fixture", "--batch-dir", str(self.root)]
+            self.assertEqual(main(args + ["--output", str(alias)]), 49)
+            self.assertEqual(batch.read_bytes(), before)
+            output = Path(tmp) / "new.json"
+            def identity(_):
+                output.write_bytes(b"concurrent")
+                return {"sha256": EXPECTED_SHA256}
+            with patch("issue13_lab_l1_batch_chain_audit.pdf_identity",
+                       side_effect=identity):
+                self.assertEqual(main(args + ["--output", str(output)]), 49)
+            self.assertEqual(output.read_bytes(), b"concurrent")
 
     def test_two_batches_complete_structural_only(self):
         write_batch(self.root, 1, [page(i, 6, f"AB{i:08d}") for i in range(1, 5)])

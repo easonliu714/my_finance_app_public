@@ -1,15 +1,21 @@
 """Lab-only L1 partial JSONL batch contract. Never emits NOT_WIN."""
 from issue13_lab_l1_official_pdf_audit import (
     EXPECTED_SHA256, ENGINE, PERIOD, TIER, _tokens,
+    MAY_JUNE_SORTED_SHA256, MAY_JUNE_PERIOD, MAY_JUNE_PAGES,
+    MAY_JUNE_TOKENS_PER_PAGE,
 )
 
 FIELDS = {"page", "page_count", "pdf_sha256", "engine", "period", "tier", "text"}
 
 
-def audit_batch(rows, *, first):
+def audit_batch(rows, *, first, owner_may_june_sorted=False):
     if type(first) is not int or first < 1 or first > 100000:
         raise ValueError("L1_BATCH_START_INVALID")
-    rows = list(rows)
+    # Consume at most five rows, even for an unbounded caller iterable.
+    from itertools import islice
+    rows = list(islice(rows, 5))
+    expected_sha = MAY_JUNE_SORTED_SHA256 if owner_may_june_sorted else EXPECTED_SHA256
+    period = MAY_JUNE_PERIOD if owner_may_june_sorted else PERIOD
     if not 1 <= len(rows) <= 4:
         raise ValueError("L1_BATCH_PAGE_BUDGET")
     page_count = None
@@ -18,13 +24,14 @@ def audit_batch(rows, *, first):
     for offset, row in enumerate(rows):
         if not isinstance(row, dict) or set(row) != FIELDS:
             raise ValueError("L1_BATCH_SCHEMA")
-        if (row["pdf_sha256"] != EXPECTED_SHA256 or row["engine"] != ENGINE
-                or row["period"] != PERIOD or row["tier"] != TIER):
+        if (row["pdf_sha256"] != expected_sha or row["engine"] != ENGINE
+                or row["period"] != period or row["tier"] != TIER):
             raise ValueError("L1_BATCH_SOURCE_SCOPE")
         if (type(row["page"]) is not int or row["page"] != first + offset
                 or type(row["page_count"]) is not int
                 or row["page_count"] < first + offset
                 or row["page_count"] > 100000
+                or (owner_may_june_sorted and row["page_count"] != MAY_JUNE_PAGES)
                 or (page_count is not None and page_count != row["page_count"])):
             raise ValueError("L1_BATCH_RANGE_ORDER")
         page_count = row["page_count"]
@@ -34,6 +41,8 @@ def audit_batch(rows, *, first):
         tokens = _tokens(content)
         if not tokens:
             raise ValueError("L1_BATCH_NO_TOKENS")
+        if owner_may_june_sorted and len(tokens) != MAY_JUNE_TOKENS_PER_PAGE:
+            raise ValueError("L1_BATCH_OWNER_TOKEN_COUNT")
         if len(tokens) != len(set(tokens)) or any(x in seen for x in tokens):
             raise ValueError("L1_BATCH_DUPLICATE")
         if tokens != sorted(tokens):

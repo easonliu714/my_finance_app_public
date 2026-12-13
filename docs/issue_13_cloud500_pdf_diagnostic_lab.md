@@ -1,4 +1,8 @@
-## CURRENT — 2026-12-13 Asia/Taipei | #50 read-only host audit output custody
+## CURRENT — 2026-12-13 Asia/Taipei | #50 bounded Owner sorted batch-chain audit
+
+Prior exact 46df978b5dbaa564493e5c2fe3854abca2d2ffbb CI151 run49088915904 SUCCESS; 19 offline tests including three output custody regressions PASS, Lab signer/permissions checks PASS, artifact16665198657 active; independent ZIP/APK bytes not verified in this round. Reuse existing partial batch and chain validators for explicit 115-05-06 SORTED scope, exact pinned PDF bytes/hash, 77000 pages x 50 tokens, bounded row/directory intake and cross-batch ordering; reject wrong role/count; exclusive new output prevents source/evidence alias and race overwrites. Legacy scope retained. Two synthetic chain regressions authored, no actual #49 native export or PDF/device run; extraction completeness UNATTESTED, global NOT_WIN/production HOLD. Successor exact CI required.
+
+## HISTORICAL — 2026-12-13 Asia/Taipei | #50 read-only host audit output custody
 
 Prior exact ad2c33e9cdd3b297f2ec80042dbaf8a9af520ce8 CI150 run49071065057 SUCCESS; 16 offline structural tests PASS, Lab signer check PASS, artifact16658671532 active at read (independent actual ZIP/APK verification not performed this round). Host audit previously used write_text on an arbitrary output path, including input/evidence aliases. Reject existing paths including symlinks before scan and create a new report exclusively; return HOLD on concurrent creation/I/O error. Three synthetic regressions cover source and report alias preservation, output race and normal new report. Use a new output filename on every invocation. Local tests NOT_RUN; successor CI required. No native, signing, PDF provenance, independent negative or production authority changes. Actual source runtime/device HOLD.
 
