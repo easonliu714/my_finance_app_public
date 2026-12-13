@@ -2663,5 +2663,48 @@
     "reader_runtime": "NOT_RUN",
     "semantic_parity": "HOLD",
     "cutover": "HOLD"
+  },
+  "d23_q18i": {
+    "writer": "OWNER_DIRECT",
+    "parent": "5c9a6c0bdb6f97d68be06fffa0742eb080a4e49e",
+    "groups": [
+      {
+        "ref": "780d7b2e1d595c623ce32891aba8b400b043f29d",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "b62d9e2964f699ae318be993a0fe8a54fc5fa747",
+        "bytes": 96084,
+        "headings": 39,
+        "full_git_sha1": "PASS",
+        "history_parity": "PASS"
+      },
+      {
+        "ref": "780d7b2e1d595c623ce32891aba8b400b043f29d",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "b8ed6a8b9e832834e66bb7a2051f505c9d6f8dff",
+        "bytes": 1107250,
+        "headings": 361,
+        "full_git_sha1": "PASS",
+        "history_parity": "PASS"
+      }
+    ],
+    "prior_verified_groups": 56,
+    "new_groups": 2,
+    "combined_groups": 58,
+    "full_git_sha1": "4/4 PASS",
+    "history_parity": "2/2 PASS",
+    "reader_runtime": "NOT_RUN",
+    "semantic_parity": "HOLD",
+    "cutover": "HOLD",
+    "ci": {
+      "head": "780d7b2e1d595c623ce32891aba8b400b043f29d",
+      "run": 49104268475,
+      "status": "SUCCESS"
+    },
+    "next": "Independent exact tree/path/blob and range probe; candidate reader runtime",
+    "continuation_02": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION_02.json",
+      "blob": "f7d148f6589b3bac64fe7e249509d43fa380bc91",
+      "bytes": 401640
+    }
   }
 }

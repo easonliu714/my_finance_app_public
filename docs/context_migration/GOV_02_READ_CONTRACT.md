@@ -119,3 +119,8 @@ Six complete Git blob SHA1 checks and four insertion/relabel history parity chec
 ## 2026-12-13 OWNER_DIRECT D22 independent Q18g/h pointer verification
 
 All four D21 groups independently matched exact nontruncated trees, blob byte lengths and 794 heading/range checks. Cumulative 56/56 existing groups, locator unchanged. Reader runtime NOT_RUN, semantic parity and authority cutover HOLD. No authority change.
+
+
+## 2026-12-13 — GOV02 D23 Q18i canonical custody
+
+Exact Q18i A `780d7b2e1d595c623ce32891aba8b400b043f29d` CI1586 3/3 SUCCESS; full Git blob SHA1 recomputation 4/4 and history insertion/relabel parity 2/2 PASS. Two new immutable locator groups (39+361 headings); combined 58, prior 56 independently verified; new independent pointer/range checks pending. Existing locator entries preserved, reader runtime and semantic parity HOLD. No authority cutover.
