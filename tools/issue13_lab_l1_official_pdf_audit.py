@@ -17,6 +17,12 @@ from pathlib import Path
 EXPECTED_BYTES = 135200798
 EXPECTED_SHA256 = "f50d0dcebc7497c51ce2eea9da9525232e638fdc4103decc6a8e0a1c1dac5571"
 PERIOD = "115-07-08"
+# Issue #49: exact Owner-attested SORTED role, not independent HTTPS parity.
+MAY_JUNE_SORTED_BYTES = 119769589
+MAY_JUNE_SORTED_SHA256 = "1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe"
+MAY_JUNE_PERIOD = "115-05-06"
+MAY_JUNE_PAGES = 77000
+MAY_JUNE_TOKENS_PER_PAGE = 50
 TIER = "cloud-500"
 ENGINE = "android.graphics.pdf.PdfRenderer"
 TOKEN = re.compile(r"(?<![A-Za-z0-9])[A-Z][ \t]*[A-Z](?:[ \t]*[0-9]){8}(?![A-Za-z0-9])")
@@ -58,12 +64,23 @@ def _tokens(text):
     return raw
 
 
-def audit_pages(records, *, pdf_sha256=EXPECTED_SHA256):
-    """Validate complete page coverage and global order; no prize verdict."""
+def audit_pages(records, *, pdf_sha256=None, owner_may_june_sorted=False):
+    """Validate complete page coverage and global order; no prize verdict.
+
+    The Owner scope requires exactly 77,000 pages of 50 unique full tokens.
+    Strict in-page and cross-page order proves uniqueness without retaining
+    millions of extracted identifiers. This does not attest extraction.
+    """
+    period = MAY_JUNE_PERIOD if owner_may_june_sorted else PERIOD
+    expected_sha = MAY_JUNE_SORTED_SHA256 if owner_may_june_sorted else EXPECTED_SHA256
+    if pdf_sha256 is None:
+        pdf_sha256 = expected_sha
+    if owner_may_june_sorted and pdf_sha256 != expected_sha:
+        raise ValueError("PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH")
     count = None
     next_page = 1
     previous_max = None
-    seen = set()
+    seen = None if owner_may_june_sorted else set()
     token_total = 0
     for item in records:
         if not isinstance(item, dict) or set(item) != {
@@ -71,12 +88,13 @@ def audit_pages(records, *, pdf_sha256=EXPECTED_SHA256):
         }:
             raise ValueError("PAGE_EVIDENCE_SCHEMA_MISMATCH")
         if item["pdf_sha256"] != pdf_sha256 or item["engine"] != ENGINE or \
-                item["period"] != PERIOD or item["tier"] != TIER:
+                item["period"] != period or item["tier"] != TIER:
             raise ValueError("PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH")
         page, pages, content = item["page"], item["page_count"], item["text"]
         if type(page) is not int or type(pages) is not int or \
                 pages < 1 or pages > 100000 or page != next_page or \
-                (count is not None and pages != count):
+                (count is not None and pages != count) or \
+                (owner_may_june_sorted and pages != MAY_JUNE_PAGES):
             raise ValueError("PAGE_COVERAGE_OR_ORDER_MISMATCH")
         if not isinstance(content, str) or len(content) > 2_000_000:
             raise ValueError("PAGE_TEXT_UNBOUNDED_OR_INVALID")
@@ -84,7 +102,10 @@ def audit_pages(records, *, pdf_sha256=EXPECTED_SHA256):
         tokens = _tokens(content)
         if not tokens:
             raise ValueError("PAGE_WITHOUT_CANONICAL_TOKENS")
-        if len(tokens) != len(set(tokens)) or any(v in seen for v in tokens):
+        if owner_may_june_sorted and len(tokens) != MAY_JUNE_TOKENS_PER_PAGE:
+            raise ValueError("OWNER_PAGE_TOKEN_COUNT_MISMATCH")
+        if len(tokens) != len(set(tokens)) or (
+                seen is not None and any(v in seen for v in tokens)):
             raise ValueError("DUPLICATE_INVOICE_TOKEN")
         # Renderer text-piece order is not an attested sorted sequence.
         # Never label a page MONOTONIC using only its min/max token.
@@ -92,15 +113,19 @@ def audit_pages(records, *, pdf_sha256=EXPECTED_SHA256):
             raise ValueError("INTRA_PAGE_SORT_ORDER_UNPROVEN")
         low, high = min(tokens), max(tokens)
         if previous_max is not None and low <= previous_max:
+            if owner_may_june_sorted and low == previous_max:
+                raise ValueError("DUPLICATE_INVOICE_TOKEN")
             raise ValueError("GLOBAL_PAGE_SORT_ORDER_UNPROVEN")
-        seen.update(tokens)
+        if seen is not None:
+            seen.update(tokens)
         token_total += len(tokens)
         previous_max = high
         next_page += 1
     if count is None or next_page != count + 1:
         raise ValueError("INCOMPLETE_PAGE_COVERAGE")
     return {"pages": count, "canonical_tokens": token_total,
-            "unique_tokens": len(seen), "page_coverage": "COMPLETE",
+            "unique_tokens": token_total if seen is None else len(seen),
+            "page_coverage": "COMPLETE",
             "page_order": "MONOTONIC", "unicode_ambiguity": "NONE_DETECTED",
             "extraction_completeness": "UNATTESTED",
             "period_and_tier_publication_provenance": "UNATTESTED",
@@ -133,15 +158,27 @@ def main(argv=None):
     parser.add_argument("--official-pdf", required=True)
     parser.add_argument("--pages-jsonl", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--owner-may-june-sorted", action="store_true",
+                        help="Use only the #49 Owner-attested 115-05-06 sorted role")
     args = parser.parse_args(argv)
     report = {"gate": "L1_OFFICIAL_PDF_EVIDENCE_HOLD", "official_pdf": "HOLD",
               "page_evidence": "HOLD", "global_not_win_authority": "HOLD",
               "production_integration": "HOLD", "owner_device": "HOLD"}
     try:
-        report["source"] = pdf_identity(args.official_pdf)
+        if args.owner_may_june_sorted:
+            report["source_provenance"] = "OWNER_ATTESTED_SOURCE_ONLY"
+            report["independent_official_https_byte_parity"] = "NOT_VERIFIED"
+            report["source_period"] = MAY_JUNE_PERIOD
+            report["source_role"] = "SORTED"
+            report["source"] = pdf_identity(
+                args.official_pdf, expected_bytes=MAY_JUNE_SORTED_BYTES,
+                expected_sha256=MAY_JUNE_SORTED_SHA256)
+        else:
+            report["source"] = pdf_identity(args.official_pdf)
         report["official_pdf"] = "SOURCE_BYTES_PASS"
-        report["pages"] = audit_pages(read_jsonl(args.pages_jsonl),
-                                       pdf_sha256=report["source"]["sha256"])
+        report["pages"] = audit_pages(
+            read_jsonl(args.pages_jsonl), pdf_sha256=report["source"]["sha256"],
+            owner_may_june_sorted=args.owner_may_june_sorted)
         report["page_evidence"] = "STRUCTURAL_AUDIT_PASS_UNATTESTED_EXTRACTION"
     except (ValueError, OSError, UnicodeError, json.JSONDecodeError) as exc:
         report["hold_reason"] = str(exc)

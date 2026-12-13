@@ -2,10 +2,13 @@
 import hashlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from issue13_lab_l1_official_pdf_audit import (
-    ENGINE, EXPECTED_SHA256, PERIOD, TIER, audit_pages, pdf_identity, read_jsonl,
+    ENGINE, EXPECTED_SHA256, PERIOD, TIER, MAY_JUNE_SORTED_SHA256,
+    MAY_JUNE_PERIOD, MAY_JUNE_PAGES, MAY_JUNE_TOKENS_PER_PAGE,
+    audit_pages, pdf_identity, read_jsonl,
 )
 
 
@@ -15,7 +18,52 @@ def page(number, total, text):
             "period": PERIOD, "tier": TIER, "text": text}
 
 
+def owner_page(number, total, first, count=50):
+    result = page(number, total, " ".join(
+        f"AB{i:08d}" for i in range(first, first + count)))
+    result["period"] = MAY_JUNE_PERIOD
+    result["pdf_sha256"] = MAY_JUNE_SORTED_SHA256
+    return result
+
+
 class L1AuditTest(unittest.TestCase):
+    def test_owner_scope_exact_page_and_token_count_contract(self):
+        self.assertEqual(MAY_JUNE_PAGES * MAY_JUNE_TOKENS_PER_PAGE, 3850000)
+        with self.assertRaisesRegex(ValueError, "PAGE_COVERAGE_OR_ORDER_MISMATCH"):
+            audit_pages([owner_page(1, 2, 1)], owner_may_june_sorted=True)
+        with self.assertRaisesRegex(ValueError, "OWNER_PAGE_TOKEN_COUNT_MISMATCH"):
+            audit_pages([owner_page(1, 77000, 1, 49)], owner_may_june_sorted=True)
+        with self.assertRaisesRegex(ValueError, "INCOMPLETE_PAGE_COVERAGE"):
+            audit_pages([owner_page(1, 77000, 1)], owner_may_june_sorted=True)
+
+    def test_owner_scope_wrong_period_or_draw_role_rejected(self):
+        wrong = owner_page(1, 77000, 1)
+        wrong["pdf_sha256"] = "bd80ee884233f7f38ad9004622d2bb004204f2dca50de373788e022c7018dba6"
+        with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH"):
+            audit_pages([wrong], owner_may_june_sorted=True)
+        with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH"):
+            audit_pages([], pdf_sha256=wrong["pdf_sha256"], owner_may_june_sorted=True)
+        wrong["pdf_sha256"] = MAY_JUNE_SORTED_SHA256
+        wrong["period"] = PERIOD
+        with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH"):
+            audit_pages([wrong], owner_may_june_sorted=True)
+
+    def test_owner_scope_bounded_order_and_complete_synthetic_only(self):
+        # Reduced page count is injected only in this synthetic unit test.
+        with patch("issue13_lab_l1_official_pdf_audit.MAY_JUNE_PAGES", 2):
+            result = audit_pages(iter([owner_page(1, 2, 1), owner_page(2, 2, 51)]),
+                                 owner_may_june_sorted=True)
+            self.assertEqual(result["canonical_tokens"], 100)
+            self.assertEqual(result["unique_tokens"], 100)
+            self.assertEqual(result["global_not_win_authority"], "HOLD")
+            self.assertEqual(result["extraction_completeness"], "UNATTESTED")
+            with self.assertRaisesRegex(ValueError, "DUPLICATE_INVOICE_TOKEN"):
+                audit_pages([owner_page(1, 2, 1), owner_page(2, 2, 50)],
+                            owner_may_june_sorted=True)
+            with self.assertRaisesRegex(ValueError, "GLOBAL_PAGE_SORT_ORDER_UNPROVEN"):
+                audit_pages([owner_page(1, 2, 51), owner_page(2, 2, 1)],
+                            owner_may_june_sorted=True)
+
     def test_synthetic_sorted_pages_only_structural_audit_not_verdict(self):
         result = audit_pages([page(1, 2, "AB12345678 CD12345678"),
                               page(2, 2, "EF12345678 GH12345678")])

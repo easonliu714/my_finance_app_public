@@ -620,3 +620,7 @@ Shared exclusive marker binds operation, role, page, request and source SHA. Rec
 ### G6 native bridge complete-page contract regression repair
 
 CI #130 exposed stale single-token positive fixtures after the Oracle required exactly 50 distinct full10 tokens. Align bridge admission with that contract and use complete synthetic fixtures; reject 1, 2, 49 and 51 tokens for either role. Successor CI required; synthetic tests do not establish native point-of-use custody, real PDF evidence, Owner UAT or production authority. All remain HOLD.
+
+
+## 2026-12-13 OWNER_DIRECT — #50 bounded 115-05-06 sorted structural audit
+The existing offline JSONL audit default remains legacy 115-07-08. Explicit `--owner-may-june-sorted` binds the #49 exact sorted role (119769589 bytes, SHA256 1efe4dcc5af410c9b5cfaf3ca605c2b8aea1e9259a4f16ebd8f8b9ea7110d0fe), fixes 77000 pages and 50 canonical unique sorted tokens per page, rejects scope/count/order mismatches and uses only page-local tokens plus prior maximum rather than retaining a global identifier set. Wrong role hash remains rejected. JSONL extraction completeness is UNATTESTED; independent HTTPS parity NOT_VERIFIED; global NOT_WIN, actual Android process/device and production integration remain HOLD. This is host evidence preparation, not a new PDF export route, actual source execution or release authorization. Synthetic tests authored; successor exact CI required.
