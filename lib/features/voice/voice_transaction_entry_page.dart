@@ -155,6 +155,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   bool _speechBusy = false;
   bool _speechStarting = false;
   bool _speechListening = false;
+  // Invalidate callbacks from stopped, failed or superseded sessions.
+  int _speechEpoch = 0;
   bool _reviewConfirmed = false;
   bool _reviewNeedsReconfirm = false;
   bool _handoffInProgress = false;
@@ -533,6 +535,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
       setState(() => _speechBusy = true);
       await _speechPort.stop();
       if (!mounted) return;
+      _speechEpoch++;
       setState(() {
         _speechBusy = false;
         _speechListening = false;
@@ -542,6 +545,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     }
 
     final previousTranscript = _transcriptController.text;
+    final epoch = ++_speechEpoch;
     setState(() {
       // Starting the recognizer is not yet a new draft. Keep the old
       // review and identity until a new session or new speech actually exists.
@@ -551,11 +555,18 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
       _speechMessage = '正在啟動系統語音辨識…';
     });
     final result = await _speechPort.start(
-      onResult: _handleSpeechResult,
-      onStatus: _handleSpeechStatus,
-      onError: _handleSpeechError,
+      onResult: (words, isFinal) {
+        if (epoch == _speechEpoch) _handleSpeechResult(words, isFinal);
+      },
+      onStatus: (status) {
+        if (epoch == _speechEpoch) _handleSpeechStatus(status);
+      },
+      onError: (message) {
+        if (epoch == _speechEpoch) _handleSpeechError(message);
+      },
     );
     if (!mounted) return;
+    if (!result.started) _speechEpoch++;
     setState(() {
       if (!result.started && _transcriptController.text.trim().isEmpty) {
         _transcriptController.text = previousTranscript;
@@ -622,6 +633,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
       await _speechPort.stop();
       if (!mounted) return;
     }
+    // Parsing establishes the reviewed source boundary. Late recognizer
+    // callbacks must not erase the draft identity after this point.
+    _speechEpoch++;
     final candidate = widget.parser.parse(_transcriptController.text);
     final matchedMerchant = VoiceTransactionReferenceMatcher.matchUnique(
       candidate.merchantCandidate,

@@ -250,6 +250,52 @@ void main() {
     expect(speech.isListening, isTrue);
   });
 
+  testWidgets('stopped session callbacks cannot erase reviewed draft or new speech',
+      (tester) async {
+    _useTallViewport(tester);
+    final speech = _ControllableSpeechPort();
+    await tester.pumpWidget(MaterialApp(
+      home: VoiceTransactionEntryPage(
+        speechPort: speech,
+        categoryOptionsOverride: const ['早餐'],
+        merchantOptionsOverride: const ['OK便利商店'],
+        accountRecordsOverride: const [
+          AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    final stale = speech._onResult!;
+    speech.emit(VoiceTransactionEntryPage.exampleTranscript);
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+
+    stale('支付999元', true);
+    await tester.pump();
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    speech.emit('我在OK便利商店');
+    stale('支付999元', true);
+    await tester.pump();
+    expect(_transcriptText(tester), '我在OK便利商店');
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+  });
+
   testWidgets('review confirmation stays draft-only and handoff uses reviewed seed',
       (tester) async {
     _useTallViewport(tester);
