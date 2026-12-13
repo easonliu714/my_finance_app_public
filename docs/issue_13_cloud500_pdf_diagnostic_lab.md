@@ -1,4 +1,8 @@
-## CURRENT — 2026-12-12 Asia/Taipei | #50 distinguish dual-period source pins in APK evidence
+## CURRENT — 2026-12-13 Asia/Taipei | #50 read-only host audit output custody
+
+Prior exact ad2c33e9cdd3b297f2ec80042dbaf8a9af520ce8 CI150 run49071065057 SUCCESS; 16 offline structural tests PASS, Lab signer check PASS, artifact16658671532 active at read (independent actual ZIP/APK verification not performed this round). Host audit previously used write_text on an arbitrary output path, including input/evidence aliases. Reject existing paths including symlinks before scan and create a new report exclusively; return HOLD on concurrent creation/I/O error. Three synthetic regressions cover source and report alias preservation, output race and normal new report. Use a new output filename on every invocation. Local tests NOT_RUN; successor CI required. No native, signing, PDF provenance, independent negative or production authority changes. Actual source runtime/device HOLD.
+
+## HISTORICAL — 2026-12-12 Asia/Taipei | #50 distinguish dual-period source pins in APK evidence
 
 CI148 historical APK static verification PASS; its TARGET_PERIOD is the legacy 115-07-08 single-PDF route, not the separate #49 Owner-attested May-June source pair. The existing LabL1DispatchFence already pins distinct 115-05-06 sorted/draw hashes. Add a build-time fail-closed parity check for both exact role pins and record the two scopes separately in APK authority evidence; role swap, missing and duplicate pin regressions authored. No actual PDF import, global negative, device result, production activation, signer or permission change. Successor CI and APK inspection required; prior CI148 artifact remains historical exact-head evidence. OWNER_ACTION=NONE.
 

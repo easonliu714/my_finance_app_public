@@ -161,6 +161,12 @@ def main(argv=None):
     parser.add_argument("--owner-may-june-sorted", action="store_true",
                         help="Use only the #49 Owner-attested 115-05-06 sorted role")
     args = parser.parse_args(argv)
+    output = Path(args.output)
+    # Never truncate retained source/evidence, including a symlink or hardlink.
+    # Check before the expensive scan; exclusive creation also closes the race.
+    if output.exists() or output.is_symlink():
+        print("LAB_L1_OUTPUT=HOLD_ALREADY_EXISTS")
+        return 49
     report = {"gate": "L1_OFFICIAL_PDF_EVIDENCE_HOLD", "official_pdf": "HOLD",
               "page_evidence": "HOLD", "global_not_win_authority": "HOLD",
               "production_integration": "HOLD", "owner_device": "HOLD"}
@@ -182,8 +188,12 @@ def main(argv=None):
         report["page_evidence"] = "STRUCTURAL_AUDIT_PASS_UNATTESTED_EXTRACTION"
     except (ValueError, OSError, UnicodeError, json.JSONDecodeError) as exc:
         report["hold_reason"] = str(exc)
-    Path(args.output).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n",
-                                 encoding="utf-8")
+    try:
+        with output.open("x", encoding="utf-8") as target:
+            target.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    except OSError:
+        print("LAB_L1_OUTPUT=HOLD_CREATE_FAILED")
+        return 49
     print("LAB_L1_SOURCE=" + report["official_pdf"])
     print("LAB_L1_PAGE_EVIDENCE=" + report["page_evidence"])
     print("LAB_L1_GLOBAL_NOT_WIN=HOLD")

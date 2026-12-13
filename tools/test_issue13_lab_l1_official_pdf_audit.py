@@ -1,5 +1,7 @@
 """L1 negative/positive contract tests use synthetic data, never official PASS."""
 import hashlib
+import json
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -8,7 +10,7 @@ from pathlib import Path
 from issue13_lab_l1_official_pdf_audit import (
     ENGINE, EXPECTED_SHA256, PERIOD, TIER, MAY_JUNE_SORTED_SHA256,
     MAY_JUNE_PERIOD, MAY_JUNE_PAGES, MAY_JUNE_TOKENS_PER_PAGE,
-    audit_pages, pdf_identity, read_jsonl,
+    audit_pages, pdf_identity, read_jsonl, main,
 )
 
 
@@ -27,6 +29,57 @@ def owner_page(number, total, first, count=50):
 
 
 class L1AuditTest(unittest.TestCase):
+    def test_audit_never_overwrites_source_or_existing_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = root / "source.pdf"
+            pages = root / "pages.jsonl"
+            report = root / "previous.json"
+            pdf.write_bytes(b"immutable pdf fixture")
+            pages.write_bytes(b"immutable page fixture")
+            report.write_bytes(b"previous report")
+            alias = root / "pdf-hardlink"
+            os.link(pdf, alias)
+            symlink = root / "pages-symlink"
+            symlink.symlink_to(pages)
+            broken = root / "broken-symlink"
+            broken.symlink_to(root / "absent")
+            for output in (pdf, pages, report, alias, symlink, broken):
+                with self.subTest(output=output.name):
+                    self.assertEqual(main(["--official-pdf", str(pdf),
+                        "--pages-jsonl", str(pages), "--output", str(output)]), 49)
+            self.assertEqual(pdf.read_bytes(), b"immutable pdf fixture")
+            self.assertEqual(pages.read_bytes(), b"immutable page fixture")
+            self.assertEqual(report.read_bytes(), b"previous report")
+            self.assertFalse((root / "absent").exists())
+
+    def test_audit_output_race_fails_closed_without_clobber(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "report.json"
+            def source_identity(_):
+                output.write_bytes(b"concurrent evidence")
+                return {"sha256": EXPECTED_SHA256}
+            with patch("issue13_lab_l1_official_pdf_audit.pdf_identity", side_effect=source_identity), \
+                 patch("issue13_lab_l1_official_pdf_audit.read_jsonl", return_value=[
+                     page(1, 1, "AB12345678")]):
+                self.assertEqual(main(["--official-pdf", "fixture",
+                    "--pages-jsonl", "fixture", "--output", str(output)]), 49)
+            self.assertEqual(output.read_bytes(), b"concurrent evidence")
+
+    def test_audit_new_report_remains_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "new.json"
+            with patch("issue13_lab_l1_official_pdf_audit.pdf_identity", return_value={
+                "sha256": EXPECTED_SHA256}), \
+                 patch("issue13_lab_l1_official_pdf_audit.read_jsonl", return_value=[
+                     page(1, 1, "AB12345678")]):
+                self.assertEqual(main(["--official-pdf", "fixture",
+                    "--pages-jsonl", "fixture", "--output", str(output)]), 0)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(report["global_not_win_authority"], "HOLD")
+            self.assertEqual(report["page_evidence"],
+                             "STRUCTURAL_AUDIT_PASS_UNATTESTED_EXTRACTION")
+
     def test_owner_scope_exact_page_and_token_count_contract(self):
         self.assertEqual(MAY_JUNE_PAGES * MAY_JUNE_TOKENS_PER_PAGE, 3850000)
         with self.assertRaisesRegex(ValueError, "PAGE_COVERAGE_OR_ORDER_MISMATCH"):
