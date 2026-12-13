@@ -2507,5 +2507,42 @@
     "reader_runtime": "NOT_RUN",
     "cutover": "HOLD",
     "next": "Independent fresh pointer verification of new two groups; reader runtime and semantic parity"
+  },
+  "d20_q18f_independent_probe": {
+    "writer": "OWNER_DIRECT",
+    "status": "GOV02_PARTIAL",
+    "parent": "cf7b7a1018a56564384b32593f9af40d3811ca0b",
+    "checked_locator_blob": "97333161c109cfede2ffabe33bfdd749c474e23a",
+    "groups": 2,
+    "prior_verified_groups": 50,
+    "combined_verified_groups": 52,
+    "heading_checks": 394,
+    "records": [
+      {
+        "ref": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "dc3a2d7b80311f88656ed1e8ddf6390a71751d6d",
+        "bytes": 89580,
+        "headings": 36,
+        "errors": [],
+        "tree": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+        "pass": true
+      },
+      {
+        "ref": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "ed8934e88e47281000100b3a8319de41f5987b11",
+        "bytes": 1100746,
+        "headings": 358,
+        "errors": [],
+        "tree": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+        "pass": true
+      }
+    ],
+    "range_convention": "LF split preserves terminal empty line, same as stored locators; initial probe excluding trailing LF differed at final range only",
+    "reader_runtime": "NOT_RUN",
+    "semantic_parity": "HOLD",
+    "cutover": "HOLD",
+    "next": "Preserve Q18g canonical successor custody; actual reader runtime and semantic parity before cutover"
   }
 }

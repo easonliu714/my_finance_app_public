@@ -107,3 +107,7 @@ Exact predecessor Q18a repaired d6065c7b9a616bab72174dfd2ba9ac2a2dcabf6c through
 
 ## 2026-12-13 OWNER_DIRECT D19 Q18f custody and D18 independent locator checks
 D18 additional eight exact ref/path/blob groups resolved against four nontruncated trees; all 1,548 stored heading/range checks matched full pinned text. Prior 42-group D17 checks retained, cumulative 50/50. Q18f exact A 3cd3bccbc5e22c9e12ffeeb0aa53def3501af145 CI1583 run48962716916 attempt2 three jobs SUCCESS; parent a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e. Four full Git SHA1 and two insertion/relabel parity checks PASS; new capacity-safe continuation_02 97333161c109cfede2ffabe33bfdd749c474e23a holds two groups, combined52; original30 and continuation20 unchanged. New group independent fresh pointer probe pending. Candidate only, deployed reader runtime NOT_RUN, cutover HOLD. No authority change.
+
+## 2026-12-13 OWNER_DIRECT D20 independent Q18f pointer verification
+
+D19 continuation_02 exact blob 97333161c109cfede2ffabe33bfdd749c474e23a: two exact ref/path/blob groups resolved against nontruncated Git tree, byte lengths and all 394 heading/range checks matched immutable text (LF split retains terminal empty line; excluding it differs only in final range). Prior 50 retained; cumulative 52/52. Locator files unchanged. Reader runtime NOT_RUN, semantic parity/cutover HOLD. Next Q18g successor custody and runtime parity. No authority change.
