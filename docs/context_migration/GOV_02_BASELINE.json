@@ -2444,5 +2444,68 @@
     "reader_runtime": "NOT_RUN",
     "cutover": false,
     "next": "Independent pointer probe of newly added eight groups/full 50; Q18f successor custody in capacity-safe continuation; full runtime/semantic parity"
+  },
+  "d19_q18f": {
+    "writer": "OWNER_DIRECT",
+    "status": "GOV02_PARTIAL",
+    "parent": "f9df4a675e0ee7a60cf64915f3405576b135aa03",
+    "original_and_previous_continuation_preserved": true,
+    "d18_independent_probe": {
+      "groups": 8,
+      "prior_verified_groups": 42,
+      "combined": 50,
+      "nontruncated_trees": 4,
+      "heading_checks": 1548,
+      "result": "PASS"
+    },
+    "records": [
+      {
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "previous_ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "previous_blob": "d4d91fc145dcb7e865ebd9a1da6a1d12ec8207fd",
+        "ref": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+        "blob": "dc3a2d7b80311f88656ed1e8ddf6390a71751d6d",
+        "bytes": 89580,
+        "previous_bytes": 86571,
+        "history_parity": "INSERT_AND_CURRENT_RELABEL",
+        "inserted_lines": 6,
+        "full_git_sha1": "PASS",
+        "headings": 36
+      },
+      {
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "previous_ref": "a63b2c7b15a630bc7a26d9cd35b8fddbd1d8d05e",
+        "previous_blob": "218ee7b89415db07892789a4ed09c5c4f61e29f5",
+        "ref": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+        "blob": "ed8934e88e47281000100b3a8319de41f5987b11",
+        "bytes": 1100746,
+        "previous_bytes": 1097737,
+        "history_parity": "INSERT_AND_CURRENT_RELABEL",
+        "inserted_lines": 6,
+        "full_git_sha1": "PASS",
+        "headings": 358
+      }
+    ],
+    "ci": {
+      "head": "3cd3bccbc5e22c9e12ffeeb0aa53def3501af145",
+      "run": 48962716916,
+      "attempt": 2,
+      "conclusion": "success",
+      "jobs": [
+        150651565819,
+        150651567528,
+        150651567925
+      ]
+    },
+    "continuation_02": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION_02.json",
+      "blob": "97333161c109cfede2ffabe33bfdd749c474e23a",
+      "groups": 2,
+      "combined": 52,
+      "bytes": 100105
+    },
+    "reader_runtime": "NOT_RUN",
+    "cutover": "HOLD",
+    "next": "Independent fresh pointer verification of new two groups; reader runtime and semantic parity"
   }
 }
