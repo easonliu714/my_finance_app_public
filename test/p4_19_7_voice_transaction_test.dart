@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/merchant/canonical_merchant_repository.dart';
 import 'package:my_finance_app/features/transaction/transaction_entry_page.dart';
@@ -12,6 +13,43 @@ import 'package:my_finance_app/features/voice/voice_transaction_entry_page.dart'
 import 'package:my_finance_app/features/voice/voice_transaction_parser.dart';
 
 void main() {
+  test('platform cancellation during initialize never starts native listen',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    await port.cancel();
+    speech.initializeGate.complete(true);
+    expect((await starting).started, isFalse);
+    expect(speech.localeRequests, 0);
+    expect(speech.listenRequests, 0);
+    expect(port.isListening, isFalse);
+  });
+
+  test('platform cancellation during locale discovery never starts native listen',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    speech.initializeGate.complete(true);
+    await speech.localeRequested.future;
+    await port.cancel();
+    speech.localeGate.complete(<LocaleName>[]);
+    expect((await starting).started, isFalse);
+    expect(speech.listenRequests, 0);
+    expect(port.isListening, isFalse);
+  });
+
   group('P4.19.7 deterministic transcript parser', () {
     const parser = VoiceTransactionParser();
 
@@ -621,5 +659,37 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
     stopCalls++;
     await stopGate?.future;
     if (!keepActiveOnStop) _active = false;
+  }
+}
+
+class _DeferredPlatformSpeech implements SpeechToText {
+  final initializeRequested = Completer<void>();
+  final initializeGate = Completer<bool>();
+  final localeRequested = Completer<void>();
+  final localeGate = Completer<List<LocaleName>>();
+  int localeRequests = 0;
+  int listenRequests = 0;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    switch (invocation.memberName) {
+      case #initialize:
+        initializeRequested.complete();
+        return initializeGate.future;
+      case #locales:
+        localeRequests++;
+        localeRequested.complete();
+        return localeGate.future;
+      case #listen:
+        listenRequests++;
+        return Future<void>.value();
+      case #cancel:
+      case #stop:
+        return Future<void>.value();
+      case #isListening:
+        return false;
+      default:
+        return super.noSuchMethod(invocation);
+    }
   }
 }

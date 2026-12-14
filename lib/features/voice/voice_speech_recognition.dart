@@ -63,12 +63,24 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
     _onStatus = onStatus;
     _onError = onError;
 
+    if (_manualSessionActive) {
+      return const VoiceSpeechStartResult(started: true);
+    }
+    // Capture generation before the first await: cancel/stop must also
+    // invalidate a recognizer whose initialization has not finished.
+    final generation = ++_sessionGeneration;
+    const cancelled = VoiceSpeechStartResult(
+      started: false,
+      message: '語音辨識已取消；你仍可直接輸入文字。',
+    );
     try {
       if (!_initialized) {
-        _available = await _speech.initialize(
+        final available = await _speech.initialize(
           onStatus: _handleStatus,
           onError: _handleError,
         );
+        if (generation != _sessionGeneration) return cancelled;
+        _available = available;
         _initialized = true;
       }
       if (!_available) {
@@ -78,19 +90,14 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
         );
       }
 
-      if (_manualSessionActive) {
-        return const VoiceSpeechStartResult(started: true);
-      }
-
       _manualSessionActive = true;
       _restartScheduled = false;
       _restartAttempt = 0;
-      _sessionGeneration += 1;
       _committedWords = '';
       _cycleWords = '';
       _lastResultAt = null;
-      final generation = _sessionGeneration;
       final started = await _startPlatformCycle(generation);
+      if (generation != _sessionGeneration) return cancelled;
       if (!started) {
         _manualSessionActive = false;
         return const VoiceSpeechStartResult(
@@ -100,6 +107,7 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
       }
       return const VoiceSpeechStartResult(started: true);
     } catch (_) {
+      if (generation != _sessionGeneration) return cancelled;
       _manualSessionActive = false;
       return const VoiceSpeechStartResult(
         started: false,
@@ -115,6 +123,11 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
 
     try {
       final locales = await _speech.locales();
+      // A stopped/superseded cycle must not initiate native listening after
+      // locale discovery resumes.
+      if (!_manualSessionActive || generation != _sessionGeneration) {
+        return false;
+      }
       String? localeId;
       for (final locale in locales) {
         final normalized = locale.localeId.toLowerCase().replaceAll('-', '_');
@@ -127,16 +140,19 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
       _cycleWords = '';
       _lastResultAt = null;
       await _speech.listen(
-        onResult: _handleResult,
+        onResult: (result) {
+          if (generation == _sessionGeneration) _handleResult(result);
+        },
         listenOptions: SpeechListenOptions(
           localeId: localeId,
           listenFor: const Duration(seconds: 60),
           pauseFor: const Duration(seconds: 30),
         ),
       );
-      if (_manualSessionActive && generation == _sessionGeneration) {
-        _onStatus?.call('listening');
+      if (!_manualSessionActive || generation != _sessionGeneration) {
+        return false;
       }
+      _onStatus?.call('listening');
       return true;
     } catch (_) {
       return false;
@@ -288,7 +304,8 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
     final generation = _sessionGeneration;
     final delay = _restartDelay(_restartAttempt);
     Future<void>.delayed(delay, () async {
-      if (!_manualSessionActive || generation != _sessionGeneration) {
+      if (generation != _sessionGeneration) return;
+      if (!_manualSessionActive) {
         _restartScheduled = false;
         return;
       }
