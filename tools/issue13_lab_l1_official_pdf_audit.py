@@ -93,7 +93,7 @@ def audit_pages(records, *, pdf_sha256=None, owner_may_june_sorted=False):
             raise ValueError("PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH")
         page, pages, content = item["page"], item["page_count"], item["text"]
         if type(page) is not int or type(pages) is not int or \
-                pages < 1 or pages > 100000 or page != next_page or \
+                pages < 1 or pages > 100000 or page != next_page or page > pages or \
                 (count is not None and pages != count) or \
                 (owner_may_june_sorted and pages != MAY_JUNE_PAGES):
             raise ValueError("PAGE_COVERAGE_OR_ORDER_MISMATCH")

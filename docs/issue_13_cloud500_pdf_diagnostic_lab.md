@@ -650,3 +650,8 @@ CI154 exact predecessor aef86a96f5ceb98b948b012287d81beb4d43b902 SUCCESS; Lab si
 ## 2026-12-14 — Legacy scope bounded uniqueness and hash binding (Owner-direct 19:59)
 
 Exact predecessor 6c37ada53f5b782e4c24a94c7547a68e4892cfdc CI155 run49212301388 SUCCESS, job151394578585, Lab signer/permissions and upload passed; artifact16717786267 active, CI-reported ZIP digest sha256:27d28f348bbd63b834346bf7f0b65c5e464017e32bef988966f900f8fb53fdee, independent bytes NOT_VERIFIED. Legacy 115-07-08 full audit now uses the same bounded monotonic uniqueness proof as Owner scope, without retaining all tokens; equal boundary fails duplicate, backward order (including earlier duplicate) fails order. Both scopes reject explicit noncanonical SHA overrides. Three synthetic regressions authored; successor CI pending. No extraction, negative verdict, production or device authority.
+
+
+## 2026-12-14 23:28 — Fail early on declared page-count overrun
+
+Exact predecessor fca068122608e73bddb74275cf813f2f5696e59f CI156 run49281411273 SUCCESS job151624896792; Lab signer/permissions/upload passed, artifact16750525010 active, CI ZIP digest sha256:972660500a6e06b947371227e8b0b540c9aa535b25d7d76c8c85a3e7dd62ba9e, independent bytes NOT_VERIFIED. The streaming full audit now rejects page > declared page_count immediately before token processing; a generator regression ensures remaining untrusted rows are not consumed. Successor CI pending. No extraction, global negative, production or device authority.

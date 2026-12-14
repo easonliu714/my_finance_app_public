@@ -128,6 +128,14 @@ class L1AuditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "INTRA_PAGE_SORT_ORDER_UNPROVEN"):
             audit_pages([page(1, 1, "CD12345678 AB12345678")])
 
+    def test_overrun_rejected_without_consuming_remaining_stream(self):
+        def rows():
+            yield page(1, 1, "AB12345678")
+            yield page(2, 1, "CD12345678")
+            self.fail("audit consumed evidence beyond declared page count")
+        with self.assertRaisesRegex(ValueError, "PAGE_COVERAGE_OR_ORDER_MISMATCH"):
+            audit_pages(rows())
+
     def test_missing_page_rejected(self):
         with self.assertRaisesRegex(ValueError, "INCOMPLETE_PAGE_COVERAGE"):
             audit_pages([page(1, 2, "AB12345678")])
