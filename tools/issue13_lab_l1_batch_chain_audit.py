@@ -12,40 +12,13 @@ from pathlib import Path
 
 from issue13_lab_l1_batch_audit import audit_batch
 from issue13_lab_l1_official_pdf_audit import (
-    _unique_keys, audit_pages, pdf_identity,
+    _unique_keys, _require_flat_json_object, audit_pages, pdf_identity,
     MAY_JUNE_SORTED_BYTES, MAY_JUNE_SORTED_SHA256, MAY_JUNE_PERIOD,
 )
 
 BATCH_NAME = re.compile(r"l1-pages-([1-9][0-9]{0,5})-([0-9]{1,24})\.jsonl\Z")
 MAX_BATCH_BYTES = 4_000_000
 MAX_LINE_BYTES = 1_000_000
-
-
-def _require_flat_json_object(text):
-    """Reject nesting before JSON decoding; quoted text may contain brackets."""
-    if not text.lstrip().startswith("{"):
-        raise ValueError("L1_CHAIN_JSONL_INVALID")
-    depth = 0
-    in_string = False
-    escaped = False
-    for char in text:
-        if in_string:
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == '"':
-                in_string = False
-        elif char == '"':
-            in_string = True
-        elif char == "{":
-            if depth:
-                raise ValueError("L1_CHAIN_JSONL_INVALID")
-            depth += 1
-        elif char == "}":
-            depth -= 1
-        elif char in "[]":
-            raise ValueError("L1_CHAIN_JSONL_INVALID")
 
 
 def _read_batch(path):
@@ -68,7 +41,7 @@ def _read_batch(path):
                 raise ValueError("L1_CHAIN_JSONL_LINE_BUDGET")
             try:
                 decoded = line.decode("utf-8")
-                _require_flat_json_object(decoded)
+                _require_flat_json_object(decoded, error_code="L1_CHAIN_JSONL_INVALID")
                 row = json.loads(decoded, object_pairs_hook=_unique_keys)
             except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
                 raise ValueError("L1_CHAIN_JSONL_INVALID") from exc

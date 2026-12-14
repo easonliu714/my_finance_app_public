@@ -142,6 +142,33 @@ def _unique_keys(pairs):
     return result
 
 
+def _require_flat_json_object(text, *, error_code):
+    """Reject nesting before JSON decoding; quoted text may contain brackets."""
+    if not text.lstrip().startswith("{"):
+        raise ValueError(error_code)
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char == "{":
+            if depth:
+                raise ValueError(error_code)
+            depth += 1
+        elif char == "}":
+            depth -= 1
+        elif char in "[]":
+            raise ValueError(error_code)
+
+
 def read_jsonl(path):
     with Path(path).open("r", encoding="utf-8") as source:
         while True:
@@ -150,7 +177,11 @@ def read_jsonl(path):
                 break
             if len(line) > 2_100_000:
                 raise ValueError("PAGE_EVIDENCE_LINE_UNBOUNDED")
-            yield json.loads(line, object_pairs_hook=_unique_keys)
+            _require_flat_json_object(line, error_code="PAGE_EVIDENCE_JSONL_INVALID")
+            try:
+                yield json.loads(line, object_pairs_hook=_unique_keys)
+            except (json.JSONDecodeError, RecursionError) as exc:
+                raise ValueError("PAGE_EVIDENCE_JSONL_INVALID") from exc
 
 
 def main(argv=None):

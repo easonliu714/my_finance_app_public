@@ -640,3 +640,8 @@ Exact predecessor `246125623d6079ead8b5f90e5e23ec21f771d161` CI #152 run 4910416
 
 
 CI #153 exact `d46268066b81d369db0cdda746ed0ce16329d1e8` run 49123777597 FAILED, job 151110796472 step 4. Python decoded 2,000 nested arrays before rejecting schema, contrary to the fixture's assumed recursion limit. Successor checks the flat scalar-object contract before JSON decoding, including nested objects/arrays and quoted bracket/escape positive regression. Retains defensive RecursionError handling, no test relaxation, no source/negative/device authority. New exact CI required.
+
+
+## 2026-12-14 — Full JSONL decoder parity (Owner-direct)
+
+CI154 exact predecessor aef86a96f5ceb98b948b012287d81beb4d43b902 SUCCESS; Lab signer/permissions and upload succeeded, artifact16679929356 active at read; ZIP digest CI-reported sha256:c8649ef036eb848c2ed73e8f6e89173de4b7ffd34bb8444d289ccd592de71f8e, independent bytes NOT_VERIFIED. The standalone full-file JSONL path previously lacked the batch chain's pre-decode flat-object guard. Shared guard now rejects nested structures before decoding in both paths, with separate stable error codes and preserved quoted content. Two synthetic regressions authored, successor CI required. Actual PDF/native/negative/device/production HOLD.

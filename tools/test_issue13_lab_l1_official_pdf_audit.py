@@ -178,6 +178,30 @@ class L1AuditTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "DUPLICATE_PAGE_EVIDENCE_FIELD"):
                 list(read_jsonl(path))
 
+    def test_full_jsonl_rejects_nested_structure_before_decode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pages.jsonl"
+            for invalid in ("[" * 2000 + "0" + "]" * 2000,
+                            '{"text":{"nested":"AB12345678"}}'):
+                path.write_text(invalid + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_JSONL_INVALID"):
+                    list(read_jsonl(path))
+            output = Path(tmp) / "hold.json"
+            with patch("issue13_lab_l1_official_pdf_audit.pdf_identity",
+                       return_value={"sha256": EXPECTED_SHA256}):
+                self.assertEqual(main(["--official-pdf", "fixture",
+                    "--pages-jsonl", str(path), "--output", str(output)]), 49)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(report["page_evidence"], "HOLD")
+            self.assertEqual(report["global_not_win_authority"], "HOLD")
+
+    def test_full_jsonl_preserves_quoted_brackets_and_escapes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pages.jsonl"
+            expected = page(1, 1, 'AB12345678 [text] {"quoted"} \\')
+            path.write_text(json.dumps(expected) + "\n", encoding="utf-8")
+            self.assertEqual(list(read_jsonl(path)), [expected])
+
     def test_page_text_embedded_in_lowercase_word_not_token(self):
         with self.assertRaisesRegex(ValueError, "PAGE_WITHOUT_CANONICAL_TOKENS"):
             audit_pages([page(1, 1, "abcAB12345678def")])
