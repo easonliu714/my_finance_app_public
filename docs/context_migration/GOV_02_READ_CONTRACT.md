@@ -134,3 +134,8 @@ Two Q18i sources independently verified against immutable nontruncated Git trees
 ## 2026-12-14 19:59 — GOV02 D25 independent Q18j and Q18k custody
 
 Two Q18j sources independently verified against immutable nontruncated Git trees, full blob SHA1, byte counts and all 402 stored heading ranges; cumulative 60 verified. Two Q18k canonical sources added, full SHA1 and history insertion/relabel parity PASS, total 62 groups; new independent Q18k locator probe pending. CI1588 exact 67ae320ed3d76c4da1adfb26b87ad2b6ebef6904 3/3 SUCCESS. Reader runtime NOT_RUN, semantic parity/cutover HOLD. No history deletion.
+
+
+## 2026-12-14 23:28 — GOV02 D26 candidate reader execution
+
+Q18k 404 independent heading ranges PASS; 62 independently verified groups, Q18l two new groups (406 headings), 64 indexed. Four full Git blob SHA1 and two insertion/relabel history checks PASS. New read-only candidate reader and fixture runner executed using identical function definitions on four exact sources, 36/36 checks PASS (current/history text, stale/live selection, byte budget, tampered source, duplicate locator and wrong blob). Caller must supply fresh trusted live ref and exact nontruncated tree metadata. Standalone module invocation/deployed direct-reader compatibility/full semantic parity and cutover HOLD; no canonical changes or authority activation.

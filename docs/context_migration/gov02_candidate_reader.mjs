@@ -1,0 +1,30 @@
+// Read-only candidate core. Caller supplies verified immutable tree metadata and explicit live ref. No network or cutover.
+function bytes(s){return encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,(_,h)=>String.fromCharCode(parseInt(h,16)))}
+
+function sha1(s){let n=s.length,arr=new Uint8Array(Math.ceil((n+9)/64)*64);for(let i=0;i<n;i++)arr[i]=s.charCodeAt(i);arr[n]=128;let v=new DataView(arr.buffer);v.setUint32(arr.length-4,n*8);let h=[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0],w=new Int32Array(80),rot=(x,k)=>(x<<k)|(x>>>(32-k));for(let p=0;p<arr.length;p+=64){for(let i=0;i<16;i++)w[i]=v.getInt32(p+i*4);for(let i=16;i<80;i++)w[i]=rot(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);let [a,b,c,d,e]=h;for(let i=0;i<80;i++){let f,k;if(i<20){f=(b&c)|(~b&d);k=0x5a827999}else if(i<40){f=b^c^d;k=0x6ed9eba1}else if(i<60){f=(b&c)|(b&d)|(c&d);k=0x8f1bbcdc}else{f=b^c^d;k=0xca62c1d6}let t=(rot(a,5)+f+e+k+w[i])|0;e=d;d=c;c=rot(b,30);b=a;a=t}h=h.map((x,i)=>(x+[a,b,c,d,e][i])|0)}return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+
+function sections(s){let lines=s.split("\n"),a=[];for(let i=0;i<lines.length;i++){let heading=lines[i];if(/^#{1,6} /.test(heading))a.push({start:i+1,heading,classification:/^#{1,6} CURRENT\b/.test(heading)?"CURRENT_LABEL":/^#{1,6} HISTORICAL\b/.test(heading)?"HISTORICAL_LABEL":"UNCLASSIFIED"})}return a.map((x,i)=>({...x,end:i+1<a.length?a[i+1].start-1:lines.length}))}
+
+function openCandidateSource({shards,ref,path,blob,byteCount,content}){
+  if(!/^[0-9a-f]{40}$/.test(ref)||!/^[0-9a-f]{40}$/.test(blob)||!["docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md","docs/PROJECT_UI_API_DB_FEATURE_TREE.md"].includes(path))throw Error("INVALID_SOURCE_ID");
+  const matches=shards.flatMap(x=>x.sources).filter(x=>x.ref===ref&&x.path===path);
+  if(matches.length!==1||matches[0].blob!==blob)throw Error("LOCATOR_ID_MISMATCH");
+  const binary=bytes(content);
+  if(binary.length!==byteCount||sha1("blob "+binary.length+"\0"+binary)!==blob)throw Error("SOURCE_BYTES_MISMATCH");
+  const actual=sections(content),stored=matches[0].sections;
+  if(actual.length!==stored.length||actual.some((x,i)=>["start","end","heading","classification"].some(k=>x[k]!==stored[i][k])))throw Error("LOCATOR_RANGE_MISMATCH");
+  if(actual.filter(x=>x.classification==="CURRENT_LABEL").length!==1)throw Error("CURRENT_AMBIGUOUS");
+  const lines=content.split("\n");
+  return {headingCount:actual.length,read({start,mode,liveRef,maxBytes=49152}){
+    if(mode!=="CURRENT"&&mode!=="HISTORY")throw Error("INVALID_MODE");
+    if(!Number.isInteger(maxBytes)||maxBytes<1||maxBytes>49152)throw Error("INVALID_BUDGET");
+    const x=actual.find(v=>v.start===start);
+    if(!x)throw Error("UNKNOWN_HEADING");
+    if(mode==="CURRENT"&&(ref!==liveRef||x.classification!=="CURRENT_LABEL"))throw Error("NOT_LIVE_CURRENT");
+    if(mode==="HISTORY"&&x.classification==="CURRENT_LABEL"&&ref===liveRef)throw Error("LIVE_CURRENT_NOT_HISTORY");
+    const value=lines.slice(x.start-1,x.end).join("\n");
+    if(bytes(value).length>maxBytes)throw Error("SECTION_BUDGET_EXCEEDED");
+    return {ref,path,blob,start:x.start,end:x.end,mode,authority:"CANDIDATE_ONLY",text:value};
+  }};
+}
+export {bytes, sha1, openCandidateSource};

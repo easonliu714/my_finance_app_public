@@ -2812,5 +2812,99 @@
     "semantic_parity": "HOLD",
     "cutover": "HOLD",
     "next": "Independent Q18k locator probe and actual reader runtime; no cutover"
+  },
+  "d26_reader_candidate": {
+    "writer": "OWNER_DIRECT",
+    "parent": "95b173de9a37286e3a8dc2034ac8d02cc177c4d3",
+    "independent_q18k": [
+      {
+        "ref": "67ae320ed3d76c4da1adfb26b87ad2b6ebef6904",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "1473575958db62c3d6dac129300811c0df189a37",
+        "bytes": 100107,
+        "headings": 41,
+        "pass": true
+      },
+      {
+        "ref": "67ae320ed3d76c4da1adfb26b87ad2b6ebef6904",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "b1705ce35eea62348a16db44cacef7e1f6bd609f",
+        "bytes": 1111273,
+        "headings": 363,
+        "pass": true
+      }
+    ],
+    "verified_groups": 62,
+    "new_q18l": [
+      {
+        "ref": "c2afd811115ce87769a3bf3b497f2d0b89228203",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "4b3595b63c05ba754430e6c0cd97db1408ce047d",
+        "bytes": 102115,
+        "headings": 42,
+        "pass": true
+      },
+      {
+        "ref": "c2afd811115ce87769a3bf3b497f2d0b89228203",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "fc3e50ae8b8c9608f565bb08234deb85f0cc79ca",
+        "bytes": 1113281,
+        "headings": 364,
+        "pass": true
+      }
+    ],
+    "combined_groups": 64,
+    "full_git_sha1": "4/4 PASS",
+    "history_parity": "2/2 PASS",
+    "continuation_02": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION_02.json",
+      "blob": "0ec7b33d9eea0b61e001f1164fddb7c35d699b67",
+      "bytes": 707751
+    },
+    "candidate_reader": {
+      "path": "docs/context_migration/gov02_candidate_reader.mjs",
+      "blob": "29e918d6cf6047bd287b8d0870d9cf4f66b42153",
+      "test_path": "docs/context_migration/test_gov02_candidate_reader.mjs",
+      "test_blob": "8d645842506543f755855a04d0f7f97a1324ee96",
+      "actual_checks": 36,
+      "results": [
+        {
+          "ref": "67ae320ed3d76c4da1adfb26b87ad2b6ebef6904",
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "checks": 9,
+          "headings": 41,
+          "currentBytes": 1983,
+          "historyBytes": 2035
+        },
+        {
+          "ref": "67ae320ed3d76c4da1adfb26b87ad2b6ebef6904",
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "checks": 9,
+          "headings": 363,
+          "currentBytes": 1983,
+          "historyBytes": 2035
+        },
+        {
+          "ref": "c2afd811115ce87769a3bf3b497f2d0b89228203",
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "checks": 9,
+          "headings": 42,
+          "currentBytes": 2004,
+          "historyBytes": 1986
+        },
+        {
+          "ref": "c2afd811115ce87769a3bf3b497f2d0b89228203",
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "checks": 9,
+          "headings": 364,
+          "currentBytes": 2004,
+          "historyBytes": 1986
+        }
+      ],
+      "execution": "Same function definitions executed in Code Mode on exact source bytes; standalone module invocation NOT_RUN",
+      "deployed_reader": "HOLD"
+    },
+    "semantic_parity": "SCOPED_READ_PARITY_ONLY",
+    "cutover": "HOLD"
   }
 }
