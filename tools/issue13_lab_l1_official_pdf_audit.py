@@ -75,12 +75,13 @@ def audit_pages(records, *, pdf_sha256=None, owner_may_june_sorted=False):
     expected_sha = MAY_JUNE_SORTED_SHA256 if owner_may_june_sorted else EXPECTED_SHA256
     if pdf_sha256 is None:
         pdf_sha256 = expected_sha
-    if owner_may_june_sorted and pdf_sha256 != expected_sha:
+    if pdf_sha256 != expected_sha:
         raise ValueError("PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH")
     count = None
     next_page = 1
     previous_max = None
-    seen = None if owner_may_june_sorted else set()
+    # Strict page-local and cross-page order proves global uniqueness.
+    # Retain only the previous maximum, for both supported scopes.
     token_total = 0
     for item in records:
         if not isinstance(item, dict) or set(item) != {
@@ -104,8 +105,7 @@ def audit_pages(records, *, pdf_sha256=None, owner_may_june_sorted=False):
             raise ValueError("PAGE_WITHOUT_CANONICAL_TOKENS")
         if owner_may_june_sorted and len(tokens) != MAY_JUNE_TOKENS_PER_PAGE:
             raise ValueError("OWNER_PAGE_TOKEN_COUNT_MISMATCH")
-        if len(tokens) != len(set(tokens)) or (
-                seen is not None and any(v in seen for v in tokens)):
+        if len(tokens) != len(set(tokens)):
             raise ValueError("DUPLICATE_INVOICE_TOKEN")
         # Renderer text-piece order is not an attested sorted sequence.
         # Never label a page MONOTONIC using only its min/max token.
@@ -113,18 +113,16 @@ def audit_pages(records, *, pdf_sha256=None, owner_may_june_sorted=False):
             raise ValueError("INTRA_PAGE_SORT_ORDER_UNPROVEN")
         low, high = min(tokens), max(tokens)
         if previous_max is not None and low <= previous_max:
-            if owner_may_june_sorted and low == previous_max:
+            if low == previous_max:
                 raise ValueError("DUPLICATE_INVOICE_TOKEN")
             raise ValueError("GLOBAL_PAGE_SORT_ORDER_UNPROVEN")
-        if seen is not None:
-            seen.update(tokens)
         token_total += len(tokens)
         previous_max = high
         next_page += 1
     if count is None or next_page != count + 1:
         raise ValueError("INCOMPLETE_PAGE_COVERAGE")
     return {"pages": count, "canonical_tokens": token_total,
-            "unique_tokens": token_total if seen is None else len(seen),
+            "unique_tokens": token_total,
             "page_coverage": "COMPLETE",
             "page_order": "MONOTONIC", "unicode_ambiguity": "NONE_DETECTED",
             "extraction_completeness": "UNATTESTED",

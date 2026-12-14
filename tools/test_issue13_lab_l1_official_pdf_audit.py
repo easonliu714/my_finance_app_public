@@ -140,6 +140,23 @@ class L1AuditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "GLOBAL_PAGE_SORT_ORDER_UNPROVEN"):
             audit_pages([page(1, 2, "CD12345678"), page(2, 2, "AB12345678")])
 
+    def test_legacy_scope_cannot_override_expected_source_hash(self):
+        wrong = page(1, 1, "AB12345678")
+        wrong["pdf_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_SOURCE_OR_SCOPE_MISMATCH"):
+            audit_pages([wrong], pdf_sha256=wrong["pdf_sha256"])
+
+    def test_legacy_cross_page_boundary_duplicate_rejected(self):
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_INVOICE_TOKEN"):
+            audit_pages(iter([page(1, 2, "AB12345678 CD12345678"),
+                              page(2, 2, "CD12345678 EF12345678")]))
+
+    def test_legacy_nonadjacent_duplicate_fails_order(self):
+        with self.assertRaisesRegex(ValueError, "GLOBAL_PAGE_SORT_ORDER_UNPROVEN"):
+            audit_pages(iter([page(1, 3, "AB12345678"),
+                              page(2, 3, "CD12345678"),
+                              page(3, 3, "AB12345678")]))
+
     def test_duplicate_invoice_rejected(self):
         with self.assertRaisesRegex(ValueError, "DUPLICATE_INVOICE_TOKEN"):
             audit_pages([page(1, 2, "AB12345678"), page(2, 2, "AB12345678")])

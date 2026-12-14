@@ -645,3 +645,8 @@ CI #153 exact `d46268066b81d369db0cdda746ed0ce16329d1e8` run 49123777597 FAILED,
 ## 2026-12-14 — Full JSONL decoder parity (Owner-direct)
 
 CI154 exact predecessor aef86a96f5ceb98b948b012287d81beb4d43b902 SUCCESS; Lab signer/permissions and upload succeeded, artifact16679929356 active at read; ZIP digest CI-reported sha256:c8649ef036eb848c2ed73e8f6e89173de4b7ffd34bb8444d289ccd592de71f8e, independent bytes NOT_VERIFIED. The standalone full-file JSONL path previously lacked the batch chain's pre-decode flat-object guard. Shared guard now rejects nested structures before decoding in both paths, with separate stable error codes and preserved quoted content. Two synthetic regressions authored, successor CI required. Actual PDF/native/negative/device/production HOLD.
+
+
+## 2026-12-14 — Legacy scope bounded uniqueness and hash binding (Owner-direct 19:59)
+
+Exact predecessor 6c37ada53f5b782e4c24a94c7547a68e4892cfdc CI155 run49212301388 SUCCESS, job151394578585, Lab signer/permissions and upload passed; artifact16717786267 active, CI-reported ZIP digest sha256:27d28f348bbd63b834346bf7f0b65c5e464017e32bef988966f900f8fb53fdee, independent bytes NOT_VERIFIED. Legacy 115-07-08 full audit now uses the same bounded monotonic uniqueness proof as Owner scope, without retaining all tokens; equal boundary fails duplicate, backward order (including earlier duplicate) fails order. Both scopes reject explicit noncanonical SHA overrides. Three synthetic regressions authored; successor CI pending. No extraction, negative verdict, production or device authority.
