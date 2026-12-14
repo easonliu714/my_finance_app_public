@@ -124,3 +124,8 @@ All four D21 groups independently matched exact nontruncated trees, blob byte le
 ## 2026-12-13 — GOV02 D23 Q18i canonical custody
 
 Exact Q18i A `780d7b2e1d595c623ce32891aba8b400b043f29d` CI1586 3/3 SUCCESS; full Git blob SHA1 recomputation 4/4 and history insertion/relabel parity 2/2 PASS. Two new immutable locator groups (39+361 headings); combined 58, prior 56 independently verified; new independent pointer/range checks pending. Existing locator entries preserved, reader runtime and semantic parity HOLD. No authority cutover.
+
+
+## 2026-12-14 — GOV02 D24 independent Q18i and Q18j custody
+
+Two Q18i sources independently verified against immutable nontruncated Git trees, full blob SHA1, byte counts and all 400 stored heading ranges; cumulative 58 verified. Two Q18j canonical sources added, full SHA1 and history insertion/relabel parity PASS, total 60 groups; new independent Q18j locator probe pending. CI1587 exact 5229e9486401e2b39eab011ee58de286ccfa0474 3/3 SUCCESS. Reader runtime NOT_RUN, semantic parity/cutover HOLD. No history deletion.

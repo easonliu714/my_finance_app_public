@@ -2706,5 +2706,58 @@
       "blob": "f7d148f6589b3bac64fe7e249509d43fa380bc91",
       "bytes": 401640
     }
+  },
+  "d24_q18i_probe_q18j_custody": {
+    "writer": "OWNER_DIRECT",
+    "parent": "203326a00b7f0956aba2b390ca8627015fef52f6",
+    "independent_q18i": [
+      {
+        "ref": "780d7b2e1d595c623ce32891aba8b400b043f29d",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "b62d9e2964f699ae318be993a0fe8a54fc5fa747",
+        "bytes": 96084,
+        "headings": 39,
+        "pass": true
+      },
+      {
+        "ref": "780d7b2e1d595c623ce32891aba8b400b043f29d",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "b8ed6a8b9e832834e66bb7a2051f505c9d6f8dff",
+        "bytes": 1107250,
+        "headings": 361,
+        "pass": true
+      }
+    ],
+    "verified_groups": 58,
+    "new_q18j": [
+      {
+        "ref": "5229e9486401e2b39eab011ee58de286ccfa0474",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "26e766f79b4f3644610877a7fcb06be112007c55",
+        "bytes": 98120,
+        "headings": 40,
+        "pass": true
+      },
+      {
+        "ref": "5229e9486401e2b39eab011ee58de286ccfa0474",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "60afb8b3782a4dc8834b656deec6054fcd39158d",
+        "bytes": 1109286,
+        "headings": 362,
+        "pass": true
+      }
+    ],
+    "combined_groups": 60,
+    "full_git_sha1": "4/4 PASS",
+    "history_parity": "2/2 PASS",
+    "continuation_02": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION_02.json",
+      "blob": "e9b5c1fd2b3d2ef341f36c22cd66d63e742a6eac",
+      "bytes": 503159
+    },
+    "reader_runtime": "NOT_RUN",
+    "semantic_parity": "HOLD",
+    "cutover": "HOLD",
+    "next": "Independent Q18j locator probe and actual reader runtime; no cutover"
   }
 }
