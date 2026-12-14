@@ -291,6 +291,43 @@ void main() {
     expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
   });
 
+  testWidgets('completed stop while port is active cannot authorize parse',
+      (tester) async {
+    _useTallViewport(tester);
+    final speech = _ControllableSpeechPort()..keepActiveOnStop = true;
+    await tester.pumpWidget(MaterialApp(
+      home: VoiceTransactionEntryPage(
+        speechPort: speech,
+        categoryOptionsOverride: const ['早餐'],
+        merchantOptionsOverride: const ['OK便利商店'],
+        accountRecordsOverride: const [
+          AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    speech.emit(VoiceTransactionEntryPage.exampleTranscript);
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    expect(speech.stopCalls, 1);
+    expect(speech.isListening, isTrue);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsNothing);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    expect(find.text('無法確認語音已停止；請重試停止或稍後解析。'), findsOneWidget);
+    speech.emit('stale callback');
+    await tester.pump();
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    speech.keepActiveOnStop = false;
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    expect(speech.stopCalls, 2);
+    expect(speech.isListening, isFalse);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsOneWidget);
+  });
+
   testWidgets('stopped session callbacks cannot erase reviewed draft or new speech',
       (tester) async {
     _useTallViewport(tester);
@@ -550,6 +587,7 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
   VoiceSpeechErrorCallback? _onError;
   Completer<void>? stopGate;
   int stopCalls = 0;
+  bool keepActiveOnStop = false;
 
   void emitError(String message) => _onError?.call(message);
 
@@ -582,6 +620,6 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
   Future<void> stop() async {
     stopCalls++;
     await stopGate?.future;
-    _active = false;
+    if (!keepActiveOnStop) _active = false;
   }
 }

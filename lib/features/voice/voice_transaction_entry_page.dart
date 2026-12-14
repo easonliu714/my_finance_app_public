@@ -542,7 +542,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     var stopped = false;
     try {
       await _speechPort.stop();
-      stopped = true;
+      // Completion alone is not proof that the recognizer is inactive.
+      stopped = !_speechPort.isListening;
     } catch (_) {
       // A failed stop must not authorize a review of changing text.
     } finally {
@@ -657,6 +658,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     if (_speechListening || _speechPort.isListening) {
       if (!await _stopSpeechForReview() || !mounted) return;
     }
+    // Recheck at the review boundary, including a port that becomes active
+    // again between completion and the continuation of this parse.
+    if (_speechPort.isListening) return;
     // Parsing establishes the reviewed source boundary. Late recognizer
     // callbacks must not erase the draft identity after this point.
     _speechEpoch++;
