@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -248,6 +249,46 @@ void main() {
     await tester.pump();
     expect(_transcriptText(tester), '我在OK便利商店，用一卡通支付了72元');
     expect(speech.isListening, isTrue);
+  });
+
+  testWidgets('parse waits for stop and error callback cannot release busy fence',
+      (tester) async {
+    _useTallViewport(tester);
+    final speech = _ControllableSpeechPort();
+    final stopGate = Completer<void>();
+    speech.stopGate = stopGate;
+    await tester.pumpWidget(MaterialApp(
+      home: VoiceTransactionEntryPage(
+        speechPort: speech,
+        categoryOptionsOverride: const ['早餐'],
+        merchantOptionsOverride: const ['OK便利商店'],
+        accountRecordsOverride: const [
+          AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    speech.emit(VoiceTransactionEntryPage.exampleTranscript);
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pump();
+    expect(speech.stopCalls, 1);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsNothing);
+    speech.emitError('stop pending');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(
+      find.byKey(VoiceTransactionEntryPage.parseKey)).onPressed, isNull);
+    expect(tester.widget<FilledButton>(
+      find.byKey(VoiceTransactionEntryPage.microphoneKey)).onPressed, isNull);
+    expect(tester.widget<TextField>(
+      find.byKey(VoiceTransactionEntryPage.transcriptFieldKey)).readOnly, isTrue);
+    stopGate.complete();
+    await tester.pumpAndSettle();
+    expect(speech.stopCalls, 1);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsOneWidget);
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
   });
 
   testWidgets('stopped session callbacks cannot erase reviewed draft or new speech',
@@ -506,6 +547,11 @@ class _UnavailableSpeechPort implements VoiceSpeechRecognitionPort {
 class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
   bool _active = false;
   VoiceSpeechResultCallback? _onResult;
+  VoiceSpeechErrorCallback? _onError;
+  Completer<void>? stopGate;
+  int stopCalls = 0;
+
+  void emitError(String message) => _onError?.call(message);
 
   @override
   bool get isListening => _active;
@@ -526,6 +572,7 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
     required VoiceSpeechErrorCallback onError,
   }) async {
     _onResult = onResult;
+    _onError = onError;
     _active = true;
     onStatus('listening');
     return const VoiceSpeechStartResult(started: true);
@@ -533,6 +580,8 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
 
   @override
   Future<void> stop() async {
+    stopCalls++;
+    await stopGate?.future;
     _active = false;
   }
 }

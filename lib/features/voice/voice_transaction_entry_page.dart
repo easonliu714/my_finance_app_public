@@ -154,6 +154,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   bool _referenceDataBusy = false;
   bool _speechBusy = false;
   bool _speechStarting = false;
+  bool _speechStopping = false;
   bool _speechListening = false;
   // Invalidate callbacks from stopped, failed or superseded sessions.
   int _speechEpoch = 0;
@@ -530,17 +531,40 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     _invalidateParsedState();
   }
 
-  Future<void> _toggleSpeech() async {
-    if (_speechListening || _speechPort.isListening) {
-      setState(() => _speechBusy = true);
+  // Hold the editing/parse fence until stop completes, even if a native
+  // error/status callback arrives during the asynchronous stop.
+  Future<bool> _stopSpeechForReview() async {
+    if (_speechBusy) return false;
+    setState(() {
+      _speechStopping = true;
+      _speechBusy = true;
+    });
+    var stopped = false;
+    try {
       await _speechPort.stop();
-      if (!mounted) return;
-      _speechEpoch++;
-      setState(() {
-        _speechBusy = false;
-        _speechListening = false;
-        _speechMessage = '已停止語音輸入；請確認文字內容後再解析。';
-      });
+      stopped = true;
+    } catch (_) {
+      // A failed stop must not authorize a review of changing text.
+    } finally {
+      if (mounted) {
+        _speechEpoch++;
+        setState(() {
+          _speechStopping = false;
+          _speechBusy = false;
+          _speechListening = !stopped && _speechPort.isListening;
+          _speechMessage = stopped
+              ? '已停止語音輸入；請確認文字內容後再解析。'
+              : '無法確認語音已停止；請重試停止或稍後解析。';
+        });
+      }
+    }
+    return mounted && stopped;
+  }
+
+  Future<void> _toggleSpeech() async {
+    if (_speechBusy) return;
+    if (_speechListening || _speechPort.isListening) {
+      await _stopSpeechForReview();
       return;
     }
 
@@ -622,16 +646,16 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     if (!mounted) return;
     setState(() {
       // Startup owns the busy fence until its final result is known.
-      if (!_speechStarting) _speechBusy = false;
+      if (!_speechStarting && !_speechStopping) _speechBusy = false;
       _speechListening = false;
       _speechMessage = message;
     });
   }
 
   Future<void> _parseTranscript() async {
+    if (_speechBusy) return;
     if (_speechListening || _speechPort.isListening) {
-      await _speechPort.stop();
-      if (!mounted) return;
+      if (!await _stopSpeechForReview() || !mounted) return;
     }
     // Parsing establishes the reviewed source boundary. Late recognizer
     // callbacks must not erase the draft identity after this point.
