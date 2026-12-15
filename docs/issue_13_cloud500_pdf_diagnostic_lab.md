@@ -655,3 +655,8 @@ Exact predecessor 6c37ada53f5b782e4c24a94c7547a68e4892cfdc CI155 run49212301388 
 ## 2026-12-14 23:28 — Fail early on declared page-count overrun
 
 Exact predecessor fca068122608e73bddb74275cf813f2f5696e59f CI156 run49281411273 SUCCESS job151624896792; Lab signer/permissions/upload passed, artifact16750525010 active, CI ZIP digest sha256:972660500a6e06b947371227e8b0b540c9aa535b25d7d76c8c85a3e7dd62ba9e, independent bytes NOT_VERIFIED. The streaming full audit now rejects page > declared page_count immediately before token processing; a generator regression ensures remaining untrusted rows are not consumed. Successor CI pending. No extraction, global negative, production or device authority.
+
+
+## 2026-12-15 12:21 — Full JSONL encoded-byte budget
+
+Exact predecessor 27ae05edda9319cfa31e32303abe4ff1a74d789d CI157 run49322525500 SUCCESS job151769453212; Lab signer/permissions/upload PASS, artifact16773433467 active at read, CI ZIP digest sha256:6972e08cf8fc0acc5e506ff4dfc4b7c9888f75c16aea5694960b190735c3bb00, independent bytes NOT_VERIFIED. Full-file JSONL now enforces its 2,100,000 limit on encoded bytes before UTF-8 decode, not on decoded characters; invalid UTF-8 has a stable controlled HOLD. Two synthetic regressions authored. This intentionally tightens the full-file limit; native batch limit unchanged. Actual source pair/device/extraction/global NOT_WIN/production HOLD.

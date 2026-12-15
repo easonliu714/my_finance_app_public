@@ -220,6 +220,25 @@ class L1AuditTest(unittest.TestCase):
             self.assertEqual(report["page_evidence"], "HOLD")
             self.assertEqual(report["global_not_win_authority"], "HOLD")
 
+    def test_full_jsonl_rejects_utf8_byte_overrun_before_decode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pages.jsonl"
+            # Character count is within the old limit, encoded bytes are not.
+            data = json.dumps(page(1, 1, "AB12345678" + "中" * 750000),
+                              ensure_ascii=False) + "\n"
+            self.assertLess(len(data), 2100000)
+            self.assertGreater(len(data.encode("utf-8")), 2100000)
+            path.write_bytes(data.encode("utf-8"))
+            with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_LINE_UNBOUNDED"):
+                list(read_jsonl(path))
+
+    def test_full_jsonl_invalid_utf8_is_controlled_hold(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pages.jsonl"
+            path.write_bytes(b'{"text":"\xff"}\n')
+            with self.assertRaisesRegex(ValueError, "PAGE_EVIDENCE_JSONL_INVALID"):
+                list(read_jsonl(path))
+
     def test_full_jsonl_preserves_quoted_brackets_and_escapes(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pages.jsonl"

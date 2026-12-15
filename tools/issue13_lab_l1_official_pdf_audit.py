@@ -167,18 +167,24 @@ def _require_flat_json_object(text, *, error_code):
             raise ValueError(error_code)
 
 
+MAX_FULL_JSONL_LINE_BYTES = 2_100_000
+
+
 def read_jsonl(path):
-    with Path(path).open("r", encoding="utf-8") as source:
+    # Bound encoded bytes before UTF-8 decoding, not decoded character count.
+    # Keep the full-file limit separate from the stricter native batch limit.
+    with Path(path).open("rb") as source:
         while True:
-            line = source.readline(2_100_001)
-            if not line:
+            raw = source.readline(MAX_FULL_JSONL_LINE_BYTES + 1)
+            if not raw:
                 break
-            if len(line) > 2_100_000:
+            if len(raw) > MAX_FULL_JSONL_LINE_BYTES:
                 raise ValueError("PAGE_EVIDENCE_LINE_UNBOUNDED")
-            _require_flat_json_object(line, error_code="PAGE_EVIDENCE_JSONL_INVALID")
             try:
+                line = raw.decode("utf-8")
+                _require_flat_json_object(line, error_code="PAGE_EVIDENCE_JSONL_INVALID")
                 yield json.loads(line, object_pairs_hook=_unique_keys)
-            except (json.JSONDecodeError, RecursionError) as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
                 raise ValueError("PAGE_EVIDENCE_JSONL_INVALID") from exc
 
 
