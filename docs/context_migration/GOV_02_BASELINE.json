@@ -2906,5 +2906,69 @@
     },
     "semantic_parity": "SCOPED_READ_PARITY_ONLY",
     "cutover": "HOLD"
+  },
+  "d27_standalone_reader": {
+    "writer": "OWNER_DIRECT",
+    "parent": "3ecc019f5aed2f3cce6f4e3b2f784dfe358126c4",
+    "independent_q18l": [
+      {
+        "ref": "c2afd811115ce87769a3bf3b497f2d0b89228203",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "4b3595b63c05ba754430e6c0cd97db1408ce047d",
+        "bytes": 102115,
+        "headings": 42,
+        "pass": true
+      },
+      {
+        "ref": "c2afd811115ce87769a3bf3b497f2d0b89228203",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "fc3e50ae8b8c9608f565bb08234deb85f0cc79ca",
+        "bytes": 1113281,
+        "headings": 364,
+        "pass": true
+      }
+    ],
+    "verified_groups": 64,
+    "new_q18m": [
+      {
+        "ref": "81329ea71abbfada7e004ff06852a7c804ed2957",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "3acacad55ad5c7dd4e53c0ad41e1f8cbbfbd76c1",
+        "bytes": 104316,
+        "headings": 43,
+        "pass": true
+      },
+      {
+        "ref": "81329ea71abbfada7e004ff06852a7c804ed2957",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "75e9bee568df8463fa469e82a137fcbda1bbbbab",
+        "bytes": 1115482,
+        "headings": 365,
+        "pass": true
+      }
+    ],
+    "combined_groups": 66,
+    "full_git_sha1": "4/4 PASS",
+    "history_parity": "2/2 PASS",
+    "continuation_02": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION_02.json",
+      "blob": "4376dc7e15f43c340996334aafc32e84d5202552",
+      "bytes": 810826
+    },
+    "standalone_reader": {
+      "node": "22.16.0",
+      "command": "node --test test_gov02_reader_adapter.mjs",
+      "core_blob": "29e918d6cf6047bd287b8d0870d9cf4f66b42153",
+      "adapter_blob": "5bb8137f33c2fc8f6263e254a2a476f7b0415164",
+      "test_blob": "4f1ca00016c1f1ca4d62448edf483dbf3466bf05",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "scope": "Actual standalone ESM import and synthetic transport fixture tests; local git hash-object matches core and new blobs",
+      "live_transport": "NOT_RUN",
+      "deployment": "HOLD"
+    },
+    "semantic_parity": "SCOPED_READ_PARITY_ONLY",
+    "cutover": "HOLD"
   }
 }

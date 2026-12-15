@@ -139,3 +139,8 @@ Two Q18j sources independently verified against immutable nontruncated Git trees
 ## 2026-12-14 23:28 — GOV02 D26 candidate reader execution
 
 Q18k 404 independent heading ranges PASS; 62 independently verified groups, Q18l two new groups (406 headings), 64 indexed. Four full Git blob SHA1 and two insertion/relabel history checks PASS. New read-only candidate reader and fixture runner executed using identical function definitions on four exact sources, 36/36 checks PASS (current/history text, stale/live selection, byte budget, tampered source, duplicate locator and wrong blob). Caller must supply fresh trusted live ref and exact nontruncated tree metadata. Standalone module invocation/deployed direct-reader compatibility/full semantic parity and cutover HOLD; no canonical changes or authority activation.
+
+
+## 2026-12-15 12:21 — GOV02 D27 standalone ESM reader adapter
+
+Q18l 406 independent heading ranges PASS; 64 independently verified groups, Q18m two new custody groups, 66 indexed. Full Git blob SHA1 4/4 and history insertion/relabel 2/2 PASS. Added read-only transport adapter with exact commit/tree/path checks and head re-read after candidate output. Actual Node v22.16.0 `node --test test_gov02_reader_adapter.mjs` 8/8 PASS using synthetic transport fixtures; local git hash-object matches retained core and exact new adapter/test blobs. Prior D26 exact-source core 36/36 retained. Live authenticated GitHub transport integration NOT_RUN; full direct-reader compatibility, semantic parity and cutover HOLD. No canonical authority activation.
