@@ -144,3 +144,8 @@ Q18k 404 independent heading ranges PASS; 62 independently verified groups, Q18l
 ## 2026-12-15 12:21 — GOV02 D27 standalone ESM reader adapter
 
 Q18l 406 independent heading ranges PASS; 64 independently verified groups, Q18m two new custody groups, 66 indexed. Full Git blob SHA1 4/4 and history insertion/relabel 2/2 PASS. Added read-only transport adapter with exact commit/tree/path checks and head re-read after candidate output. Actual Node v22.16.0 `node --test test_gov02_reader_adapter.mjs` 8/8 PASS using synthetic transport fixtures; local git hash-object matches retained core and exact new adapter/test blobs. Prior D26 exact-source core 36/36 retained. Live authenticated GitHub transport integration NOT_RUN; full direct-reader compatibility, semantic parity and cutover HOLD. No canonical authority activation.
+
+
+## 2026-12-15 21:55 — GOV02 D28 live repository connector reader
+
+Q18m 408 independent heading ranges PASS; 66 independently verified groups; Q18n 410 new heading ranges, 68 groups indexed. Full Git blob SHA1 4/4 and history insertion/relabel 2/2 PASS. Exact retained core/adapter function text matched and executed with live authenticated GitHub connector: both Q18n canonical CURRENT sections returned 2,238 UTF-8 bytes each, Git blob SHA1 8d982df9c4af4bd0b75dbabbb1d74dc7c0d2427c, exact branch HEAD/commit/tree/path/blob and post-read HEAD verified, CANDIDATE_ONLY. New read-only transport function retained. D27 standalone synthetic ESM evidence remains scoped; new transport ESM invocation/Agent deployment and full semantic parity/cutover HOLD. No canonical authority activation.

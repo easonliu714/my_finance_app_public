@@ -2970,5 +2970,89 @@
     },
     "semantic_parity": "SCOPED_READ_PARITY_ONLY",
     "cutover": "HOLD"
+  },
+  "d28_live_reader": {
+    "writer": "OWNER_DIRECT",
+    "parent": "ca7a002cd5a961ffde702d7c763b53c1004724b3",
+    "independent_q18m": [
+      {
+        "ref": "81329ea71abbfada7e004ff06852a7c804ed2957",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "3acacad55ad5c7dd4e53c0ad41e1f8cbbfbd76c1",
+        "bytes": 104316,
+        "headings": 43,
+        "pass": true
+      },
+      {
+        "ref": "81329ea71abbfada7e004ff06852a7c804ed2957",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "75e9bee568df8463fa469e82a137fcbda1bbbbab",
+        "bytes": 1115482,
+        "headings": 365,
+        "pass": true
+      }
+    ],
+    "verified_groups": 66,
+    "new_q18n": [
+      {
+        "ref": "eb2784e50edf2c8f7ef5d941cabb64bd7a53ba0a",
+        "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+        "blob": "4880cb3647ddcb25fa8fc038ce4c2a7f617c8fc2",
+        "bytes": 106558,
+        "headings": 44,
+        "pass": true
+      },
+      {
+        "ref": "eb2784e50edf2c8f7ef5d941cabb64bd7a53ba0a",
+        "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+        "blob": "a4cc986f40c17614f172041119dd6977b38e4382",
+        "bytes": 1117724,
+        "headings": 366,
+        "pass": true
+      }
+    ],
+    "combined_groups": 68,
+    "full_git_sha1": "4/4 PASS",
+    "history_parity": "2/2 PASS",
+    "continuation_02": {
+      "path": "docs/context_migration/GOV_02_HEADING_LOCATORS_CONTINUATION_02.json",
+      "blob": "cff3aba9a868c4a7563a3a082c55cf1d8aeaace6",
+      "bytes": 914418
+    },
+    "live_connector": {
+      "source_function_match": true,
+      "core_blob": "29e918d6cf6047bd287b8d0870d9cf4f66b42153",
+      "adapter_blob": "5bb8137f33c2fc8f6263e254a2a476f7b0415164",
+      "transport_blob": "10d37afc80df3b0333a2f6272cb47d2defcd7123",
+      "tree": "c0ba4e0d18667fab4ec9862a3e7e0f6635647b38",
+      "results": [
+        {
+          "ref": "eb2784e50edf2c8f7ef5d941cabb64bd7a53ba0a",
+          "path": "docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md",
+          "blob": "4880cb3647ddcb25fa8fc038ce4c2a7f617c8fc2",
+          "start": 11,
+          "end": 17,
+          "output_bytes": 2238,
+          "output_git_blob_sha": "8d982df9c4af4bd0b75dbabbb1d74dc7c0d2427c",
+          "authority": "CANDIDATE_ONLY",
+          "live_read": "PASS"
+        },
+        {
+          "ref": "eb2784e50edf2c8f7ef5d941cabb64bd7a53ba0a",
+          "path": "docs/PROJECT_UI_API_DB_FEATURE_TREE.md",
+          "blob": "a4cc986f40c17614f172041119dd6977b38e4382",
+          "start": 1,
+          "end": 7,
+          "output_bytes": 2238,
+          "output_git_blob_sha": "8d982df9c4af4bd0b75dbabbb1d74dc7c0d2427c",
+          "authority": "CANDIDATE_ONLY",
+          "live_read": "PASS"
+        }
+      ],
+      "execution": "Exact core/adapter function text matched and executed in Code Mode with live repository connector HEAD/commit/tree/blob and post-read HEAD checks; transport function retained; standalone transport ESM and Agent integration NOT_RUN",
+      "deployment": "HOLD"
+    },
+    "semantic_parity": "SCOPED_READ_PARITY_ONLY",
+    "cutover": "HOLD"
   }
 }
