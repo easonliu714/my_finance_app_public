@@ -91,6 +91,17 @@ class ChainTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "L1_CHAIN_GAP_OR_OVERLAP"):
             audit_chain(self.root)
 
+    def test_extra_batch_rejected_before_open_after_complete_coverage(self):
+        from issue13_lab_l1_batch_chain_audit import _read_batch
+        first = write_batch(self.root, 1, [page(1, 1, "AB12345678")])
+        extra = write_batch(self.root, 2, [page(2, 2, "AB12345679")])
+        with patch("issue13_lab_l1_batch_chain_audit._read_batch",
+                   wraps=_read_batch) as reader:
+            with self.assertRaisesRegex(ValueError, "L1_CHAIN_PAGE_COUNT_OVERRUN"):
+                audit_chain(self.root)
+            reader.assert_called_once_with(first)
+        self.assertTrue(extra.is_file())
+
     def test_incomplete_nonterminal_batch_rejected(self):
         write_batch(self.root, 1, [page(1, 5, "AB00000001")])
         with self.assertRaisesRegex(ValueError, "L1_CHAIN_PARTIAL_BATCH"):

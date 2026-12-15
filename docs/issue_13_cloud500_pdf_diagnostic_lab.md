@@ -660,3 +660,8 @@ Exact predecessor fca068122608e73bddb74275cf813f2f5696e59f CI156 run49281411273 
 ## 2026-12-15 12:21 — Full JSONL encoded-byte budget
 
 Exact predecessor 27ae05edda9319cfa31e32303abe4ff1a74d789d CI157 run49322525500 SUCCESS job151769453212; Lab signer/permissions/upload PASS, artifact16773433467 active at read, CI ZIP digest sha256:6972e08cf8fc0acc5e506ff4dfc4b7c9888f75c16aea5694960b190735c3bb00, independent bytes NOT_VERIFIED. Full-file JSONL now enforces its 2,100,000 limit on encoded bytes before UTF-8 decode, not on decoded characters; invalid UTF-8 has a stable controlled HOLD. Two synthetic regressions authored. This intentionally tightens the full-file limit; native batch limit unchanged. Actual source pair/device/extraction/global NOT_WIN/production HOLD.
+
+
+## 2026-12-15 21:55 — Batch chain terminal coverage fence
+
+Exact predecessor d71d3cac1775b7dbed0261f9380f89c514b5c9ed CI158 run49462576385 SUCCESS job152263027924; Lab signer/permissions/upload PASS, active artifact16844001189, CI ZIP digest sha256:b23af252e58281af6ee07b2b7fe6f70ea36077ad5ea62068bde119690891aae1, independent bytes NOT_VERIFIED. Reject a contiguous extra batch after the declared final page before opening it; regression spies on batch reads and verifies retained evidence is not removed. Successor TEST/CI pending; actual source pair/native extraction/global NOT_WIN/production/device HOLD.

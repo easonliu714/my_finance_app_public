@@ -73,6 +73,9 @@ def audit_chain(directory, *, owner_may_june_sorted=False):
         for start, path in entries:
             if start != state["next_page"]:
                 raise ValueError("L1_CHAIN_GAP_OR_OVERLAP")
+            # Once coverage is complete, no additional batch may be opened.
+            if state["page_count"] is not None and start > state["page_count"]:
+                raise ValueError("L1_CHAIN_PAGE_COUNT_OVERRUN")
             rows = _read_batch(path)
             result = audit_batch(rows, first=start,
                                  owner_may_june_sorted=owner_may_june_sorted)
