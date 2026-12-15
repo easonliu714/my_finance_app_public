@@ -40,6 +40,8 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
   bool _initialized = false;
   bool _available = false;
   bool _manualSessionActive = false;
+  // A failed native stop must not appear as an inactive, review-safe port.
+  bool _nativeStopUnconfirmed = false;
   bool _restartScheduled = false;
   int _restartAttempt = 0;
   int _sessionGeneration = 0;
@@ -51,7 +53,8 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
   VoiceSpeechErrorCallback? _onError;
 
   @override
-  bool get isListening => _manualSessionActive;
+  bool get isListening =>
+      _manualSessionActive || _nativeStopUnconfirmed || _speech.isListening;
 
   @override
   Future<VoiceSpeechStartResult> start({
@@ -65,6 +68,12 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
 
     if (_manualSessionActive) {
       return const VoiceSpeechStartResult(started: true);
+    }
+    if (_nativeStopUnconfirmed || _speech.isListening) {
+      return const VoiceSpeechStartResult(
+        started: false,
+        message: '尚未確認語音已停止；請先重試停止。',
+      );
     }
     // Capture generation before the first await: cancel/stop must also
     // invalidate a recognizer whose initialization has not finished.
@@ -167,12 +176,11 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
     _restartAttempt = 0;
     _lastResultAt = null;
     _sessionGeneration += 1;
-    try {
-      await _speech.stop();
-    } catch (_) {
-      // Fail closed: transcript text already visible in the review page remains
-      // editable even if the platform speech service cannot stop cleanly.
-    }
+    _nativeStopUnconfirmed = true;
+    // Propagate stop failure to the review fence; do not let the next parse
+    // bypass a failed stop just because the manual session flag is false.
+    await _speech.stop();
+    _nativeStopUnconfirmed = _speech.isListening;
   }
 
   @override
@@ -183,10 +191,13 @@ class PlatformVoiceSpeechRecognitionPort implements VoiceSpeechRecognitionPort {
     _restartAttempt = 0;
     _lastResultAt = null;
     _sessionGeneration += 1;
+    _nativeStopUnconfirmed = true;
     try {
       await _speech.cancel();
+      _nativeStopUnconfirmed = _speech.isListening;
     } catch (_) {
-      // Cancellation must never create a transaction or clear user-entered text.
+      // Dispose uses unawaited cancel: keep the unresolved stop fence but do
+      // not throw an unhandled exception or clear user-entered text.
     }
   }
 

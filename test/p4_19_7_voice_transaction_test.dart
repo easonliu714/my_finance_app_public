@@ -50,6 +50,58 @@ void main() {
     expect(port.isListening, isFalse);
   });
 
+  test('platform stop exception stays unconfirmed until a successful retry',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    speech.initializeGate.complete(true);
+    await speech.localeRequested.future;
+    speech.localeGate.complete(<LocaleName>[]);
+    expect((await starting).started, isTrue);
+    speech.failStop = true;
+    // Native may already report false even while stop itself fails.
+    speech.nativeListening = false;
+    await expectLater(port.stop(), throwsStateError);
+    expect(port.isListening, isTrue);
+    expect((await port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    )).started, isFalse);
+    expect(speech.listenRequests, 1);
+    speech.failStop = false;
+    await port.stop();
+    expect(port.isListening, isFalse);
+  });
+
+  test('platform stop completion with native listening stays unconfirmed',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    speech.initializeGate.complete(true);
+    await speech.localeRequested.future;
+    speech.localeGate.complete(<LocaleName>[]);
+    expect((await starting).started, isTrue);
+    speech.keepNativeListeningOnStop = true;
+    await port.stop();
+    expect(port.isListening, isTrue);
+    speech.keepNativeListeningOnStop = false;
+    await port.stop();
+    expect(port.isListening, isFalse);
+  });
+
   group('P4.19.7 deterministic transcript parser', () {
     const parser = VoiceTransactionParser();
 
@@ -669,6 +721,9 @@ class _DeferredPlatformSpeech implements SpeechToText {
   final localeGate = Completer<List<LocaleName>>();
   int localeRequests = 0;
   int listenRequests = 0;
+  bool nativeListening = false;
+  bool failStop = false;
+  bool keepNativeListeningOnStop = false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -682,12 +737,17 @@ class _DeferredPlatformSpeech implements SpeechToText {
         return localeGate.future;
       case #listen:
         listenRequests++;
+        nativeListening = true;
         return Future<void>.value();
       case #cancel:
+        nativeListening = false;
+        return Future<void>.value();
       case #stop:
+        if (failStop) return Future<void>.error(StateError('stop failed'));
+        if (!keepNativeListeningOnStop) nativeListening = false;
         return Future<void>.value();
       case #isListening:
-        return false;
+        return nativeListening;
       default:
         return super.noSuchMethod(invocation);
     }
