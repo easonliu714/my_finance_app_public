@@ -102,6 +102,43 @@ void main() {
     expect(port.isListening, isFalse);
   });
 
+  for (final cancel in [true, false]) {
+    test('late native listen is fenced and drained after ${cancel ? 'cancel' : 'stop'}',
+        () async {
+      final speech = _DeferredPlatformSpeech()..listenGate = Completer<void>();
+      final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+      final starting = port.start(
+        onResult: (_, _) {},
+        onStatus: (_) {},
+        onError: (_) {},
+      );
+      await speech.initializeRequested.future;
+      speech.initializeGate.complete(true);
+      await speech.localeRequested.future;
+      speech.localeGate.complete(<LocaleName>[]);
+      await speech.listenRequested.future;
+
+      final stopping = cancel ? port.cancel() : port.stop();
+      await Future<void>.delayed(Duration.zero);
+      expect(speech.nativeListening, isFalse);
+      expect(port.isListening, isTrue);
+      expect((await port.start(
+        onResult: (_, _) {},
+        onStatus: (_) {},
+        onError: (_) {},
+      )).started, isFalse);
+      expect(speech.listenRequests, 1);
+
+      // The native listen activates only after the first stop has returned.
+      speech.listenGate!.complete();
+      expect((await starting).started, isFalse);
+      await stopping;
+      expect(cancel ? speech.cancelRequests : speech.stopRequests, 2);
+      expect(speech.nativeListening, isFalse);
+      expect(port.isListening, isFalse);
+    });
+  }
+
   group('P4.19.7 deterministic transcript parser', () {
     const parser = VoiceTransactionParser();
 
@@ -724,6 +761,10 @@ class _DeferredPlatformSpeech implements SpeechToText {
   bool nativeListening = false;
   bool failStop = false;
   bool keepNativeListeningOnStop = false;
+  final listenRequested = Completer<void>();
+  Completer<void>? listenGate;
+  int cancelRequests = 0;
+  int stopRequests = 0;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -737,12 +778,19 @@ class _DeferredPlatformSpeech implements SpeechToText {
         return localeGate.future;
       case #listen:
         listenRequests++;
+        if (!listenRequested.isCompleted) listenRequested.complete();
+        final gate = listenGate;
+        if (gate != null) {
+          return gate.future.then((_) { nativeListening = true; });
+        }
         nativeListening = true;
         return Future<void>.value();
       case #cancel:
+        cancelRequests++;
         nativeListening = false;
         return Future<void>.value();
       case #stop:
+        stopRequests++;
         if (failStop) return Future<void>.error(StateError('stop failed'));
         if (!keepNativeListeningOnStop) nativeListening = false;
         return Future<void>.value();
