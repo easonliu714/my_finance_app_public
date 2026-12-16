@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/merchant/canonical_merchant_repository.dart';
+import 'package:my_finance_app/features/transaction/reviewed_voice_save_fence.dart';
 import 'package:my_finance_app/features/transaction/transaction_entry_page.dart';
 import 'package:my_finance_app/features/voice/voice_speech_recognition.dart';
 import 'package:my_finance_app/features/voice/voice_transaction_entry_page.dart';
@@ -505,6 +506,7 @@ void main() {
       (tester) async {
     _useTallViewport(tester);
     TransactionEntrySeed? capturedSeed;
+    final fence = _FixtureVoiceFence();
     late final GoRouter router;
     router = GoRouter(
       initialLocation: '/voice-test',
@@ -512,6 +514,7 @@ void main() {
         GoRoute(
           path: '/voice-test',
           builder: (context, state) => VoiceTransactionEntryPage(
+            reviewedVoiceFence: fence,
             speechPort: _UnavailableSpeechPort(),
             categoryOptionsOverride: const ['早餐'],
             merchantOptionsOverride: const ['OK便利商店'],
@@ -552,6 +555,26 @@ void main() {
     expect(find.text('目前仍是交易草稿；尚未建立任何正式交易。'), findsOneWidget);
     expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
 
+    final reserved = Completer<bool>();
+    fence.reserveGate = reserved;
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pump();
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '70');
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pump();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(VoiceTransactionEntryPage.handoffKey))
+        .onPressed, isNull); // re-confirmed, but exact earlier handoff is still pending
+    reserved.complete(true);
+    await tester.pumpAndSettle();
+    expect(capturedSeed, isNull); // previous amount/confirmation cannot escape
+    expect(find.text('transaction-seed-received'), findsNothing);
+    fence.reserveGate = null;
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '72');
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
     await tester.pumpAndSettle();
 
@@ -683,6 +706,22 @@ void _useTallViewport(WidgetTester tester) {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+}
+
+class _FixtureVoiceFence implements ReviewedVoiceSaveFence {
+  Completer<bool>? reserveGate;
+  @override
+  Future<bool> reserve(String id, int generation) async {
+    final gate = reserveGate;
+    return gate == null ? true : await gate.future;
+  }
+  @override
+  Future<ReviewedVoiceClaim?> claim(String id, int generation) async => null;
+  @override
+  Future<VoiceReceiptReadback> inspect() async =>
+      const VoiceReceiptReadback(VoiceReceiptState.none);
+  @override
+  Future<bool> acknowledgeRecorded(String id) async => true;
 }
 
 class _UnavailableSpeechPort implements VoiceSpeechRecognitionPort {

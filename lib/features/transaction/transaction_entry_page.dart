@@ -15,6 +15,8 @@ import '../invoice/cloud_invoice_transaction_detail.dart';
 import '../merchant/canonical_merchant_repository.dart';
 import '../plan/source_transaction_installment_entry_card.dart';
 import 'grouped_account_choice_sheet.dart';
+import 'reviewed_voice_save_fence.dart';
+import 'transaction_ledger_refresh_signal.dart';
 import 'transaction_providers.dart';
 import 'transaction_record.dart';
 import 'transaction_store.dart';
@@ -35,6 +37,8 @@ class TransactionEntrySeed {
     this.note,
     this.occurredAt,
     this.stableRecordId,
+    this.reviewedVoiceFence,
+    this.reviewedVoiceGeneration,
     this.requireExplicitAccountSelection = false,
     this.requireExplicitCategorySelection = false,
     this.requireExplicitMerchantSelection = false,
@@ -61,6 +65,8 @@ class TransactionEntrySeed {
   /// Stable source identity used to make an external reviewed handoff
   /// idempotent across double-tap and re-entry.
   final String? stableRecordId;
+  final ReviewedVoiceSaveFence? reviewedVoiceFence;
+  final int? reviewedVoiceGeneration;
 
   /// These flags keep externally reviewed drafts fail-closed. A visual
   /// fallback must never count as formal user selection.
@@ -1010,6 +1016,14 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     // A same-name replacement is not the reviewed account. Re-read by ID
     // before the provider write; explicit picker selection updates that ID.
     final reviewedId = _reviewedPaymentAccountId;
+    final voiceFence = widget.seed?.reviewedVoiceFence;
+    final voiceGeneration = widget.seed?.reviewedVoiceGeneration;
+    final ledgerSignal = TransactionLedgerRefreshSignal.instance;
+    if (voiceFence != null &&
+        (reviewedId == null || !_requiresFinalSave || _stableSeedRecordId != record.id ||
+         voiceGeneration == null || !ledgerSignal.isConsentCurrent(voiceGeneration))) {
+      throw StateError('語音草稿已失效，未保存');
+    }
     if (reviewedId != null &&
         (record.type != TransactionType.expense ||
             !accounts.any((account) =>
@@ -1041,9 +1055,23 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       if (widget.initialRecord != null || _savedNewRecord != null) {
         throw StateError('已保存草稿請從交易明細編輯');
       }
-      await ref.read(transactionLedgerProvider.notifier).addReviewedExpense(
-        record, expectedAccountId: reviewedId,
-      );
+      final canonicalWriter = ref.read(transactionLedgerProvider.notifier);
+      if (voiceFence != null) {
+        // Persist uncertainty before the authoritative writer can be called.
+        final generation = voiceGeneration;
+        if (generation == null) throw StateError('語音草稿已失效，未保存');
+        final claim = await voiceFence.claim(record.id, generation);
+        if (claim == null) throw StateError('語音草稿已失效或尚待核對，未保存');
+        if (!mounted || !ledgerSignal.isConsentCurrent(generation)) {
+          // This exact in-memory ticket knows the writer was never invoked.
+          await claim.cancelBeforeWriter();
+          throw StateError('語音草稿已失效，未保存');
+        }
+        claim.markWriterInvoked();
+        // No asynchronous work or refund path between recording intent and
+        // invoking the existing canonical writer below.
+      }
+      await canonicalWriter.addReviewedExpense(record, expectedAccountId: reviewedId);
     } else if (widget.initialRecord != null || _savedNewRecord != null) {
       await ref.read(transactionLedgerProvider.notifier).updateRecord(record);
     } else {

@@ -9,7 +9,9 @@ import '../account/account_repository.dart';
 import '../category/expense_category_repository.dart';
 import '../category/expense_category_schema.dart';
 import '../merchant/canonical_merchant_repository.dart';
+import '../transaction/reviewed_voice_save_fence.dart';
 import '../transaction/transaction_entry_page.dart';
+import '../transaction/transaction_ledger_refresh_signal.dart';
 import '../transaction/transaction_type.dart';
 import 'voice_speech_recognition.dart';
 import 'voice_transaction_parser.dart';
@@ -19,6 +21,7 @@ class VoiceTransactionEntryPage extends StatefulWidget {
     super.key,
     this.parser = const VoiceTransactionParser(),
     this.speechPort,
+    this.reviewedVoiceFence,
     this.categoryOptionsOverride,
     this.merchantOptionsOverride,
     this.accountOptionsOverride,
@@ -134,6 +137,7 @@ class VoiceTransactionEntryPage extends StatefulWidget {
 
   final VoiceTransactionParser parser;
   final VoiceSpeechRecognitionPort? speechPort;
+  final ReviewedVoiceSaveFence? reviewedVoiceFence;
   final List<String>? categoryOptionsOverride;
   final List<String>? merchantOptionsOverride;
   final List<String>? accountOptionsOverride;
@@ -161,6 +165,11 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   bool _reviewConfirmed = false;
   bool _reviewNeedsReconfirm = false;
   bool _handoffInProgress = false;
+  int? _confirmedVoiceGeneration;
+  int? _parsedVoiceGeneration;
+  int _voiceReviewRevision = 0;
+  ReviewedVoiceSaveFence get _voiceFence =>
+      widget.reviewedVoiceFence ?? SqliteReviewedVoiceSaveFence.instance;
   // One random identity per parsed draft; review edits/re-entry reuse it.
   String? _draftRecordId;
   String _speechMessage = '可直接輸入文字；只有按下麥克風時才會啟動系統語音辨識。';
@@ -265,6 +274,10 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                         label: const Text('解析交易'),
                       ),
                     ],
+                  ),
+                  TextButton(
+                    onPressed: _handoffInProgress ? null : _inspectPriorVoiceSave,
+                    child: const Text('核對上筆語音入帳'),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -661,6 +674,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     // Recheck at the review boundary, including a port that becomes active
     // again between completion and the continuation of this parse.
     if (_speechPort.isListening) return;
+    final ledger = TransactionLedgerRefreshSignal.instance;
+    final parseGeneration = ledger.consentGeneration;
+    if (!ledger.isConsentCurrent(parseGeneration)) return;
     // Parsing establishes the reviewed source boundary. Late recognizer
     // callbacks must not erase the draft identity after this point.
     _speechEpoch++;
@@ -675,6 +691,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     );
     setState(() {
       _candidate = candidate;
+      _parsedVoiceGeneration = parseGeneration;
+      _confirmedVoiceGeneration = null;
+      _voiceReviewRevision++;
       _amountController.text = _number(candidate.amount);
       _selectedCategory = null;
       _selectedMerchant = matchedMerchant;
@@ -687,8 +706,11 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
 
   void _invalidateParsedState({bool setStateRequired = true}) {
     void change() {
+      _voiceReviewRevision++;
+      _parsedVoiceGeneration = null;
       _candidate = null;
       _draftRecordId = null;
+      _confirmedVoiceGeneration = null;
       _amountController.clear();
       _selectedCategory = null;
       _selectedMerchant = null;
@@ -707,6 +729,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   void _invalidateConfirmedReview() {
     if (!_reviewConfirmed && !_reviewNeedsReconfirm) return;
     setState(() {
+      _voiceReviewRevision++;
+      _confirmedVoiceGeneration = null;
       _reviewConfirmed = false;
       _reviewNeedsReconfirm = true;
     });
@@ -717,8 +741,17 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     if (candidate == null || candidate.intent != VoiceTransactionIntent.expense) return;
     if (_reviewFormKey.currentState?.validate() != true) return;
     if (!_accountIdsByLabel.containsKey(_selectedAccount)) return;
+    final signal = TransactionLedgerRefreshSignal.instance;
+    final generation = _parsedVoiceGeneration;
+    if (generation == null || !signal.isConsentCurrent(generation)) {
+      _invalidateParsedState();
+      _voiceReceiptMessage('帳本已變更；請重新解析並確認交易。');
+      return;
+    }
     setState(() {
+      _voiceReviewRevision++;
       _draftRecordId ??= 'voice-${const Uuid().v4()}';
+      _confirmedVoiceGeneration = generation;
       _reviewConfirmed = true;
       _reviewNeedsReconfirm = false;
     });
@@ -749,8 +782,24 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
 
     // Reuse the existing transaction entry stable-ID guard. Do not derive
     // identity from transcript content or create a new ID on each handoff.
+    final signal = TransactionLedgerRefreshSignal.instance;
+    final generation = _confirmedVoiceGeneration;
+    if (generation == null || !signal.isConsentCurrent(generation)) {
+      _invalidateParsedState();
+      _voiceReceiptMessage('帳本已變更；請重新解析並確認交易。');
+      return;
+    }
+    final revision = _voiceReviewRevision;
     setState(() => _handoffInProgress = true);
     try {
+      final reserved = await _voiceFence.reserve(draftRecordId, generation);
+      if (!mounted) return;
+      if (!reserved) {
+        _voiceReceiptMessage('上筆語音入帳尚待核對。未開啟新草稿。');
+        return;
+      }
+      if (!signal.isConsentCurrent(generation) || _draftRecordId != draftRecordId ||
+          _voiceReviewRevision != revision || !_reviewConfirmed || _reviewNeedsReconfirm) return;
       final savedId = await context.pushNamed<String>(
         TransactionEntryPage.routeName,
         extra: TransactionEntrySeed(
@@ -758,6 +807,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           requireFinalSave: true,
           returnSavedRecordId: true,
           stableRecordId: draftRecordId,
+          reviewedVoiceFence: _voiceFence,
+          reviewedVoiceGeneration: generation,
           accountName: account,
           reviewedPaymentAccountId: _accountIdsByLabel[account],
           amount: amount,
@@ -768,14 +819,63 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
       );
       // Cancellation or an unrelated result cannot consume the review.
       // Clear the source too, so the saved text is not silently reparsed.
-      if (mounted && savedId == draftRecordId &&
-          _draftRecordId == draftRecordId) {
+      if (savedId == draftRecordId) {
+        final recorded = await _voiceFence.acknowledgeRecorded(draftRecordId);
+        if (!mounted) return;
+        if (!recorded) {
+          _voiceReceiptMessage('入帳回執待核對；未重送交易。');
+          return;
+        }
+        if (_draftRecordId != draftRecordId) return;
         setState(() {
           _transcriptController.clear();
           _invalidateParsedState(setStateRequired: false);
           _speechMessage = '此草稿已保存記帳；請輸入下一筆交易。';
         });
       }
+    } catch (_) {
+      if (mounted) _voiceReceiptMessage('本機入帳回執無法核對；未重送交易。');
+    } finally {
+      if (mounted) setState(() => _handoffInProgress = false);
+    }
+  }
+
+  void _voiceReceiptMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _inspectPriorVoiceSave() async {
+    if (_handoffInProgress) return;
+    setState(() => _handoffInProgress = true);
+    try {
+      final observed = await _voiceFence.inspect();
+      if (!mounted) return;
+      if (observed.state == VoiceReceiptState.none) {
+        _voiceReceiptMessage('沒有待核對的語音入帳。');
+        return;
+      }
+      if (observed.state == VoiceReceiptState.unresolved || observed.draftId == null) {
+        _voiceReceiptMessage('無法確認上筆是否入帳；請先檢查帳本，不會重送。');
+        return;
+      }
+      final acknowledged = await showDialog<bool>(context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('核對上筆語音入帳'),
+          content: const Text('帳本有一筆同 ID 的交易。確認只會清除待核對狀態，不會變更帳本。'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false),
+                child: const Text('取消')),
+            TextButton(onPressed: () => Navigator.pop(context, true),
+                child: const Text('確認已核對')),
+          ],
+        ));
+      if (!mounted || acknowledged != true) return;
+      final cleared = await _voiceFence.acknowledgeRecorded(observed.draftId!);
+      if (mounted) _voiceReceiptMessage(cleared
+          ? '已核對上筆語音入帳。'
+          : '帳本已變更，保留待核對狀態。');
+    } catch (_) {
+      if (mounted) _voiceReceiptMessage('本機入帳回執無法核對；未重送交易。');
     } finally {
       if (mounted) setState(() => _handoffInProgress = false);
     }
