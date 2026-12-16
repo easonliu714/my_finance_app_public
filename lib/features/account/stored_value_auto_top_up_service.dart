@@ -23,8 +23,9 @@ class StoredValueAutoTopUpService {
   final DateTime Function() clock;
 
   Future<StoredValueAutoTopUpInsertResult> insertSourceTransaction(
-    TransactionRecord source,
-  ) {
+    TransactionRecord source, {
+    String? expectedPaymentAccountId,
+  }) {
     return database.transaction((txn) async {
       final existingSource = await txn.query(
         'transactions',
@@ -41,6 +42,38 @@ class StoredValueAutoTopUpService {
         );
       }
 
+      // All new source rows (including non-expenses) use name-based ledger
+      // keys. Check the same SQLite snapshot before inserting; preserve replay
+      // and legacy unmatched labels, but never write an ambiguous label.
+      final accounts = (await txn.query('accounts'))
+          .map(AccountRecord.fromMap)
+          .toList(growable: false);
+      // This check shares the SQLite transaction with source insertion and
+      // any local rule-generated transfer/audit. No UI snapshot is trusted.
+      if (expectedPaymentAccountId != null &&
+          (source.type != TransactionType.expense ||
+              !accounts.any((account) =>
+                  account.id == expectedPaymentAccountId &&
+                  !account.isArchived &&
+                  account.displayName == source.accountName))) {
+        throw StateError('草稿付款帳戶身分已變更，未保存交易');
+      }
+      _requireUnambiguousLabels(accounts, <String>{
+        source.accountName,
+        if (source.fromAccountName != null) source.fromAccountName!,
+        if (source.toAccountName != null) source.toAccountName!,
+      });
+
+      // Revalidate the non-debit route in the same SQLite snapshot as the
+      // actual insert. A stale adapter decision must never bypass debit
+      // authorization. Existing source replay above remains non-writing.
+      if (source.type == TransactionType.expense &&
+          accounts.any((account) => account.type == AccountType.debitCard &&
+              (account.displayName == source.accountName ||
+               account.displayName == source.accountName.trim()))) {
+        throw StateError('簽帳金融卡帳戶識別已變更，未保存交易');
+      }
+
       await txn.insert(
         'transactions',
         source.toMap(),
@@ -54,9 +87,6 @@ class StoredValueAutoTopUpService {
         );
       }
 
-      final accounts = (await txn.query('accounts'))
-          .map(AccountRecord.fromMap)
-          .toList(growable: false);
       final target = _findAccountByDisplayName(accounts, source.accountName);
       if (target == null ||
           target.isArchived ||
@@ -92,6 +122,10 @@ class StoredValueAutoTopUpService {
           'The enabled stored-value rule references an invalid linked account.',
         );
       }
+
+      // Funding is ID-linked, but balances and generated transfer rows are
+      // still label-based. An exception rolls back the source row as well.
+      _requireUnambiguousLabels(accounts, <String>{funding.displayName});
 
       final transactions = (await txn.query('transactions'))
           .map(TransactionRecord.fromMap)
@@ -225,6 +259,21 @@ class StoredValueAutoTopUpService {
         execution: execution,
       );
     });
+  }
+
+  void _requireUnambiguousLabels(
+    Iterable<AccountRecord> accounts,
+    Set<String> labels,
+  ) {
+    for (final label in labels) {
+      // Include archived accounts: historical events retain their labels.
+      // Consider both the stored label and the existing trimmed lookup.
+      if (accounts.where((account) =>
+          account.displayName == label ||
+          account.displayName == label.trim()).length > 1) {
+        throw StateError('帳戶名稱識別不唯一：$label，未保存交易');
+      }
+    }
   }
 
   Future<double> _currentBalance(

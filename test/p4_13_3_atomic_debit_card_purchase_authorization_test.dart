@@ -4,10 +4,13 @@ import 'package:my_finance_app/features/account/account_event_record.dart';
 import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/account/debit_card_account_profile.dart';
 import 'package:my_finance_app/features/account/debit_card_repository.dart';
+import 'package:my_finance_app/features/transaction/auto_top_up_transaction_store.dart';
 import 'package:my_finance_app/features/transaction/debit_card_purchase_authorization.dart';
 import 'package:my_finance_app/features/transaction/debit_card_purchase_authorization_service.dart';
 import 'package:my_finance_app/features/transaction/debit_card_settlement.dart';
 import 'package:my_finance_app/features/transaction/transaction_record.dart';
+import 'package:my_finance_app/features/transaction/transaction_repository.dart';
+import 'package:my_finance_app/features/transaction/transaction_store.dart';
 import 'package:my_finance_app/features/transaction/transaction_type.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -73,6 +76,29 @@ void main() {
     );
   });
 
+  test('reviewed debit replay reports no new write and preserves authorization',
+      () async {
+    final db = await _openAuthorizationDatabase(bankBalance: 1000);
+    addTearDown(db.close);
+    final store = AutoTopUpTransactionStore.forTesting(
+        TransactionRepository.forTesting(db));
+    final source = _request(amount: 300).transaction;
+    await store.insertReviewedExpense(source, expectedAccountId: 'debit-1');
+    final rows = await db.query('transactions');
+    final settlements = await db.query('debit_card_settlements');
+    final audits = await db.query('debit_card_authorization_audits');
+    expect(rows, hasLength(1));
+    expect(settlements, hasLength(1));
+    expect(audits, hasLength(1));
+    await expectLater(
+      store.insertReviewedExpense(source, expectedAccountId: 'debit-1'),
+      throwsA(isA<ReviewedDraftAlreadyRecorded>()),
+    );
+    expect(await db.query('transactions'), rows);
+    expect(await db.query('debit_card_settlements'), settlements);
+    expect(await db.query('debit_card_authorization_audits'), audits);
+  });
+
   test('insufficient funds write no financial or audit rows', () async {
     final db = await _openAuthorizationDatabase(bankBalance: 250);
     addTearDown(db.close);
@@ -102,6 +128,59 @@ void main() {
     expect(await _count(db, 'debit_card_settlements'), 0);
     expect(await _count(db, 'debit_card_authorization_audits'), 0);
   });
+
+  // Two distinct (name, suffix) pairs can render the same ledger label.
+  // Include archived rows because their historical transactions remain visible.
+  for (final target in ['bank-1', 'debit-1']) {
+    for (final archived in [false, true]) {
+      test('ambiguous $target label (archived=$archived) writes no rows',
+          () async {
+        final db = await _openAuthorizationDatabase(bankBalance: 1000);
+        addTearDown(db.close);
+        final original = AccountRecord.fromMap(
+          (await db.query('accounts', where: 'id = ?', whereArgs: [target]))
+              .single,
+        );
+        final composed = original.copyWith(suffix: '1234');
+        await db.update('accounts', composed.toMap(),
+            where: 'id = ?', whereArgs: [target]);
+        await db.insert('accounts', AccountRecord(
+          id: 'collision',
+          name: composed.displayName,
+          type: AccountType.cash,
+          initialBalance: 0,
+          sortOrder: 99,
+          isArchived: archived,
+        ).toMap());
+        final baseRequest = _request(amount: 100);
+        final request = DebitCardPurchaseAuthorizationRequest(
+          requestId: baseRequest.requestId,
+          settlementId: baseRequest.settlementId,
+          debitCardAccountId: baseRequest.debitCardAccountId,
+          requestedAt: baseRequest.requestedAt,
+          transaction: target == 'debit-1'
+              ? baseRequest.transaction.copyWith(accountName: composed.displayName)
+              : baseRequest.transaction,
+        );
+        final before = await db.query('account_events');
+        final service = DebitCardPurchaseAuthorizationService(
+          databaseProvider: () async => db,
+        );
+        await expectLater(
+          service.authorize(request),
+          throwsA(isA<DebitCardPurchaseAuthorizationException>()
+              .having((e) => e.code, 'code',
+                  DebitCardPurchaseAuthorizationErrorCode.invalidRequest)
+              .having((e) => e.message, 'message',
+                  contains('Account display name is ambiguous'))),
+        );
+        expect(await _count(db, 'transactions'), 0);
+        expect(await _count(db, 'debit_card_settlements'), 0);
+        expect(await _count(db, 'debit_card_authorization_audits'), 0);
+        expect(await db.query('account_events'), before);
+      });
+    }
+  }
 
   test('failure after transaction insert rolls back every success row', () async {
     final db = await _openAuthorizationDatabase(bankBalance: 1000);

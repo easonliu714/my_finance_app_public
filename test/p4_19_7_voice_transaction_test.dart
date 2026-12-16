@@ -1,15 +1,145 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:my_finance_app/features/account/account_record.dart';
 import 'package:my_finance_app/features/merchant/canonical_merchant_repository.dart';
+import 'package:my_finance_app/features/transaction/reviewed_voice_save_fence.dart';
 import 'package:my_finance_app/features/transaction/transaction_entry_page.dart';
 import 'package:my_finance_app/features/voice/voice_speech_recognition.dart';
 import 'package:my_finance_app/features/voice/voice_transaction_entry_page.dart';
 import 'package:my_finance_app/features/voice/voice_transaction_parser.dart';
 
 void main() {
+  test('platform cancellation during initialize never starts native listen',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    await port.cancel();
+    speech.initializeGate.complete(true);
+    expect((await starting).started, isFalse);
+    expect(speech.localeRequests, 0);
+    expect(speech.listenRequests, 0);
+    expect(port.isListening, isFalse);
+  });
+
+  test('platform cancellation during locale discovery never starts native listen',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    speech.initializeGate.complete(true);
+    await speech.localeRequested.future;
+    await port.cancel();
+    speech.localeGate.complete(<LocaleName>[]);
+    expect((await starting).started, isFalse);
+    expect(speech.listenRequests, 0);
+    expect(port.isListening, isFalse);
+  });
+
+  test('platform stop exception stays unconfirmed until a successful retry',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    speech.initializeGate.complete(true);
+    await speech.localeRequested.future;
+    speech.localeGate.complete(<LocaleName>[]);
+    expect((await starting).started, isTrue);
+    speech.failStop = true;
+    // Native may already report false even while stop itself fails.
+    speech.nativeListening = false;
+    await expectLater(port.stop(), throwsStateError);
+    expect(port.isListening, isTrue);
+    expect((await port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    )).started, isFalse);
+    expect(speech.listenRequests, 1);
+    speech.failStop = false;
+    await port.stop();
+    expect(port.isListening, isFalse);
+  });
+
+  test('platform stop completion with native listening stays unconfirmed',
+      () async {
+    final speech = _DeferredPlatformSpeech();
+    final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+    final starting = port.start(
+      onResult: (_, _) {},
+      onStatus: (_) {},
+      onError: (_) {},
+    );
+    await speech.initializeRequested.future;
+    speech.initializeGate.complete(true);
+    await speech.localeRequested.future;
+    speech.localeGate.complete(<LocaleName>[]);
+    expect((await starting).started, isTrue);
+    speech.keepNativeListeningOnStop = true;
+    await port.stop();
+    expect(port.isListening, isTrue);
+    speech.keepNativeListeningOnStop = false;
+    await port.stop();
+    expect(port.isListening, isFalse);
+  });
+
+  for (final cancel in [true, false]) {
+    test('late native listen is fenced and drained after ${cancel ? 'cancel' : 'stop'}',
+        () async {
+      final speech = _DeferredPlatformSpeech()..listenGate = Completer<void>();
+      final port = PlatformVoiceSpeechRecognitionPort(speech: speech);
+      final starting = port.start(
+        onResult: (_, _) {},
+        onStatus: (_) {},
+        onError: (_) {},
+      );
+      await speech.initializeRequested.future;
+      speech.initializeGate.complete(true);
+      await speech.localeRequested.future;
+      speech.localeGate.complete(<LocaleName>[]);
+      await speech.listenRequested.future;
+
+      final stopping = cancel ? port.cancel() : port.stop();
+      await Future<void>.delayed(Duration.zero);
+      expect(speech.nativeListening, isFalse);
+      expect(port.isListening, isTrue);
+      expect((await port.start(
+        onResult: (_, _) {},
+        onStatus: (_) {},
+        onError: (_) {},
+      )).started, isFalse);
+      expect(speech.listenRequests, 1);
+
+      // The native listen activates only after the first stop has returned.
+      speech.listenGate!.complete();
+      expect((await starting).started, isFalse);
+      await stopping;
+      expect(cancel ? speech.cancelRequests : speech.stopRequests, 2);
+      expect(speech.nativeListening, isFalse);
+      expect(port.isListening, isFalse);
+    });
+  }
+
   group('P4.19.7 deterministic transcript parser', () {
     const parser = VoiceTransactionParser();
 
@@ -153,7 +283,7 @@ void main() {
           speechPort: _UnavailableSpeechPort(),
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -181,7 +311,7 @@ void main() {
           speechPort: speech,
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通 Money'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -190,10 +320,20 @@ void main() {
     await tester.tap(find.byKey(VoiceTransactionEntryPage.exampleKey));
     await tester.pump();
     expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
 
     await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
     expect(speech.isListening, isTrue);
     expect(_transcriptText(tester), isEmpty);
 
@@ -212,7 +352,7 @@ void main() {
           speechPort: speech,
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通 Money'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -239,10 +379,134 @@ void main() {
     expect(speech.isListening, isTrue);
   });
 
+  testWidgets('parse waits for stop and error callback cannot release busy fence',
+      (tester) async {
+    _useTallViewport(tester);
+    final speech = _ControllableSpeechPort();
+    final stopGate = Completer<void>();
+    speech.stopGate = stopGate;
+    await tester.pumpWidget(MaterialApp(
+      home: VoiceTransactionEntryPage(
+        speechPort: speech,
+        categoryOptionsOverride: const ['早餐'],
+        merchantOptionsOverride: const ['OK便利商店'],
+        accountRecordsOverride: const [
+          AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    speech.emit(VoiceTransactionEntryPage.exampleTranscript);
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pump();
+    expect(speech.stopCalls, 1);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsNothing);
+    speech.emitError('stop pending');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(
+      find.byKey(VoiceTransactionEntryPage.parseKey)).onPressed, isNull);
+    expect(tester.widget<FilledButton>(
+      find.byKey(VoiceTransactionEntryPage.microphoneKey)).onPressed, isNull);
+    expect(tester.widget<TextField>(
+      find.byKey(VoiceTransactionEntryPage.transcriptFieldKey)).readOnly, isTrue);
+    stopGate.complete();
+    await tester.pumpAndSettle();
+    expect(speech.stopCalls, 1);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsOneWidget);
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+  });
+
+  testWidgets('completed stop while port is active cannot authorize parse',
+      (tester) async {
+    _useTallViewport(tester);
+    final speech = _ControllableSpeechPort()..keepActiveOnStop = true;
+    await tester.pumpWidget(MaterialApp(
+      home: VoiceTransactionEntryPage(
+        speechPort: speech,
+        categoryOptionsOverride: const ['早餐'],
+        merchantOptionsOverride: const ['OK便利商店'],
+        accountRecordsOverride: const [
+          AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    speech.emit(VoiceTransactionEntryPage.exampleTranscript);
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    expect(speech.stopCalls, 1);
+    expect(speech.isListening, isTrue);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsNothing);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    expect(find.text('無法確認語音已停止；請重試停止或稍後解析。'), findsOneWidget);
+    speech.emit('stale callback');
+    await tester.pump();
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    speech.keepActiveOnStop = false;
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    expect(speech.stopCalls, 2);
+    expect(speech.isListening, isFalse);
+    expect(find.byKey(VoiceTransactionEntryPage.candidateKey), findsOneWidget);
+  });
+
+  testWidgets('stopped session callbacks cannot erase reviewed draft or new speech',
+      (tester) async {
+    _useTallViewport(tester);
+    final speech = _ControllableSpeechPort();
+    await tester.pumpWidget(MaterialApp(
+      home: VoiceTransactionEntryPage(
+        speechPort: speech,
+        categoryOptionsOverride: const ['早餐'],
+        merchantOptionsOverride: const ['OK便利商店'],
+        accountRecordsOverride: const [
+          AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    final stale = speech._onResult!;
+    speech.emit(VoiceTransactionEntryPage.exampleTranscript);
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+
+    stale('支付999元', true);
+    await tester.pump();
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    speech.emit('我在OK便利商店');
+    stale('支付999元', true);
+    await tester.pump();
+    expect(_transcriptText(tester), '我在OK便利商店');
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+  });
+
   testWidgets('review confirmation stays draft-only and handoff uses reviewed seed',
       (tester) async {
     _useTallViewport(tester);
     TransactionEntrySeed? capturedSeed;
+    final fence = _FixtureVoiceFence();
     late final GoRouter router;
     router = GoRouter(
       initialLocation: '/voice-test',
@@ -250,10 +514,11 @@ void main() {
         GoRoute(
           path: '/voice-test',
           builder: (context, state) => VoiceTransactionEntryPage(
+            reviewedVoiceFence: fence,
             speechPort: _UnavailableSpeechPort(),
             categoryOptionsOverride: const ['早餐'],
             merchantOptionsOverride: const ['OK便利商店'],
-            accountOptionsOverride: const ['一卡通 Money'],
+            accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通 Money', type: AccountType.eWallet, initialBalance: 0, sortOrder: 10)],
           ),
         ),
         GoRoute(
@@ -290,19 +555,103 @@ void main() {
     expect(find.text('目前仍是交易草稿；尚未建立任何正式交易。'), findsOneWidget);
     expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
 
+    final reserved = Completer<bool>();
+    fence.reserveGate = reserved;
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pump();
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '70');
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pump();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(VoiceTransactionEntryPage.handoffKey))
+        .onPressed, isNull); // re-confirmed, but exact earlier handoff is still pending
+    reserved.complete(true);
+    await tester.pumpAndSettle();
+    expect(capturedSeed, isNull); // previous amount/confirmation cannot escape
+    expect(find.text('transaction-seed-received'), findsNothing);
+    fence.reserveGate = null;
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '72');
+    await tester.pump();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
     await tester.pumpAndSettle();
 
     expect(find.text('transaction-seed-received'), findsOneWidget);
     expect(capturedSeed, isNotNull);
+    expect(capturedSeed!.requireFinalSave, isTrue);
+    expect(capturedSeed!.returnSavedRecordId, isTrue);
     expect(capturedSeed!.amount, 72);
     expect(capturedSeed!.accountName, '一卡通 Money');
+    expect(capturedSeed!.reviewedPaymentAccountId, 'voice-wallet');
     expect(capturedSeed!.merchantName, 'OK便利商店');
     expect(capturedSeed!.category, '早餐');
     expect(capturedSeed!.note, contains('來源：語音／文字快速記帳'));
     expect(capturedSeed!.note, contains('大熱拿 × 1'));
     expect(capturedSeed!.note, contains('花生吐司 × 1'));
     expect(capturedSeed!.note, isNot(contains(VoiceTransactionEntryPage.exampleTranscript)));
+    final stableId = capturedSeed!.stableRecordId;
+    expect(stableId, startsWith('voice-'));
+
+    // A denied/failed microphone launch is not a new parsed source.
+    // Preserve the existing draft identity and reviewed fields.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.microphoneKey));
+    await tester.pumpAndSettle();
+    expect(_transcriptText(tester), VoiceTransactionEntryPage.exampleTranscript);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+    expect(capturedSeed!.amount, 72);
+    expect(capturedSeed!.reviewedPaymentAccountId, 'voice-wallet');
+
+    // Returning from entry and editing/reconfirming the same parsed draft
+    // must not allocate a new formal transaction identity.
+    router.pop();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(VoiceTransactionEntryPage.amountKey), '70');
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+    expect(capturedSeed!.amount, 70);
+
+    // A wrong receipt must not consume the reviewed draft.
+    router.pop<String>('unrelated-id');
+    await tester.pumpAndSettle();
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsOneWidget);
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, stableId);
+
+    // Only the matching successful Save receipt consumes this draft.
+    router.pop<String>(stableId);
+    await tester.pumpAndSettle();
+    expect(_transcriptText(tester), isEmpty);
+    expect(find.byKey(VoiceTransactionEntryPage.handoffKey), findsNothing);
+    expect(find.text('此草稿已保存記帳；請輸入下一筆交易。'), findsOneWidget);
+
+    // Explicitly starting a new parsed source may represent another real
+    // purchase, even when the same example text is reused.
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.exampleKey));
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.parseKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.categoryKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('早餐').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(VoiceTransactionEntryPage.handoffKey));
+    await tester.pumpAndSettle();
+    expect(capturedSeed!.stableRecordId, startsWith('voice-'));
+    expect(capturedSeed!.stableRecordId, isNot(stableId));
   });
 
   testWidgets('post-confirm edit invalidates stale handoff authority', (tester) async {
@@ -313,7 +662,7 @@ void main() {
           speechPort: _UnavailableSpeechPort(),
           categoryOptionsOverride: const ['早餐'],
           merchantOptionsOverride: const ['OK便利商店'],
-          accountOptionsOverride: const ['一卡通'],
+          accountRecordsOverride: const [AccountRecord(id: 'voice-wallet', name: '一卡通', type: AccountType.storedValue, initialBalance: 0, sortOrder: 10)],
         ),
       ),
     );
@@ -359,6 +708,22 @@ void _useTallViewport(WidgetTester tester) {
   });
 }
 
+class _FixtureVoiceFence implements ReviewedVoiceSaveFence {
+  Completer<bool>? reserveGate;
+  @override
+  Future<bool> reserve(String id, int generation) async {
+    final gate = reserveGate;
+    return gate == null ? true : await gate.future;
+  }
+  @override
+  Future<ReviewedVoiceClaim?> claim(String id, int generation) async => null;
+  @override
+  Future<VoiceReceiptReadback> inspect() async =>
+      const VoiceReceiptReadback(VoiceReceiptState.none);
+  @override
+  Future<bool> acknowledgeRecorded(String id) async => true;
+}
+
 class _UnavailableSpeechPort implements VoiceSpeechRecognitionPort {
   @override
   bool get isListening => false;
@@ -385,6 +750,12 @@ class _UnavailableSpeechPort implements VoiceSpeechRecognitionPort {
 class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
   bool _active = false;
   VoiceSpeechResultCallback? _onResult;
+  VoiceSpeechErrorCallback? _onError;
+  Completer<void>? stopGate;
+  int stopCalls = 0;
+  bool keepActiveOnStop = false;
+
+  void emitError(String message) => _onError?.call(message);
 
   @override
   bool get isListening => _active;
@@ -405,6 +776,7 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
     required VoiceSpeechErrorCallback onError,
   }) async {
     _onResult = onResult;
+    _onError = onError;
     _active = true;
     onStatus('listening');
     return const VoiceSpeechStartResult(started: true);
@@ -412,6 +784,59 @@ class _ControllableSpeechPort implements VoiceSpeechRecognitionPort {
 
   @override
   Future<void> stop() async {
-    _active = false;
+    stopCalls++;
+    await stopGate?.future;
+    if (!keepActiveOnStop) _active = false;
+  }
+}
+
+class _DeferredPlatformSpeech implements SpeechToText {
+  final initializeRequested = Completer<void>();
+  final initializeGate = Completer<bool>();
+  final localeRequested = Completer<void>();
+  final localeGate = Completer<List<LocaleName>>();
+  int localeRequests = 0;
+  int listenRequests = 0;
+  bool nativeListening = false;
+  bool failStop = false;
+  bool keepNativeListeningOnStop = false;
+  final listenRequested = Completer<void>();
+  Completer<void>? listenGate;
+  int cancelRequests = 0;
+  int stopRequests = 0;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    switch (invocation.memberName) {
+      case #initialize:
+        initializeRequested.complete();
+        return initializeGate.future;
+      case #locales:
+        localeRequests++;
+        localeRequested.complete();
+        return localeGate.future;
+      case #listen:
+        listenRequests++;
+        if (!listenRequested.isCompleted) listenRequested.complete();
+        final gate = listenGate;
+        if (gate != null) {
+          return gate.future.then((_) { nativeListening = true; });
+        }
+        nativeListening = true;
+        return Future<void>.value();
+      case #cancel:
+        cancelRequests++;
+        nativeListening = false;
+        return Future<void>.value();
+      case #stop:
+        stopRequests++;
+        if (failStop) return Future<void>.error(StateError('stop failed'));
+        if (!keepNativeListeningOnStop) nativeListening = false;
+        return Future<void>.value();
+      case #isListening:
+        return nativeListening;
+      default:
+        return super.noSuchMethod(invocation);
+    }
   }
 }

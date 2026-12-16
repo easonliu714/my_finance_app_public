@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
+import '../account/account_record.dart';
 import '../account/account_repository.dart';
 import '../category/expense_category_repository.dart';
 import '../category/expense_category_schema.dart';
 import '../merchant/canonical_merchant_repository.dart';
+import '../transaction/reviewed_voice_save_fence.dart';
 import '../transaction/transaction_entry_page.dart';
+import '../transaction/transaction_ledger_refresh_signal.dart';
 import '../transaction/transaction_type.dart';
 import 'voice_speech_recognition.dart';
 import 'voice_transaction_parser.dart';
@@ -17,9 +21,11 @@ class VoiceTransactionEntryPage extends StatefulWidget {
     super.key,
     this.parser = const VoiceTransactionParser(),
     this.speechPort,
+    this.reviewedVoiceFence,
     this.categoryOptionsOverride,
     this.merchantOptionsOverride,
     this.accountOptionsOverride,
+    this.accountRecordsOverride,
   });
 
   static const String routeName = 'voice-transaction-entry';
@@ -131,9 +137,11 @@ class VoiceTransactionEntryPage extends StatefulWidget {
 
   final VoiceTransactionParser parser;
   final VoiceSpeechRecognitionPort? speechPort;
+  final ReviewedVoiceSaveFence? reviewedVoiceFence;
   final List<String>? categoryOptionsOverride;
   final List<String>? merchantOptionsOverride;
   final List<String>? accountOptionsOverride;
+  final List<AccountRecord>? accountRecordsOverride;
 
   @override
   State<VoiceTransactionEntryPage> createState() =>
@@ -149,9 +157,21 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   VoiceTransactionParseCandidate? _candidate;
   bool _referenceDataBusy = false;
   bool _speechBusy = false;
+  bool _speechStarting = false;
+  bool _speechStopping = false;
   bool _speechListening = false;
+  // Invalidate callbacks from stopped, failed or superseded sessions.
+  int _speechEpoch = 0;
   bool _reviewConfirmed = false;
   bool _reviewNeedsReconfirm = false;
+  bool _handoffInProgress = false;
+  int? _confirmedVoiceGeneration;
+  int? _parsedVoiceGeneration;
+  int _voiceReviewRevision = 0;
+  ReviewedVoiceSaveFence get _voiceFence =>
+      widget.reviewedVoiceFence ?? SqliteReviewedVoiceSaveFence.instance;
+  // One random identity per parsed draft; review edits/re-entry reuse it.
+  String? _draftRecordId;
   String _speechMessage = '可直接輸入文字；只有按下麥克風時才會啟動系統語音辨識。';
   String? _selectedCategory;
   String? _selectedMerchant;
@@ -159,6 +179,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   List<String> _categoryOptions = const <String>[];
   List<String> _merchantOptions = const <String>['不使用商家'];
   List<String> _accountOptions = const <String>[];
+  Map<String, String> _accountIdsByLabel = const <String, String>{};
 
   @override
   void initState() {
@@ -214,6 +235,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                   TextField(
                     key: VoiceTransactionEntryPage.transcriptFieldKey,
                     controller: _transcriptController,
+                    readOnly: _speechBusy,
                     minLines: 3,
                     maxLines: 6,
                     textInputAction: TextInputAction.newline,
@@ -253,6 +275,10 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                       ),
                     ],
                   ),
+                  TextButton(
+                    onPressed: _handoffInProgress ? null : _inspectPriorVoiceSave,
+                    child: const Text('核對上筆語音入帳'),
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     _speechMessage,
@@ -266,7 +292,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
               ),
             ),
           ),
-          if (candidate != null) ...[
+          if (candidate != null && !_speechBusy) ...[
             const SizedBox(height: 14),
             _CandidateCard(candidate: candidate),
             const SizedBox(height: 14),
@@ -431,7 +457,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: VoiceTransactionEntryPage.handoffKey,
-                    onPressed: _openTransactionEntry,
+                    onPressed: _handoffInProgress ? null : _openTransactionEntry,
                     icon: const Icon(Icons.edit_note_outlined),
                     label: const Text('帶入新增記帳'),
                   ),
@@ -447,7 +473,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   Future<void> _loadReferenceData() async {
     if (widget.categoryOptionsOverride != null ||
         widget.merchantOptionsOverride != null ||
-        widget.accountOptionsOverride != null) {
+        widget.accountOptionsOverride != null ||
+        widget.accountRecordsOverride != null) {
       setState(() {
         _categoryOptions = _normalize(
           widget.categoryOptionsOverride ?? canonicalDefaultExpenseCategories,
@@ -456,7 +483,10 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           '不使用商家',
           ...?widget.merchantOptionsOverride,
         ]);
-        _accountOptions = _normalize(widget.accountOptionsOverride ?? const <String>[]);
+        _setAccountReferences(widget.accountRecordsOverride ?? const <AccountRecord>[]);
+        if (widget.accountRecordsOverride == null) {
+          _accountOptions = _normalize(widget.accountOptionsOverride ?? const <String>[]);
+        }
       });
       return;
     }
@@ -476,9 +506,7 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
           '不使用商家',
           ...merchants.map((item) => item.displayName),
         ]);
-        _accountOptions = _normalize(
-          accounts.where((item) => !item.isArchived).map((item) => item.displayName),
-        );
+        _setAccountReferences(accounts);
       });
     } catch (_) {
       if (!mounted) return;
@@ -486,11 +514,26 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         _categoryOptions = _normalize(canonicalDefaultExpenseCategories);
         _merchantOptions = const <String>['不使用商家'];
         _accountOptions = const <String>[];
+        _accountIdsByLabel = const <String, String>{};
         _speechMessage = '正式資料讀取失敗；帳戶保持空白，因此目前不能確認交易草稿。';
       });
     } finally {
       if (mounted) setState(() => _referenceDataBusy = false);
     }
+  }
+
+  // A display label is not an identity. Exclude ambiguous active labels
+  // instead of silently choosing one of the matching accounts.
+  void _setAccountReferences(List<AccountRecord> accounts) {
+    final grouped = <String, List<AccountRecord>>{};
+    for (final account in accounts.where((item) => !item.isArchived)) {
+      grouped.putIfAbsent(account.displayName, () => <AccountRecord>[]).add(account);
+    }
+    _accountIdsByLabel = {
+      for (final entry in grouped.entries)
+        if (entry.value.length == 1) entry.key: entry.value.single.id,
+    };
+    _accountOptions = _normalize(_accountIdsByLabel.keys);
   }
 
   void _applyExample() {
@@ -501,39 +544,79 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     _invalidateParsedState();
   }
 
-  Future<void> _toggleSpeech() async {
-    if (_speechListening || _speechPort.isListening) {
-      setState(() => _speechBusy = true);
+  // Hold the editing/parse fence until stop completes, even if a native
+  // error/status callback arrives during the asynchronous stop.
+  Future<bool> _stopSpeechForReview() async {
+    if (_speechBusy) return false;
+    setState(() {
+      _speechStopping = true;
+      _speechBusy = true;
+    });
+    var stopped = false;
+    try {
       await _speechPort.stop();
-      if (!mounted) return;
-      setState(() {
-        _speechBusy = false;
-        _speechListening = false;
-        _speechMessage = '已停止語音輸入；請確認文字內容後再解析。';
-      });
+      // Completion alone is not proof that the recognizer is inactive.
+      stopped = !_speechPort.isListening;
+    } catch (_) {
+      // A failed stop must not authorize a review of changing text.
+    } finally {
+      if (mounted) {
+        _speechEpoch++;
+        setState(() {
+          _speechStopping = false;
+          _speechBusy = false;
+          _speechListening = !stopped && _speechPort.isListening;
+          _speechMessage = stopped
+              ? '已停止語音輸入；請確認文字內容後再解析。'
+              : '無法確認語音已停止；請重試停止或稍後解析。';
+        });
+      }
+    }
+    return mounted && stopped;
+  }
+
+  Future<void> _toggleSpeech() async {
+    if (_speechBusy) return;
+    if (_speechListening || _speechPort.isListening) {
+      await _stopSpeechForReview();
       return;
     }
 
     final previousTranscript = _transcriptController.text;
+    final epoch = ++_speechEpoch;
     setState(() {
+      // Starting the recognizer is not yet a new draft. Keep the old
+      // review and identity until a new session or new speech actually exists.
       _transcriptController.clear();
-      _invalidateParsedState(setStateRequired: false);
+      _speechStarting = true;
       _speechBusy = true;
       _speechMessage = '正在啟動系統語音辨識…';
     });
     final result = await _speechPort.start(
-      onResult: _handleSpeechResult,
-      onStatus: _handleSpeechStatus,
-      onError: _handleSpeechError,
+      onResult: (words, isFinal) {
+        if (epoch == _speechEpoch) _handleSpeechResult(words, isFinal);
+      },
+      onStatus: (status) {
+        if (epoch == _speechEpoch) _handleSpeechStatus(status);
+      },
+      onError: (message) {
+        if (epoch == _speechEpoch) _handleSpeechError(message);
+      },
     );
     if (!mounted) return;
+    if (!result.started) _speechEpoch++;
     setState(() {
       if (!result.started && _transcriptController.text.trim().isEmpty) {
         _transcriptController.text = previousTranscript;
         _transcriptController.selection = TextSelection.collapsed(
           offset: _transcriptController.text.length,
         );
+      } else {
+        // A successful session or captured words deliberately replace the
+        // previous source. Failed startup with no words preserves its ID.
+        _invalidateParsedState(setStateRequired: false);
       }
+      _speechStarting = false;
       _speechBusy = false;
       _speechListening = result.started;
       _speechMessage = result.started
@@ -576,17 +659,27 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   void _handleSpeechError(String message) {
     if (!mounted) return;
     setState(() {
-      _speechBusy = false;
+      // Startup owns the busy fence until its final result is known.
+      if (!_speechStarting && !_speechStopping) _speechBusy = false;
       _speechListening = false;
       _speechMessage = message;
     });
   }
 
   Future<void> _parseTranscript() async {
+    if (_speechBusy) return;
     if (_speechListening || _speechPort.isListening) {
-      await _speechPort.stop();
-      if (!mounted) return;
+      if (!await _stopSpeechForReview() || !mounted) return;
     }
+    // Recheck at the review boundary, including a port that becomes active
+    // again between completion and the continuation of this parse.
+    if (_speechPort.isListening) return;
+    final ledger = TransactionLedgerRefreshSignal.instance;
+    final parseGeneration = ledger.consentGeneration;
+    if (!ledger.isConsentCurrent(parseGeneration)) return;
+    // Parsing establishes the reviewed source boundary. Late recognizer
+    // callbacks must not erase the draft identity after this point.
+    _speechEpoch++;
     final candidate = widget.parser.parse(_transcriptController.text);
     final matchedMerchant = VoiceTransactionReferenceMatcher.matchUnique(
       candidate.merchantCandidate,
@@ -598,6 +691,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     );
     setState(() {
       _candidate = candidate;
+      _parsedVoiceGeneration = parseGeneration;
+      _confirmedVoiceGeneration = null;
+      _voiceReviewRevision++;
       _amountController.text = _number(candidate.amount);
       _selectedCategory = null;
       _selectedMerchant = matchedMerchant;
@@ -610,7 +706,11 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
 
   void _invalidateParsedState({bool setStateRequired = true}) {
     void change() {
+      _voiceReviewRevision++;
+      _parsedVoiceGeneration = null;
       _candidate = null;
+      _draftRecordId = null;
+      _confirmedVoiceGeneration = null;
       _amountController.clear();
       _selectedCategory = null;
       _selectedMerchant = null;
@@ -629,6 +729,8 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
   void _invalidateConfirmedReview() {
     if (!_reviewConfirmed && !_reviewNeedsReconfirm) return;
     setState(() {
+      _voiceReviewRevision++;
+      _confirmedVoiceGeneration = null;
       _reviewConfirmed = false;
       _reviewNeedsReconfirm = true;
     });
@@ -638,19 +740,33 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
     final candidate = _candidate;
     if (candidate == null || candidate.intent != VoiceTransactionIntent.expense) return;
     if (_reviewFormKey.currentState?.validate() != true) return;
+    if (!_accountIdsByLabel.containsKey(_selectedAccount)) return;
+    final signal = TransactionLedgerRefreshSignal.instance;
+    final generation = _parsedVoiceGeneration;
+    if (generation == null || !signal.isConsentCurrent(generation)) {
+      _invalidateParsedState();
+      _voiceReceiptMessage('帳本已變更；請重新解析並確認交易。');
+      return;
+    }
     setState(() {
+      _voiceReviewRevision++;
+      _draftRecordId ??= 'voice-${const Uuid().v4()}';
+      _confirmedVoiceGeneration = generation;
       _reviewConfirmed = true;
       _reviewNeedsReconfirm = false;
     });
   }
 
-  void _openTransactionEntry() {
+  Future<void> _openTransactionEntry() async {
+    if (_handoffInProgress) return;
+    final draftRecordId = _draftRecordId;
     final candidate = _candidate;
     final amount = double.tryParse(_amountController.text.trim());
     final category = _selectedCategory?.trim() ?? '';
     final merchant = _selectedMerchant?.trim() ?? '';
     final account = _selectedAccount?.trim() ?? '';
-    if (!_reviewConfirmed ||
+    if (draftRecordId == null ||
+        !_reviewConfirmed ||
         _reviewNeedsReconfirm ||
         candidate == null ||
         candidate.intent != VoiceTransactionIntent.expense ||
@@ -659,21 +775,114 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         amount <= 0 ||
         category.isEmpty ||
         merchant.isEmpty ||
-        account.isEmpty) {
+        account.isEmpty ||
+        !_accountIdsByLabel.containsKey(account)) {
       return;
     }
 
-    context.pushNamed(
-      TransactionEntryPage.routeName,
-      extra: TransactionEntrySeed(
-        initialType: TransactionType.expense,
-        accountName: account,
-        amount: amount,
-        category: category,
-        merchantName: merchant,
-        note: _buildSafeNote(candidate),
-      ),
-    );
+    // Reuse the existing transaction entry stable-ID guard. Do not derive
+    // identity from transcript content or create a new ID on each handoff.
+    final signal = TransactionLedgerRefreshSignal.instance;
+    final generation = _confirmedVoiceGeneration;
+    if (generation == null || !signal.isConsentCurrent(generation)) {
+      _invalidateParsedState();
+      _voiceReceiptMessage('帳本已變更；請重新解析並確認交易。');
+      return;
+    }
+    final revision = _voiceReviewRevision;
+    setState(() => _handoffInProgress = true);
+    try {
+      final reserved = await _voiceFence.reserve(draftRecordId, generation);
+      if (!mounted) return;
+      if (!reserved) {
+        _voiceReceiptMessage('上筆語音入帳尚待核對。未開啟新草稿。');
+        return;
+      }
+      if (!signal.isConsentCurrent(generation) || _draftRecordId != draftRecordId ||
+          _voiceReviewRevision != revision || !_reviewConfirmed || _reviewNeedsReconfirm) {
+        return;
+      }
+      final savedId = await context.pushNamed<String>(
+        TransactionEntryPage.routeName,
+        extra: TransactionEntrySeed(
+          initialType: TransactionType.expense,
+          requireFinalSave: true,
+          returnSavedRecordId: true,
+          stableRecordId: draftRecordId,
+          reviewedVoiceFence: _voiceFence,
+          reviewedVoiceGeneration: generation,
+          accountName: account,
+          reviewedPaymentAccountId: _accountIdsByLabel[account],
+          amount: amount,
+          category: category,
+          merchantName: merchant,
+          note: _buildSafeNote(candidate),
+        ),
+      );
+      // Cancellation or an unrelated result cannot consume the review.
+      // Clear the source too, so the saved text is not silently reparsed.
+      if (savedId == draftRecordId) {
+        final recorded = await _voiceFence.acknowledgeRecorded(draftRecordId);
+        if (!mounted) return;
+        if (!recorded) {
+          _voiceReceiptMessage('入帳回執待核對；未重送交易。');
+          return;
+        }
+        if (_draftRecordId != draftRecordId) return;
+        setState(() {
+          _transcriptController.clear();
+          _invalidateParsedState(setStateRequired: false);
+          _speechMessage = '此草稿已保存記帳；請輸入下一筆交易。';
+        });
+      }
+    } catch (_) {
+      if (mounted) _voiceReceiptMessage('本機入帳回執無法核對；未重送交易。');
+    } finally {
+      if (mounted) setState(() => _handoffInProgress = false);
+    }
+  }
+
+  void _voiceReceiptMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _inspectPriorVoiceSave() async {
+    if (_handoffInProgress) return;
+    setState(() => _handoffInProgress = true);
+    try {
+      final observed = await _voiceFence.inspect();
+      if (!mounted) return;
+      if (observed.state == VoiceReceiptState.none) {
+        _voiceReceiptMessage('沒有待核對的語音入帳。');
+        return;
+      }
+      if (observed.state == VoiceReceiptState.unresolved || observed.draftId == null) {
+        _voiceReceiptMessage('無法確認上筆是否入帳；請先檢查帳本，不會重送。');
+        return;
+      }
+      final acknowledged = await showDialog<bool>(context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('核對上筆語音入帳'),
+          content: const Text('帳本有一筆同 ID 的交易。確認只會清除待核對狀態，不會變更帳本。'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false),
+                child: const Text('取消')),
+            TextButton(onPressed: () => Navigator.pop(context, true),
+                child: const Text('確認已核對')),
+          ],
+        ));
+      if (!mounted || acknowledged != true) return;
+      final cleared = await _voiceFence.acknowledgeRecorded(observed.draftId!);
+      if (mounted) {
+        _voiceReceiptMessage(cleared
+            ? '已核對上筆語音入帳。'
+            : '帳本已變更，保留待核對狀態。');
+      }
+    } catch (_) {
+      if (mounted) _voiceReceiptMessage('本機入帳回執無法核對；未重送交易。');
+    } finally {
+      if (mounted) setState(() => _handoffInProgress = false);
+    }
   }
 
   String _merchantHelperText(VoiceTransactionParseCandidate candidate) {
