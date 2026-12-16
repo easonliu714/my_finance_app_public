@@ -799,7 +799,9 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         return;
       }
       if (!signal.isConsentCurrent(generation) || _draftRecordId != draftRecordId ||
-          _voiceReviewRevision != revision || !_reviewConfirmed || _reviewNeedsReconfirm) return;
+          _voiceReviewRevision != revision || !_reviewConfirmed || _reviewNeedsReconfirm) {
+        return;
+      }
       final savedId = await context.pushNamed<String>(
         TransactionEntryPage.routeName,
         extra: TransactionEntrySeed(
@@ -871,9 +873,11 @@ class _VoiceTransactionEntryPageState extends State<VoiceTransactionEntryPage> {
         ));
       if (!mounted || acknowledged != true) return;
       final cleared = await _voiceFence.acknowledgeRecorded(observed.draftId!);
-      if (mounted) _voiceReceiptMessage(cleared
-          ? '已核對上筆語音入帳。'
-          : '帳本已變更，保留待核對狀態。');
+      if (mounted) {
+        _voiceReceiptMessage(cleared
+            ? '已核對上筆語音入帳。'
+            : '帳本已變更，保留待核對狀態。');
+      }
     } catch (_) {
       if (mounted) _voiceReceiptMessage('本機入帳回執無法核對；未重送交易。');
     } finally {
