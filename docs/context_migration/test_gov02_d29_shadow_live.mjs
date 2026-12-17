@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {createGov02Transport} from './gov02_connector_transport.mjs';
 import {readLiveCandidate} from './gov02_reader_adapter.mjs';
 
@@ -14,13 +16,34 @@ const oldShards = [0,1,2].map(i => rawJson(file(i)));
 const d29 = rawJson(file(3));
 const all = [...oldShards,d29];
 const ref = 'd522738c42ad3e038a1daec11a30a884aa8c3158';
-const sha = data('../../snapshot/tree').toString().trim();
-const entries = data('../../snapshot/docs-tree').toString().trim().split('\n').map(line => {
+// Resolve the approved, immutable A fixture from the existing local Git
+// object store so a G checkout needs no generated snapshot directory.
+const repo = fileURLToPath(new URL('../../', import.meta.url));
+const git = (...args) => execFileSync('git',
+  ['-C',repo,'-c','protocol.allow=never',...args],
+  {maxBuffer:8*1024*1024, stdio:['ignore','pipe','pipe'],
+    env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
+let sha;
+try {
+  sha = git('rev-parse','--verify',ref+'^{tree}').toString().trim();
+} catch (error) {
+  throw new Error('D29 needs pinned A commit '+ref+' in the local Git object store',{cause:error});
+}
+assert.match(sha,/^[0-9a-f]{40}$/);
+const wantedPaths = d29.sources.map(s=>s.path);
+const entries = git('ls-tree','-r','-l',sha,'--',...wantedPaths)
+  .toString().trim().split('\n').map(line => {
   const [metadata,path] = line.split('\t');
   const [mode,type,sha,size] = metadata.trim().split(/\s+/);
   return {mode,type,sha,path,size:Number(size)};
 });
-const blobs = new Map(entries.map(e => [e.sha, data('../../snapshot/' + e.path.split('/').at(-1))]));
+assert.equal(entries.length,wantedPaths.length);
+for (const expected of d29.sources) {
+  const matches=entries.filter(e=>e.path===expected.path);
+  assert.equal(matches.length,1);
+  assert.equal(matches[0].sha,expected.blob);
+}
+const blobs = new Map(entries.map(e => [e.sha, git('cat-file','blob',e.sha)]));
 const gitBlob = bytes => createHash('sha1')
   .update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 function fixture({drift=false, mutateBytes=false}={}) {
