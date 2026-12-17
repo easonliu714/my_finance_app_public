@@ -5,13 +5,23 @@ function sha1(s){let n=s.length,arr=new Uint8Array(Math.ceil((n+9)/64)*64);for(l
 
 function sections(s){let lines=s.split("\n"),a=[];for(let i=0;i<lines.length;i++){let heading=lines[i];if(/^#{1,6} /.test(heading))a.push({start:i+1,heading,classification:/^#{1,6} CURRENT\b/.test(heading)?"CURRENT_LABEL":/^#{1,6} HISTORICAL\b/.test(heading)?"HISTORICAL_LABEL":"UNCLASSIFIED"})}return a.map((x,i)=>({...x,end:i+1<a.length?a[i+1].start-1:lines.length}))}
 
-function openCandidateSource({shards,ref,path,blob,byteCount,content}){
-  if(!/^[0-9a-f]{40}$/.test(ref)||!/^[0-9a-f]{40}$/.test(blob)||!["docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md","docs/PROJECT_UI_API_DB_FEATURE_TREE.md"].includes(path))throw Error("INVALID_SOURCE_ID");
+function assertCandidatePath(path){
+  if(!["docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md","docs/PROJECT_UI_API_DB_FEATURE_TREE.md"].includes(path))throw Error("INVALID_SOURCE_ID");
+}
+
+function assertCandidateLocator({shards,ref,path,blob}){
+  assertCandidatePath(path);
+  if(!/^[0-9a-f]{40}$/.test(ref)||!/^[0-9a-f]{40}$/.test(blob))throw Error("INVALID_SOURCE_ID");
   const matches=shards.flatMap(x=>x.sources).filter(x=>x.ref===ref&&x.path===path);
   if(matches.length!==1||matches[0].blob!==blob)throw Error("LOCATOR_ID_MISMATCH");
+  return matches[0];
+}
+
+function openCandidateSource({shards,ref,path,blob,byteCount,content}){
+  const locator=assertCandidateLocator({shards,ref,path,blob});
   const binary=bytes(content);
   if(binary.length!==byteCount||sha1("blob "+binary.length+"\0"+binary)!==blob)throw Error("SOURCE_BYTES_MISMATCH");
-  const actual=sections(content),stored=matches[0].sections;
+  const actual=sections(content),stored=locator.sections;
   if(actual.length!==stored.length||actual.some((x,i)=>["start","end","heading","classification"].some(k=>x[k]!==stored[i][k])))throw Error("LOCATOR_RANGE_MISMATCH");
   if(actual.filter(x=>x.classification==="CURRENT_LABEL").length!==1)throw Error("CURRENT_AMBIGUOUS");
   const lines=content.split("\n");
@@ -27,4 +37,4 @@ function openCandidateSource({shards,ref,path,blob,byteCount,content}){
     return {ref,path,blob,start:x.start,end:x.end,mode,authority:"CANDIDATE_ONLY",text:value};
   }};
 }
-export {bytes, sha1, openCandidateSource};
+export {bytes, sha1, assertCandidatePath, assertCandidateLocator, openCandidateSource};
