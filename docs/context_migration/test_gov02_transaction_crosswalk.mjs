@@ -63,3 +63,13 @@ test('reject absent, non-byte, and oversized inputs', () => {
     assert.throws(() => build({...pin, bytes}), /BYTES_HOLD/);
   }
 });
+
+test('shared memory is not an immutable transaction evidence envelope', () => {
+  const raw = exactSource();
+  const shared = Buffer.from(new SharedArrayBuffer(raw.length));
+  raw.copy(shared);
+  assert.deepEqual(shared, raw);
+  assert.throws(() => build({...pin, bytes: shared}), /BYTES_HOLD/);
+  const owned = Buffer.from(shared);
+  assert.deepEqual(build({...pin, bytes: owned}), build({...pin, bytes: raw}));
+});

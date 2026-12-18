@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {types} from 'node:util';
 
 export const transactionRepositoryPin = Object.freeze({
   commit: 'd522738c42ad3e038a1daec11a30a884aa8c3158',
@@ -115,10 +116,16 @@ export function buildTransactionCompatibility({commit, path, blob, bytes}) {
   if (!Buffer.isBuffer(bytes) || bytes.length === 0 || bytes.length > 65536) {
     throw new Error('TRANSACTION_COMPATIBILITY_BYTES_HOLD');
   }
+  // Preflight accepts ordinary bytes only. Shared memory is not an immutable
+  // evidence envelope; a caller may instead supply a bounded readback copy.
+  if (types.isSharedArrayBuffer(bytes.buffer)) {
+    throw new Error('TRANSACTION_COMPATIBILITY_BYTES_HOLD');
+  }
+  const snapshot = Buffer.from(bytes);
   const id = createHash('sha1')
-    .update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+    .update('blob ' + snapshot.length + '\0').update(snapshot).digest('hex');
   if (id !== pin.blob) throw new Error('TRANSACTION_COMPATIBILITY_BLOB_HOLD');
-  const source = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+  const source = new TextDecoder('utf-8', {fatal: true}).decode(snapshot);
   const groups = Object.fromEntries(Object.entries(checks).map(([group, entries]) => [
     group, entries.map(([key, anchor]) => {
       const start = source.indexOf(anchor);
