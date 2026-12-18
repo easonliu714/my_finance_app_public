@@ -1,11 +1,27 @@
 import {assertCandidatePath, assertCandidateLocator, openCandidateSource} from './gov02_candidate_reader.mjs';
+import {buildTransactionCompatibility} from './gov02_transaction_crosswalk.mjs';
 
 // Transport is read-only and must return authenticated repository metadata.
 // Re-read the branch after the blob read; never infer live authority from a locator.
-export async function readLiveCandidate({transport, shards, path, start, maxBytes}) {
+export async function readLiveCandidate(args) {
+  return readCurrentAtRef(args);
+}
+
+// Opt-in composition: evidence is caller-supplied immutable pinned bytes,
+// never fetched by the adapter or added to the canonical path allowlist.
+export async function readLiveCandidateWithTransactionPreflight(args, evidence) {
+  assertCandidatePath(args.path);
+  if (!evidence) throw Error('TRANSACTION_PREFLIGHT_REQUIRED');
+  const compatibility = buildTransactionCompatibility(evidence);
+  const candidate = await readCurrentAtRef(args, compatibility.source.commit);
+  return {authority: 'CANDIDATE_ONLY', candidate, compatibility};
+}
+
+async function readCurrentAtRef({transport, shards, path, start, maxBytes}, requiredRef) {
   assertCandidatePath(path);
   const liveRef = await transport.readHead();
   if (!/^[0-9a-f]{40}$/.test(liveRef)) throw Error('INVALID_LIVE_REF');
+  if (requiredRef !== undefined && liveRef !== requiredRef) throw Error('TRANSACTION_PREFLIGHT_REF_MISMATCH');
   const commit = await transport.readCommit(liveRef);
   if (commit.sha !== liveRef || !/^[0-9a-f]{40}$/.test(commit.tree)) throw Error('COMMIT_MISMATCH');
   const tree = await transport.readTree(commit.tree);

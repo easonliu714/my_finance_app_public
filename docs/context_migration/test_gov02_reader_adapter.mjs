@@ -1,7 +1,10 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readLiveCandidate} from './gov02_reader_adapter.mjs';
+import {readLiveCandidate, readLiveCandidateWithTransactionPreflight as readWithPreflight} from './gov02_reader_adapter.mjs';
+import {transactionRepositoryPin as txPin} from './gov02_transaction_crosswalk.mjs';
 
 const ref = 'a'.repeat(40), treeSha = 'b'.repeat(40);
 const path = 'docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md';
@@ -64,4 +67,64 @@ test('validated canonical read still reads one body and stays candidate-only',as
   const result=await readLiveCandidate(fixture({readBlob:async()=>{reads++;return content;}}));
   assert.equal(reads,1);
   assert.equal(result.authority,'CANDIDATE_ONLY');
+});
+
+function exactTransactionFixture() {
+  if (process.env.GOV02_TRANSACTION_FIXTURE) {
+    return readFileSync(process.env.GOV02_TRANSACTION_FIXTURE);
+  }
+  return execFileSync('git', [
+    '--no-replace-objects', 'cat-file', 'blob', txPin.commit + ':' + txPin.path,
+  ], {env: {...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: ''}, maxBuffer: 65536});
+}
+
+function pairedFixture(log, heads=[txPin.commit, txPin.commit]) {
+  const args = fixture();
+  const inner = args.transport;
+  return {...args, shards: [{sources: [{...shards[0].sources[0],ref:txPin.commit}]}],
+    transport: {
+      readHead: async () => { log.push('head'); return heads.shift(); },
+      readCommit: async sha => { log.push('commit'); return {sha,tree:treeSha}; },
+      readTree: async (...args) => { log.push('tree'); return inner.readTree(...args); },
+      readBlob: async sha => { log.push(sha); return inner.readBlob(sha); },
+    },
+  };
+}
+test('paired mode returns one pinned snapshot with no additional blob fetch', async()=>{
+  const log=[];
+  const result=await readWithPreflight(pairedFixture(log), {...txPin, bytes:exactTransactionFixture()});
+  assert.equal(result.authority,'CANDIDATE_ONLY');
+  assert.equal(result.candidate.ref,txPin.commit);
+  assert.equal(result.compatibility.source.commit,result.candidate.ref);
+  assert.equal(result.compatibility.authorityChanged,false);
+  assert.equal(result.compatibility.runtime,'NOT_RUN');
+  assert.deepEqual(log,['head','commit','tree',blob,'head']);
+});
+test('missing or invalid paired evidence and forbidden paths read nothing', async()=>{
+  for (const [evidence, message] of [
+    [undefined,/TRANSACTION_PREFLIGHT_REQUIRED/],
+    [{...txPin},/TRANSACTION_COMPATIBILITY_BYTES_HOLD/],
+    [{...txPin, bytes:Buffer.from('forged')},/TRANSACTION_COMPATIBILITY_BLOB_HOLD/],
+    [{...txPin, commit:'c'.repeat(40)},/TRANSACTION_COMPATIBILITY_LOCATOR_HOLD/],
+  ]) {
+    const log=[];
+    await assert.rejects(readWithPreflight(pairedFixture(log),evidence),message);
+    assert.deepEqual(log,[]);
+  }
+  const log=[];
+  await assert.rejects(readWithPreflight({...pairedFixture(log),path:txPin.path},
+    {...txPin,bytes:exactTransactionFixture()}),/INVALID_SOURCE_ID/);
+  assert.deepEqual(log,[]);
+});
+test('paired mode rejects live-ref mismatch before commit, tree, or body', async()=>{
+  const log=[];
+  await assert.rejects(readWithPreflight(pairedFixture(log,['c'.repeat(40)]),
+    {...txPin,bytes:exactTransactionFixture()}),/TRANSACTION_PREFLIGHT_REF_MISMATCH/);
+  assert.deepEqual(log,['head']);
+});
+test('paired mode rejects drift without releasing combined evidence', async()=>{
+  const log=[];
+  await assert.rejects(readWithPreflight(pairedFixture(log,[txPin.commit,'c'.repeat(40)]),
+    {...txPin,bytes:exactTransactionFixture()}),/HEAD_DRIFT/);
+  assert.deepEqual(log,['head','commit','tree',blob,'head']);
 });
