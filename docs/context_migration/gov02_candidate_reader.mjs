@@ -17,6 +17,21 @@ function assertCandidateLocator({shards,ref,path,blob}){
   return matches[0];
 }
 
+function assertCandidateReadRequest({start,maxBytes=49152}){
+  if(!Number.isInteger(maxBytes)||maxBytes<1||maxBytes>49152)throw Error("INVALID_BUDGET");
+  if(!Number.isSafeInteger(start)||start<1)throw Error("UNKNOWN_HEADING");
+}
+
+// The exact locator may refuse before body transfer; it never authorizes
+// success without openCandidateSource's downstream full source verification.
+function requireCurrentLocatorSection(locator,start){
+  if(!Array.isArray(locator.sections))throw Error("LOCATOR_RANGE_MISMATCH");
+  const matching=locator.sections.filter(section=>section?.start===start);
+  if(matching.length>1)throw Error("LOCATOR_RANGE_MISMATCH");
+  if(matching.length===0)throw Error("UNKNOWN_HEADING");
+  if(matching[0].classification!=="CURRENT_LABEL")throw Error("NOT_LIVE_CURRENT");
+}
+
 function openCandidateSource({shards,ref,path,blob,byteCount,content}){
   const locator=assertCandidateLocator({shards,ref,path,blob});
   const binary=bytes(content);
@@ -27,7 +42,7 @@ function openCandidateSource({shards,ref,path,blob,byteCount,content}){
   const lines=content.split("\n");
   return {headingCount:actual.length,read({start,mode,liveRef,maxBytes=49152}){
     if(mode!=="CURRENT"&&mode!=="HISTORY")throw Error("INVALID_MODE");
-    if(!Number.isInteger(maxBytes)||maxBytes<1||maxBytes>49152)throw Error("INVALID_BUDGET");
+    assertCandidateReadRequest({start,maxBytes});
     const x=actual.find(v=>v.start===start);
     if(!x)throw Error("UNKNOWN_HEADING");
     if(mode==="CURRENT"&&(ref!==liveRef||x.classification!=="CURRENT_LABEL"))throw Error("NOT_LIVE_CURRENT");
@@ -37,4 +52,4 @@ function openCandidateSource({shards,ref,path,blob,byteCount,content}){
     return {ref,path,blob,start:x.start,end:x.end,mode,authority:"CANDIDATE_ONLY",text:value};
   }};
 }
-export {bytes, sha1, assertCandidatePath, assertCandidateLocator, openCandidateSource};
+export {bytes, sha1, assertCandidatePath, assertCandidateLocator, assertCandidateReadRequest, requireCurrentLocatorSection, openCandidateSource};

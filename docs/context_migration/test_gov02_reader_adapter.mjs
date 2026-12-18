@@ -187,3 +187,38 @@ test('explicit empty or historic locators never fall through to shipped data',as
     assert.deepEqual(log,[]);
   }
 });
+
+test('malformed controls are rejected before any transport in either mode',async()=>{
+  const cases=[
+    [{start:0},/UNKNOWN_HEADING/],[{start:1.5},/UNKNOWN_HEADING/],
+    [{start:'1'},/UNKNOWN_HEADING/],[{start:Infinity},/UNKNOWN_HEADING/],
+    [{maxBytes:0},/INVALID_BUDGET/],[{maxBytes:49153},/INVALID_BUDGET/],
+    [{maxBytes:null},/INVALID_BUDGET/],
+  ];
+  const bytes=exactTransactionFixture();
+  for (const [patch,message] of cases) {
+    const seen=[];
+    const base={...fixture({readHead:async()=>{seen.push('unnecessary');return ref;}}),...patch};
+    await assert.rejects(readLiveCandidate(base),message);
+    await assert.rejects(readWithPreflight(base,{...txPin,bytes}),message);
+    assert.deepEqual(seen,[]);
+  }
+});
+test('exact locator rejects absent or historical heading before body transfer',async()=>{
+  for(const [start,message] of [[99,/UNKNOWN_HEADING/],[3,/NOT_LIVE_CURRENT/]]) {
+    let reads=0;
+    await assert.rejects(readLiveCandidate({...fixture({readBlob:async()=>{reads++;return content;}}),start}),message);
+    assert.equal(reads,0);
+  }
+});
+test('duplicate locator ranges refuse before body; plausible false range still fails exact downstream',async()=>{
+  for(const [sections,message,expectedReads] of [
+    [[...shards[0].sources[0].sections,shards[0].sources[0].sections[0]],/LOCATOR_RANGE_MISMATCH/,0],
+    [[{...shards[0].sources[0].sections[0],end:1},shards[0].sources[0].sections[1]],/LOCATOR_RANGE_MISMATCH/,1],
+  ]){
+    let reads=0;
+    const altered=[{sources:[{...shards[0].sources[0],sections}]}];
+    await assert.rejects(readLiveCandidate({...fixture({readBlob:async()=>{reads++;return content;}}),shards:altered}),message);
+    assert.equal(reads,expectedReads);
+  }
+});

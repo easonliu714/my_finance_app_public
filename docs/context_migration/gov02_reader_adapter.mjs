@@ -1,4 +1,4 @@
-import {assertCandidatePath, assertCandidateLocator, openCandidateSource} from './gov02_candidate_reader.mjs';
+import {assertCandidatePath, assertCandidateLocator, assertCandidateReadRequest, requireCurrentLocatorSection, openCandidateSource} from './gov02_candidate_reader.mjs';
 import {buildTransactionCompatibility} from './gov02_transaction_crosswalk.mjs';
 import {shippedTransactionCandidateLocators} from './gov02_transaction_current_locators.mjs';
 
@@ -12,6 +12,7 @@ export async function readLiveCandidate(args) {
 // never fetched by the adapter or added to the canonical path allowlist.
 export async function readLiveCandidateWithTransactionPreflight(args, evidence) {
   assertCandidatePath(args.path);
+  assertCandidateReadRequest(args);
   if (!evidence) throw Error('TRANSACTION_PREFLIGHT_REQUIRED');
   const compatibility = buildTransactionCompatibility(evidence);
   // Only omitted locators request the shipped immutable A pair. Explicit
@@ -25,6 +26,7 @@ export async function readLiveCandidateWithTransactionPreflight(args, evidence) 
 
 async function readCurrentAtRef({transport, shards, path, start, maxBytes}, requiredRef) {
   assertCandidatePath(path);
+  assertCandidateReadRequest({start,maxBytes});
   const liveRef = await transport.readHead();
   if (!/^[0-9a-f]{40}$/.test(liveRef)) throw Error('INVALID_LIVE_REF');
   if (requiredRef !== undefined && liveRef !== requiredRef) throw Error('TRANSACTION_PREFLIGHT_REF_MISMATCH');
@@ -36,7 +38,8 @@ async function readCurrentAtRef({transport, shards, path, start, maxBytes}, requ
   if (entries.length !== 1 || entries[0].type !== 'blob' || entries[0].mode !== '100644' || !Number.isSafeInteger(entries[0].size) || entries[0].size < 1) throw Error('TREE_PATH_MISMATCH');
   const entry = entries[0];
   // Reject out-of-scope requests before reading any repository file body.
-  assertCandidateLocator({shards, ref:liveRef, path, blob:entry.sha});
+  const locator = assertCandidateLocator({shards, ref:liveRef, path, blob:entry.sha});
+  requireCurrentLocatorSection(locator,start);
   const content = await transport.readBlob(entry.sha);
   const source = openCandidateSource({shards, ref:liveRef, path, blob:entry.sha, byteCount:entry.size, content});
   const result = source.read({start, mode:'CURRENT', liveRef, maxBytes});
