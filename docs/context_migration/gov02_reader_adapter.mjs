@@ -1,5 +1,6 @@
 import {assertCandidatePath, assertCandidateLocator, openCandidateSource} from './gov02_candidate_reader.mjs';
 import {buildTransactionCompatibility} from './gov02_transaction_crosswalk.mjs';
+import {shippedTransactionCandidateLocators} from './gov02_transaction_current_locators.mjs';
 
 // Transport is read-only and must return authenticated repository metadata.
 // Re-read the branch after the blob read; never infer live authority from a locator.
@@ -13,7 +14,12 @@ export async function readLiveCandidateWithTransactionPreflight(args, evidence) 
   assertCandidatePath(args.path);
   if (!evidence) throw Error('TRANSACTION_PREFLIGHT_REQUIRED');
   const compatibility = buildTransactionCompatibility(evidence);
-  const candidate = await readCurrentAtRef(args, compatibility.source.commit);
+  // Only omitted locators request the shipped immutable A pair. Explicit
+  // empty, stale, duplicate or wrong caller-supplied locators still fail closed.
+  const shards = args.shards === undefined
+    ? shippedTransactionCandidateLocators()
+    : args.shards;
+  const candidate = await readCurrentAtRef({...args, shards}, compatibility.source.commit);
   return {authority: 'CANDIDATE_ONLY', candidate, compatibility};
 }
 

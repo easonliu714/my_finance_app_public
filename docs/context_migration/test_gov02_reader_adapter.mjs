@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readLiveCandidate, readLiveCandidateWithTransactionPreflight as readWithPreflight} from './gov02_reader_adapter.mjs';
 import {transactionRepositoryPin as txPin} from './gov02_transaction_crosswalk.mjs';
+import {shippedTransactionCandidateLocators as shipped} from './gov02_transaction_current_locators.mjs';
 
 const ref = 'a'.repeat(40), treeSha = 'b'.repeat(40);
 const path = 'docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md';
@@ -127,4 +128,62 @@ test('paired mode rejects drift without releasing combined evidence', async()=>{
   await assert.rejects(readWithPreflight(pairedFixture(log,[txPin.commit,'c'.repeat(40)]),
     {...txPin,bytes:exactTransactionFixture()}),/HEAD_DRIFT/);
   assert.deepEqual(log,['head','commit','tree',blob,'head']);
+});
+
+const expectedShipped = [
+  ['docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md','d8015d609d1199643a961260ac23275d70fc6df0',109061,45,11,17],
+  ['docs/PROJECT_UI_API_DB_FEATURE_TREE.md','5fe7e577107455924b812b0eb5f46622196dec0b',1120227,367,1,7],
+];
+
+test('shipped candidate covers exactly the immutable A pair with independent copies',()=>{
+  const first = shipped();
+  assert.equal(first.length,1);
+  assert.equal(first[0].sources.length,2);
+  for (const [path, id, , count, start, end] of expectedShipped) {
+    const matches = first[0].sources.filter(x=>x.ref===txPin.commit&&x.path===path);
+    assert.equal(matches.length,1);
+    const entry=matches[0];
+    assert.equal(entry.blob,id);
+    assert.equal(entry.sections.length,count);
+    assert.deepEqual(entry.sections.filter(x=>x.classification==='CURRENT_LABEL')
+      .map(x=>[x.start,x.end]),[[start,end]]);
+  }
+  first[0].sources[0].sections[0].heading='tampered local clone';
+  assert.notEqual(shipped()[0].sources[0].sections[0].heading,'tampered local clone');
+});
+
+test('omitted paired locators admit only the two shipped blob pins to body verification',async()=>{
+  for (const [path,id,size,,start] of expectedShipped) {
+    for (const entryId of [id,'d'.repeat(40)]) {
+      const log=[];
+      const transport={
+        readHead:async()=>{log.push('head');return txPin.commit;},
+        readCommit:async sha=>({sha,tree:treeSha}),
+        readTree:async()=>({sha:treeSha,truncated:false,tree:[{
+          path,sha:entryId,type:'blob',mode:'100644',size,
+        }]}),
+        readBlob:async sha=>{log.push(sha);return 'deliberately wrong body';},
+      };
+      await assert.rejects(readWithPreflight({transport,path,start},
+        {...txPin,bytes:exactTransactionFixture()}),
+      entryId===id?/SOURCE_BYTES_MISMATCH/:/LOCATOR_ID_MISMATCH/);
+      assert.deepEqual(log,entryId===id?['head',id]:['head']);
+    }
+  }
+});
+
+test('explicit empty or historic locators never fall through to shipped data',async()=>{
+  for (const locators of [[],shards]) {
+    const [path,id,size,,start]=expectedShipped[0];
+    const log=[];
+    const transport={
+      readHead:async()=>txPin.commit,
+      readCommit:async sha=>({sha,tree:treeSha}),
+      readTree:async()=>({sha:treeSha,truncated:false,tree:[{path,sha:id,type:'blob',mode:'100644',size}]}),
+      readBlob:async sha=>{log.push(sha);return 'unexpected';},
+    };
+    await assert.rejects(readWithPreflight({transport,path,start,shards:locators},
+      {...txPin,bytes:exactTransactionFixture()}),/LOCATOR_ID_MISMATCH/);
+    assert.deepEqual(log,[]);
+  }
 });
