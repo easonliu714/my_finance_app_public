@@ -1,4 +1,4 @@
-import {assertCandidatePath, assertCandidateLocator, assertCandidateReadRequest, requireCurrentLocatorSection, openCandidateSource} from './gov02_candidate_reader.mjs';
+import {assertCandidateSourceByteCount, assertCandidatePath, assertCandidateLocator, assertCandidateReadRequest, requireCurrentLocatorSection, openCandidateSource} from './gov02_candidate_reader.mjs';
 import {buildTransactionCompatibility} from './gov02_transaction_crosswalk.mjs';
 import {shippedTransactionCandidateLocators} from './gov02_transaction_current_locators.mjs';
 
@@ -37,6 +37,7 @@ async function readCurrentAtRef({transport, shards, path, start, maxBytes}, requ
   const entries = tree.tree.filter(x => x.path === path);
   if (entries.length !== 1 || entries[0].type !== 'blob' || entries[0].mode !== '100644' || !Number.isSafeInteger(entries[0].size) || entries[0].size < 1) throw Error('TREE_PATH_MISMATCH');
   const entry = entries[0];
+  assertCandidateSourceByteCount(entry.size);
   // Reject out-of-scope requests before reading any repository file body.
   const locator = assertCandidateLocator({shards, ref:liveRef, path, blob:entry.sha});
   requireCurrentLocatorSection(locator,start);

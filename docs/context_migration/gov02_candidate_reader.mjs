@@ -5,6 +5,37 @@ function sha1(s){let n=s.length,arr=new Uint8Array(Math.ceil((n+9)/64)*64);for(l
 
 function sections(s){let lines=s.split("\n"),a=[];for(let i=0;i<lines.length;i++){let heading=lines[i];if(/^#{1,6} /.test(heading))a.push({start:i+1,heading,classification:/^#{1,6} CURRENT\b/.test(heading)?"CURRENT_LABEL":/^#{1,6} HISTORICAL\b/.test(heading)?"HISTORICAL_LABEL":"UNCLASSIFIED"})}return a.map((x,i)=>({...x,end:i+1<a.length?a[i+1].start-1:lines.length}))}
 
+// Whole-source candidate budget is separate from the 48 KiB section budget.
+const MAX_CANDIDATE_SOURCE_BYTES = 2 * 1024 * 1024;
+
+function assertCandidateSourceByteCount(byteCount){
+  if(!Number.isSafeInteger(byteCount)||byteCount<1)throw Error("SOURCE_BYTES_MISMATCH");
+  if(byteCount>MAX_CANDIDATE_SOURCE_BYTES)throw Error("SOURCE_SIZE_BUDGET_EXCEEDED");
+}
+
+// Count before encodeURIComponent allocates its encoded copy. Under-reporting
+// a connector body cannot move it into the hash or heading parser.
+function assertCandidateSourceContent(content, byteCount){
+  assertCandidateSourceByteCount(byteCount);
+  if(typeof content!=="string"||content.length>byteCount)throw Error("SOURCE_BYTES_MISMATCH");
+  let total=0;
+  for(let i=0;i<content.length;i++){
+    const code=content.charCodeAt(i);
+    if(code<0x80)total++;
+    else if(code<0x800)total+=2;
+    else if(code>=0xd800&&code<=0xdbff){
+      const low=content.charCodeAt(++i);
+      if(!(low>=0xdc00&&low<=0xdfff))throw Error("SOURCE_BYTES_MISMATCH");
+      total+=4;
+    }else{
+      if(code>=0xdc00&&code<=0xdfff)throw Error("SOURCE_BYTES_MISMATCH");
+      total+=3;
+    }
+    if(total>byteCount)throw Error("SOURCE_BYTES_MISMATCH");
+  }
+  if(total!==byteCount)throw Error("SOURCE_BYTES_MISMATCH");
+}
+
 function assertCandidatePath(path){
   if(!["docs/PROJECT_ROADMAP_PR_ISSUE_CLOSURE_AUDIT.md","docs/PROJECT_UI_API_DB_FEATURE_TREE.md"].includes(path))throw Error("INVALID_SOURCE_ID");
 }
@@ -34,6 +65,7 @@ function requireCurrentLocatorSection(locator,start){
 
 function openCandidateSource({shards,ref,path,blob,byteCount,content}){
   const locator=assertCandidateLocator({shards,ref,path,blob});
+  assertCandidateSourceContent(content,byteCount);
   const binary=bytes(content);
   if(binary.length!==byteCount||sha1("blob "+binary.length+"\0"+binary)!==blob)throw Error("SOURCE_BYTES_MISMATCH");
   const actual=sections(content),stored=locator.sections;
@@ -52,4 +84,4 @@ function openCandidateSource({shards,ref,path,blob,byteCount,content}){
     return {ref,path,blob,start:x.start,end:x.end,mode,authority:"CANDIDATE_ONLY",text:value};
   }};
 }
-export {bytes, sha1, assertCandidatePath, assertCandidateLocator, assertCandidateReadRequest, requireCurrentLocatorSection, openCandidateSource};
+export {bytes, sha1, assertCandidateSourceByteCount, assertCandidatePath, assertCandidateLocator, assertCandidateReadRequest, requireCurrentLocatorSection, openCandidateSource};

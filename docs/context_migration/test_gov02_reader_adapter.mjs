@@ -222,3 +222,39 @@ test('duplicate locator ranges refuse before body; plausible false range still f
     assert.equal(reads,expectedReads);
   }
 });
+
+test('valid canonical head/path/locator cannot request an oversized whole source',async()=>{
+  let reads=0;
+  const args=fixture({
+    readTree:async()=>({sha:treeSha,truncated:false,tree:[{
+      path,sha:blob,type:'blob',mode:'100644',size:2*1024*1024+1,
+    }]}),
+    readBlob:async()=>{reads++;return content;},
+  });
+  await assert.rejects(readLiveCandidate(args),/SOURCE_SIZE_BUDGET_EXCEEDED/);
+  assert.equal(reads,0);
+});
+test('under-reported connector text and malformed UTF-16 fail safely',async()=>{
+  for(const body of ['活動'.repeat(raw.length), '活'.repeat(Math.floor(raw.length/2)), '\ud800', '\udc00', undefined,
+    {toString(){throw Error('UNEXPECTED_COERCION');}}]){
+    let reads=0;
+    const args=fixture({readBlob:async()=>{reads++;return body;}});
+    await assert.rejects(readLiveCandidate(args),/SOURCE_BYTES_MISMATCH/);
+    assert.equal(reads,1);
+  }
+});
+test('exact whole-source size limit is accepted without changing 48 KiB section semantics',async()=>{
+  const cap=2*1024*1024;
+  const base='## CURRENT — 活動 🎟️\nactive\n## HISTORICAL — old\n';
+  const full=base+'x'.repeat(cap-Buffer.byteLength(base));
+  const packed=Buffer.from(full), sha=createHash('sha1').update('blob '+packed.length+'\0').update(packed).digest('hex');
+  const all=[{sources:[{ref,path,blob:sha,sections:[
+    {start:1,end:2,heading:'## CURRENT — 活動 🎟️',classification:'CURRENT_LABEL'},
+    {start:3,end:4,heading:'## HISTORICAL — old',classification:'HISTORICAL_LABEL'}]}]}];
+  const args=fixture({readTree:async()=>({sha:treeSha,truncated:false,tree:[{
+    path,sha,type:'blob',mode:'100644',size:packed.length,
+  }]}),readBlob:async()=>full});
+  const read=await readLiveCandidate({...args,shards:all});
+  assert.equal(read.text,'## CURRENT — 活動 🎟️\nactive');
+  assert.equal(read.authority,'CANDIDATE_ONLY');
+});
