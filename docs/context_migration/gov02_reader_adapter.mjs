@@ -40,7 +40,7 @@ async function readCurrentAtRef({transport, shards, path, start, maxBytes}, requ
   assertCandidateSourceByteCount(entry.size);
   // Reject out-of-scope requests before reading any repository file body.
   const locator = assertCandidateLocator({shards, ref:liveRef, path, blob:entry.sha});
-  requireCurrentLocatorSection(locator,start);
+  requireCurrentLocatorSection(locator,start,maxBytes);
   const content = await transport.readBlob(entry.sha);
   const source = openCandidateSource({shards, ref:liveRef, path, blob:entry.sha, byteCount:entry.size, content});
   const result = source.read({start, mode:'CURRENT', liveRef, maxBytes});

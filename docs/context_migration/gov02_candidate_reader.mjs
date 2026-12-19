@@ -55,12 +55,23 @@ function assertCandidateReadRequest({start,maxBytes=49152}){
 
 // The exact locator may refuse before body transfer; it never authorizes
 // success without openCandidateSource's downstream full source verification.
-function requireCurrentLocatorSection(locator,start){
+function requireCurrentLocatorSection(locator,start,maxBytes=49152){
   if(!Array.isArray(locator.sections))throw Error("LOCATOR_RANGE_MISMATCH");
   const matching=locator.sections.filter(section=>section?.start===start);
   if(matching.length>1)throw Error("LOCATOR_RANGE_MISMATCH");
   if(matching.length===0)throw Error("UNKNOWN_HEADING");
   if(matching[0].classification!=="CURRENT_LABEL")throw Error("NOT_LIVE_CURRENT");
+  // The section includes its heading bytes exactly, even with an empty body.
+  // The locator can refuse an impossible budget only; success still requires
+  // authenticated body, complete range parity and the final actual byte count.
+  const {heading}=matching[0];
+  if(typeof heading!=="string"||heading.length===0)throw Error("LOCATOR_RANGE_MISMATCH");
+  if(heading.length>maxBytes)throw Error("SECTION_BUDGET_EXCEEDED");
+  if(heading.includes("\n"))throw Error("LOCATOR_RANGE_MISMATCH");
+  let headingBytes;
+  try{headingBytes=bytes(heading).length;}
+  catch{throw Error("LOCATOR_RANGE_MISMATCH");}
+  if(headingBytes>maxBytes)throw Error("SECTION_BUDGET_EXCEEDED");
 }
 
 function openCandidateSource({shards,ref,path,blob,byteCount,content}){

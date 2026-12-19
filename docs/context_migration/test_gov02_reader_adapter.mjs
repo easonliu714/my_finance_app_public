@@ -258,3 +258,26 @@ test('exact whole-source size limit is accepted without changing 48 KiB section 
   assert.equal(read.text,'## CURRENT — 活動 🎟️\nactive');
   assert.equal(read.authority,'CANDIDATE_ONLY');
 });
+
+test('valid sub-heading byte budgets reject before reading either candidate mode',async()=>{
+  const heading=shards[0].sources[0].sections[0].heading;
+  assert.ok(Buffer.byteLength(heading)>heading.length);
+  const below=Buffer.byteLength(heading)-1;
+  let reads=0;
+  const args=fixture({readBlob:async()=>{reads++;return content;}});
+  await assert.rejects(readLiveCandidate({...args,maxBytes:below}),/SECTION_BUDGET_EXCEEDED/);
+  const log=[];
+  await assert.rejects(readWithPreflight({...pairedFixture(log),maxBytes:below},
+    {...txPin,bytes:exactTransactionFixture()}),/SECTION_BUDGET_EXCEEDED/);
+  assert.equal(reads,0);
+  assert.deepEqual(log,['head','commit','tree']);
+  // At the heading boundary its text alone fits, but the body still must be
+  // checked. The reader must not truncate the final section or strip its LF.
+  await assert.rejects(readLiveCandidate({...args,maxBytes:below+1}),/SECTION_BUDGET_EXCEEDED/);
+  assert.equal(reads,1);
+  const expected='## CURRENT — 測試\nactive';
+  const result=await readLiveCandidate({...args,maxBytes:Buffer.byteLength(expected)});
+  assert.equal(result.text,expected);
+  assert.equal(result.authority,'CANDIDATE_ONLY');
+  assert.equal(reads,2);
+});
