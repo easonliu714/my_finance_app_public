@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -36,6 +37,15 @@ import 'debit_card_repository.dart';
 
 class AccountRepository implements AccountStore, DebitCardAccountStore {
   AccountRepository._();
+
+  /// Uses only the caller's already-open synthetic memory database.
+  @visibleForTesting
+  AccountRepository.forMemoryFixture(Database database) {
+    if (database.path != ':memory:') {
+      throw StateError('ACCOUNT_FIXTURE_REQUIRES_MEMORY_DATABASE');
+    }
+    _database = database;
+  }
 
   static final AccountRepository instance = AccountRepository._();
 
@@ -599,26 +609,30 @@ class AccountRepository implements AccountStore, DebitCardAccountStore {
   Future<void> upsertAccount(AccountRecord account) async {
     final db = await database;
     await _ensureAccountSettingColumns(db);
-    final map = account.toMap();
-    map['updated_at'] = DateTime.now().toIso8601String();
-    final updated = await db.update(
-      'accounts',
-      map,
-      where: 'id = ?',
-      whereArgs: [account.id],
-    );
-    if (updated == 0) {
-      await db.insert(
+    // Account row and its existing fixed initial-balance event are one
+    // business write. A failed event write must not partially save the account.
+    await db.transaction((txn) async {
+      final map = account.toMap();
+      map['updated_at'] = DateTime.now().toIso8601String();
+      final updated = await txn.update(
         'accounts',
         map,
-        conflictAlgorithm: ConflictAlgorithm.abort,
+        where: 'id = ?',
+        whereArgs: [account.id],
       );
-    }
-    await db.insert(
-      'account_events',
-      _initialEventFor(account).toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+      if (updated == 0) {
+        await txn.insert(
+          'accounts',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.abort,
+        );
+      }
+      await txn.insert(
+        'account_events',
+        _initialEventFor(account).toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
   }
 
   @override
