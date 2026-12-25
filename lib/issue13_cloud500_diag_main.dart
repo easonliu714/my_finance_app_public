@@ -21,6 +21,7 @@ import 'issue13_lab_l1_dispatch_fence.dart';
 import 'issue13_lab_dual_positive_action.dart';
 import 'issue13_lab_l1_evidence_bundle.dart';
 import 'issue13_lab_search_result.dart';
+import 'issue13_lab_sep_oct_source.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +33,7 @@ void main() {
 class Cloud500DiagnosticTestHooks {
   // The optional shorter timeout is a test seam; production retains 30 seconds.
   const Cloud500DiagnosticTestHooks({this.initialize, this.writeLog, this.shareEvidenceBundle, this.initializationTimeout,
-    this.labDirectory, this.pickMayJunePath});
+    this.labDirectory, this.pickMayJunePath, this.pickSepOctPath});
   final Duration? initializationTimeout;
   final Future<void> Function()? initialize;
   final Future<void> Function(String)? writeLog;
@@ -40,6 +41,7 @@ class Cloud500DiagnosticTestHooks {
   // Synthetic host fixture locations only; never inject verified state or receipts.
   final Directory? labDirectory;
   final Future<String?> Function(bool sorted)? pickMayJunePath;
+  final Future<String?> Function(bool sorted)? pickSepOctPath;
 }
 
 class Cloud500DiagnosticApp extends StatelessWidget {
@@ -89,6 +91,10 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   );
 
   final _candidateController = TextEditingController();
+  final _sepOctPageController = TextEditingController(text: '1');
+  final _sepOctCandidateController = TextEditingController();
+  LabSepOctPositiveResult? _sepOctPositiveResult;
+  bool _sepOctProbeUnresolved = false;
   final _mayJunePageController = TextEditingController(text: '1');
   final _mayJuneSortedCandidateController = TextEditingController();
   String? _mayJuneSortedDiagnostic;
@@ -104,6 +110,9 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   File? _pdfFile;
   File? _lastL1BatchFile;
   OfficialCloudAwardArtifactReference? _reference;
+  String? _sepOctSortedPath;
+  String? _sepOctDrawPath;
+  bool _sepOctSourceBytesVerified = false;
   String? _mayJuneSortedPath;
   String? _mayJuneDrawPath;
   bool _mayJunePairVerified = false;
@@ -130,6 +139,8 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   @override
   void dispose() {
     _candidateController.dispose();
+    _sepOctPageController.dispose();
+    _sepOctCandidateController.dispose();
     _mayJunePageController.dispose();
     _mayJuneSortedCandidateController.dispose();
     _evidenceWindowController.dispose();
@@ -501,6 +512,9 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     // V5 must never enter this legacy path: it deletes old receipts and
     // accepts only one source. The dedicated V5 adapter must use its
     // durable reservation and bounded retained receipt instead.
+    if (candidate.startsWith('LAB_SEP_OCT')) {
+      throw StateError('L1_SEP_OCT_COMMAND_HOLD');
+    }
     if (candidate.startsWith('LAB_MAY_JUNE_DUAL_POSITIVE')) {
       throw StateError('L1_OWNER_DUAL_COMMAND_HOLD');
     }
@@ -1036,6 +1050,112 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     await _log('LOG_COPIED_TO_CLIPBOARD chars=${text.length}');
   }
 
+  // 115-09-10 source selection invalidates prior evidence; never dispatch implicitly.
+  Future<void> _pickSepOctPdf({required bool sorted}) async {
+    setState(() {
+      _sepOctSourceBytesVerified = false;
+      _sepOctPositiveResult = null;
+      if (sorted) {
+        _sepOctSortedPath = null;
+      } else {
+        _sepOctDrawPath = null;
+      }
+    });
+    final testPicker = widget.testHooks?.pickSepOctPath;
+    final path = testPicker != null
+        ? await testPicker(sorted)
+        : (await FilePicker.platform.pickFiles(
+            type: FileType.custom,
+            allowedExtensions: const <String>['pdf'],
+            withData: false,
+          ))?.files.single.path;
+    if (!mounted) return;
+    if (path == null) throw StateError('L1_SEP_OCT_PAIR_SELECTION_CANCELLED');
+    setState(() {
+      if (sorted) {
+        _sepOctSortedPath = path;
+      } else {
+        _sepOctDrawPath = path;
+      }
+    });
+  }
+
+  Future<void> _verifySepOctPair() async {
+    setState(() {
+      _sepOctSourceBytesVerified = false;
+      _sepOctPositiveResult = null;
+    });
+    final lab = _labDirectory;
+    final sorted = _sepOctSortedPath;
+    final draw = _sepOctDrawPath;
+    if (lab == null || sorted == null || draw == null) {
+      throw StateError('L1_SEP_OCT_PAIR_REQUIRED');
+    }
+    await LabSepOctPairCustody.verify(
+      labDirectory: lab, sorted: File(sorted), draw: File(draw),
+    );
+    await _log('L1_SEP_OCT_PAIR_BYTES_VERIFIED '
+        'authority=${LabSepOctPairCustody.authority} '
+        'renderer=NOT_RUN global_not_win=HOLD');
+    if (mounted) setState(() => _sepOctSourceBytesVerified = true);
+  }
+
+  Future<void> _searchSepOctPositive() async {
+    setState(() => _sepOctPositiveResult = null);
+    final lab = _labDirectory;
+    final draw = _sepOctDrawPath;
+    final sorted = _sepOctSortedPath;
+    final candidate = _sepOctCandidateController.text.trim().toUpperCase();
+    final rawPage = _sepOctPageController.text.trim();
+    final page = int.tryParse(rawPage);
+    if (lab == null || draw == null || sorted == null ||
+        !_sepOctSourceBytesVerified || _startupFenceHold || _sepOctProbeUnresolved ||
+        !RegExp(r'^[A-Z]{2}[0-9]{8}$').hasMatch(candidate) ||
+        page == null || page < 1 || page > LabSepOctSource.pages ||
+        rawPage != page.toString()) {
+      throw StateError('L1_SEP_OCT_POSITIVE_ADMISSION_HOLD');
+    }
+    final fence = LabL1DispatchFence(lab);
+    // The selected files may have changed since the earlier UI byte check.
+    // Rehash both now; native will independently rehash each verified FD.
+    try {
+      await LabSepOctPairCustody.verify(
+        labDirectory: lab, sorted: File(sorted), draw: File(draw),
+      );
+    } catch (_) {
+      if (mounted) setState(() => _sepOctSourceBytesVerified = false);
+      rethrow;
+    }
+    if (!mounted) return;
+    setState(() => _sepOctProbeUnresolved = true);
+    final requestId = DateTime.now().microsecondsSinceEpoch.toString();
+    try {
+      final result = await fence.dispatchSepOctPositive(
+        candidate: candidate, drawPage: page, requestId: requestId,
+        drawSource: File(draw), sortedSource: File(sorted), channel: _channel,
+      );
+      await _log('L1_SEP_OCT_DUAL_POSITIVE_VALIDATED '
+          'draw_page=${result.drawPage} sorted_page=${result.sortedPage} '
+          'sorted_reads=${result.sortedPagesRead} global_not_win=HOLD');
+      if (mounted) {
+        setState(() {
+          _sepOctPositiveResult = result;
+          _sepOctProbeUnresolved = false;
+        });
+      }
+    } catch (_) {
+      // A failed pre-reservation action can retry only if the actual global
+      // fence is clear. A failed/uncertain dispatch is sticky HOLD.
+      var held = true;
+      try {
+        await fence.requireClear();
+        held = false;
+      } catch (_) {}
+      if (mounted) setState(() => _sepOctProbeUnresolved = held);
+      rethrow;
+    }
+  }
+
   // Separate May-June intake from the accepted July-August cursor and PDF.
   Future<void> _pickMayJunePdf({required bool sorted}) async {
     setState(() {
@@ -1282,6 +1402,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
 
   @override
   Widget build(BuildContext context) {
+    final sepOctResult = _sepOctPositiveResult;
     final buttons = <Widget>[
       const Text('115-05-06 官方雙 PDF（僅來源驗證，尚未對獎）'),
       if (_startupFenceHold)
@@ -1453,6 +1574,61 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
       ),
       const Text('每包僅包含有界JSONL、Manifest與Debug Log；'
           '不含官方PDF或帳本。Log可能含輸入號碼，僅分享給可信對象。'),
+      const Divider(),
+      const Text('115-09-10 官方雙 PDF（隔離原生正向診斷）'),
+      OutlinedButton(
+        onPressed: _actionsDisabled ? null : () => _run(
+          '選擇 9–10 月排序版 PDF', () => _pickSepOctPdf(sorted: true)),
+        child: Text(_sepOctSortedPath == null
+            ? '選擇 9–10 月排序版 PDF' : '已選 9–10 月排序版 PDF（重新選擇）'),
+      ),
+      OutlinedButton(
+        onPressed: _actionsDisabled ? null : () => _run(
+          '選擇 9–10 月開獎順序版 PDF', () => _pickSepOctPdf(sorted: false)),
+        child: Text(_sepOctDrawPath == null
+            ? '選擇 9–10 月開獎順序版 PDF' : '已選 9–10 月開獎順序版 PDF（重新選擇）'),
+      ),
+      FilledButton.tonal(
+        onPressed: _actionsDisabled ||
+                _sepOctSortedPath == null || _sepOctDrawPath == null
+            ? null : () => _run('驗證 9–10 月雙 PDF', _verifySepOctPair),
+        child: const Text('驗證 9–10 月雙 PDF'),
+      ),
+      Text(_sepOctSourceBytesVerified
+          ? '115-09-10 來源位元組曾驗證 PASS；非正式中獎判定'
+          : '115-09-10 雙 PDF 來源 HOLD'),
+      if (_startupFenceHold || _sepOctProbeUnresolved)
+        const Text('115-09-10 原生派送 HOLD；保留收據，請勿重複派送。'),
+      TextField(
+        controller: _sepOctPageController,
+        enabled: !_actionsDisabled && !_startupFenceHold && !_sepOctProbeUnresolved,
+        keyboardType: TextInputType.number,
+        decoration: const InputDecoration(
+          labelText: '9–10 月開獎順序版指定頁（1–87000）',
+          border: OutlineInputBorder(),
+        ),
+        onChanged: (_) => setState(() => _sepOctPositiveResult = null),
+      ),
+      TextField(
+        controller: _sepOctCandidateController,
+        enabled: !_actionsDisabled && !_startupFenceHold && !_sepOctProbeUnresolved,
+        textCapitalization: TextCapitalization.characters,
+        decoration: const InputDecoration(
+          labelText: '9–10 月完整發票號碼（2 英文＋8 數字）',
+          border: OutlineInputBorder(),
+        ),
+        onChanged: (_) => setState(() => _sepOctPositiveResult = null),
+      ),
+      FilledButton.tonal(
+        onPressed: _actionsDisabled || _startupFenceHold || _sepOctProbeUnresolved ||
+                !_sepOctSourceBytesVerified
+            ? null : () => _run('9–10 月雙 PDF 隔離正向診斷', _searchSepOctPositive),
+        child: const Text('9–10 月雙 PDF 隔離正向診斷'),
+      ),
+      if (sepOctResult != null)
+        SelectableText('115-09-10 診斷候選一致 ${sepOctResult.candidate}；'
+            '開獎順序版第 ${sepOctResult.drawPage} 頁；排序版第 ${sepOctResult.sortedPage} 頁；'
+            '排序讀取 ${sepOctResult.sortedPagesRead} 次；尚非正式中獎判定／global NOT_WIN HOLD'),
       const ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text('第三方 PDFium 2.0.1：已證實 native crash'),

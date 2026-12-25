@@ -783,10 +783,22 @@ class PdfTextPlugin: FlutterPlugin, MethodCallHandler {
     try {
       // Admit V5 at the channel before creating or dispatching an Intent.
       // The isolated service independently rechecks marker and source custody.
-      val sortedPath = LabL1MayJuneDualDispatch.admitChannel(
-        applicationContext.filesDir, path, resultPath, requestId, candidate,
-        hasSortedPath, sortedPathArgument
-      )
+      val sepOct = LabL1SepOctDualDispatch.parse(candidate)
+      val sortedPath = if (sepOct != null) {
+        val supplied = sortedPathArgument as? String
+        check(hasSortedPath && !supplied.isNullOrBlank()) {
+          "L1_SEP_OCT_SOURCE_PATH_HOLD"
+        }
+        LabL1SepOctDualDispatch.admit(
+          applicationContext.filesDir, applicationContext.cacheDir,
+          path, supplied, resultPath, requestId, sepOct)
+        supplied
+      } else {
+        LabL1MayJuneDualDispatch.admitChannel(
+          applicationContext.filesDir, path, resultPath, requestId, candidate,
+          hasSortedPath, sortedPathArgument
+        )
+      }
       val intent = Intent(applicationContext, PlatformPdfProbeService::class.java)
         .putExtra(PlatformPdfProbeService.EXTRA_PDF_PATH, path)
         .putExtra(PlatformPdfProbeService.EXTRA_RESULT_PATH, resultPath)

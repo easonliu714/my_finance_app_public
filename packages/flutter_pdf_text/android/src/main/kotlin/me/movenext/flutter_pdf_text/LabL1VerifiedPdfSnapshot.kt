@@ -34,6 +34,38 @@ internal object LabL1VerifiedPdfSnapshot {
     override fun close() = readOnlyFile.close()
   }
 
+  /**
+   * New-period snapshot custody ONLY. This is a distinct type, never the
+   * May/June session receipt; native dispatch still requires a matching ABI.
+   */
+  internal class SepOctSnapshot internal constructor(
+    private val snapshot: Snapshot,
+    val identity: LabL1PeriodSourceIdentity.SepOctPinned
+  ) : Closeable {
+    internal val readOnlyFile: RandomAccessFile
+      get() = snapshot.readOnlyFile
+    override fun close() = snapshot.close()
+  }
+
+  fun openSepOct(
+    source: File,
+    appFilesRoot: File,
+    appCacheRoot: File,
+    period: String,
+    tier: String,
+    role: LabL1PeriodSourceIdentity.SepOctRole
+  ): SepOctSnapshot {
+    val pinned = LabL1PeriodSourceIdentity.requireSepOctPinned(period, tier, role)
+    // The existing copy/hash/FD mechanism is reused, not the legacy session.
+    val copyRole = when (role) {
+      LabL1PeriodSourceIdentity.SepOctRole.SORTED -> LabL1MayJuneDualPdfOracle.Role.SORTED
+      LabL1PeriodSourceIdentity.SepOctRole.DRAW_ORDER -> LabL1MayJuneDualPdfOracle.Role.DRAW_ORDER
+    }
+    val snapshot = openVerified(
+      source, appFilesRoot, appCacheRoot, Expected(copyRole, pinned.bytes, pinned.sha256))
+    return SepOctSnapshot(snapshot, pinned)
+  }
+
   private const val maxBytes = 200_000_000L
   private const val reserveBytes = 16L * 1024 * 1024
 

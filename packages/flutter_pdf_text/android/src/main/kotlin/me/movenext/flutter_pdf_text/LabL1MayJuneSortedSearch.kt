@@ -20,6 +20,29 @@ internal object LabL1MayJuneSortedSearch {
         pageCount != LabL1MayJuneOwnerAttestedBytePair.expectedPageCount) {
       throw IllegalStateException("L1_OWNER_SORTED_IDENTITY_INVALID")
     }
+    return findBounded(candidate, pageCount, readText)
+  }
+
+  /** Explicit new fixed role and exact renderer count; never changes old admission. */
+  fun findSepOct(
+    candidate: String, pageCount: Int,
+    source: LabL1PeriodSourceIdentity.SepOctPinned,
+    readText: (Int) -> String
+  ): Match? {
+    val expected = LabL1PeriodSourceIdentity.requireSepOctPinned(
+      LabL1PeriodSourceIdentity.sepOctPeriod,
+      LabL1PeriodSourceIdentity.cloud500Tier,
+      LabL1PeriodSourceIdentity.SepOctRole.SORTED)
+    if (source != expected || pageCount != expected.pageCount ||
+        !full10.matches(candidate)) {
+      throw IllegalStateException("L1_SEP_OCT_SORTED_IDENTITY_HOLD")
+    }
+    return findBounded(candidate, pageCount, readText)
+  }
+
+  private fun findBounded(
+    candidate: String, pageCount: Int, readText: (Int) -> String
+  ): Match? {
     var low = 1
     var high = pageCount
     var reads = 0

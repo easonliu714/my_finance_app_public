@@ -50,6 +50,11 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_issue13_lab_l1_official_pdf_audit.py' -v
           python3 -m unittest discover -s tools -p 'test_issue13_lab_l1_batch_audit.py' -v
           python3 -m unittest discover -s tools -p 'test_issue13_lab_l1_batch_chain_audit.py' -v
+          env -u LAB_C500_SORTED_PDF -u LAB_C500_DRAW_PDF -u LAB_C500_POSITIVE_FIXTURE_DIR \
+            python3 -m unittest discover -s tools -p 'test_issue13_lab_l1_period_source.py' -v
+          python3 -m unittest discover -s tools -p 'test_issue13_lab_sep_oct_source_gate.py' -v
+          python3 tools/issue13_lab_sep_oct_source_gate.py
+          echo 'LAB_SEP_OCT_OFFICIAL_PDF_IO=NOT_RUN_IN_CI' >> "$GITHUB_STEP_SUMMARY"
           echo "LAB_L1_OFFLINE_AUDITOR_CONTRACT=PASS_SYNTHETIC_ONLY" >> "$GITHUB_STEP_SUMMARY"
           echo "LAB_L1_OFFICIAL_PDF_BYTES_AND_API35_FULL_PAGE_EXTRACTION=HOLD" >> "$GITHUB_STEP_SUMMARY"
           echo "LAB_L1_GLOBAL_NOT_WIN_AND_PRODUCTION_INTEGRATION=HOLD" >> "$GITHUB_STEP_SUMMARY"
@@ -230,11 +235,18 @@ jobs:
           print('L1_PREFLIGHT_BEFORE_RENDERER_SOURCE_GATE=PASS')
           PY
           cd android
-          ./gradlew :flutter_pdf_text:testDebugUnitTest --no-daemon --console=plain
+          env -u LAB_C500_SORTED_PDF -u LAB_C500_DRAW_PDF -u LAB_C500_POSITIVE_FIXTURE_DIR \
+            ./gradlew :flutter_pdf_text:testDebugUnitTest --no-daemon --console=plain
           echo 'LAB_L1_NATIVE_PREFLIGHT_JVM_TEST=PASS_SYNTHETIC_ONLY' >> "$GITHUB_STEP_SUMMARY"
 
       - name: L1 cursor recovery regression (synthetic only)
         run: flutter test test/issue13_lab_l1_cursor_test.dart test/issue13_lab_l1_bounded_run_test.dart test/issue13_lab_l1_dispatch_fence_test.dart test/issue13_lab_l1_evidence_bundle_test.dart test/issue13_lab_search_result_test.dart
+
+      - name: SepOct V6 source and dispatch regressions (synthetic CI only)
+        run: |
+          env -u LAB_C500_SORTED_PDF -u LAB_C500_DRAW_PDF -u LAB_C500_POSITIVE_FIXTURE_DIR \
+            flutter test test/issue13_lab_sep_oct_dispatch_adapter_test.dart test/issue13_lab_sep_oct_source_test.dart test/issue13_lab_sep_oct_source_v_test.dart test/issue13_lab_sep_oct_ui_test.dart test/issue13_lab_sep_oct_ui_v_test.dart test/issue13_lab_sep_oct_v6_test.dart test/issue13_lab_sep_oct_v6_v_test.dart
+          echo 'LAB_SEP_OCT_DART_CI=PASS_SYNTHETIC_ONLY' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lab v4 source authority gates
         shell: bash
@@ -254,13 +266,14 @@ jobs:
           echo 'LAB_NATIVE_LOG_FSYNC_GATE=PASS'
 
       - name: Analyze diagnostic entry point
-        run: flutter analyze lib/issue13_cloud500_diag_main.dart lib/issue13_lab_l1_evidence_bundle.dart lib/issue13_lab_search_result.dart test/issue13_lab_search_result_test.dart
+        run: flutter analyze lib/issue13_cloud500_diag_main.dart lib/issue13_lab_l1_evidence_bundle.dart lib/issue13_lab_search_result.dart test/issue13_lab_search_result_test.dart lib/issue13_lab_l1_dispatch_fence.dart lib/issue13_lab_sep_oct_descriptor.dart lib/issue13_lab_sep_oct_source.dart test/issue13_lab_sep_oct_dispatch_adapter_test.dart test/issue13_lab_sep_oct_source_test.dart test/issue13_lab_sep_oct_source_v_test.dart test/issue13_lab_sep_oct_ui_test.dart test/issue13_lab_sep_oct_ui_v_test.dart test/issue13_lab_sep_oct_v6_test.dart test/issue13_lab_sep_oct_v6_v_test.dart
 
       - name: Build standalone debug APK
         shell: bash
         run: |
           set -euo pipefail
           LAB_BUILD_NUMBER=$((900000 + GITHUB_RUN_NUMBER))
+          test "$LAB_BUILD_NUMBER" -gt 900159
           echo "LAB_BUILD_NUMBER=$LAB_BUILD_NUMBER" >> "$GITHUB_ENV"
           LAB_HEAD="$(git rev-parse HEAD)"
           flutter build apk --debug \
@@ -319,6 +332,10 @@ jobs:
             python3 -c 'from pathlib import Path; from tool.issue13_lab_permission_gate import dual_source_scope; print(dual_source_scope(Path("lib/issue13_lab_l1_dispatch_fence.dart").read_text(encoding="utf-8")))'
             echo "EXPECTED_PDF_BYTES=135200798"
             echo "EXPECTED_PDF_SHA256=f50d0dcebc7497c51ce2eea9da9525232e638fdc4103decc6a8e0a1c1dac5571"
+            python3 tools/issue13_lab_sep_oct_source_gate.py
+            echo "FORMAL_PUBSPEC_LOCK_BLOB=$(git rev-parse HEAD:pubspec.lock)"
+            echo "EFFECTIVE_PUBSPEC_LOCK_SHA256=$(sha256sum pubspec.lock | awk '{print $1}')"
+            echo "LAB_DEPENDENCY_RESOLUTION=EXISTING_CI_PUB_GET_NOT_FORMAL_LOCK_ENFORCED"
             echo "PDFIUMANDROID_VERSION=2.0.1"
             echo "PDFIUMANDROID_OWNER_RESULT=NATIVE_CRASH_REASON_5"
             echo "PLATFORM_PDF_RENDERER_GATE=ENABLED_API35_PLUS"

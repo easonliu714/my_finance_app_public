@@ -108,15 +108,22 @@ class PlatformPdfProbeService : Service() {
     val drawPage = LabL1MayJuneDrawPage.requestedPage(candidate)
     val sortedCandidate = LabL1MayJuneSortedSearch.requestedCandidate(candidate)
     val dual = LabL1MayJuneDualDispatch.parse(candidate)
-    if (dual != null) {
-      check(sortedPdfPath.isNotBlank() && pdfPath.isNotBlank()) { "L1_OWNER_DUAL_SOURCE_HOLD" }
-      LabL1MayJuneDualDispatch.requireMarker(applicationContext.filesDir, dual, requestId)
+    val sepOct = LabL1SepOctDualDispatch.parse(candidate)
+    val safeResultPath = if (sepOct != null) {
+      LabL1SepOctDualDispatch.admit(
+        applicationContext.filesDir, applicationContext.cacheDir,
+        pdfPath, sortedPdfPath, resultPath, requestId, sepOct).path
     } else {
-      check(sortedPdfPath.isBlank()) { "L1_OWNER_DUAL_COMMAND_HOLD" }
+      if (dual != null) {
+        check(sortedPdfPath.isNotBlank() && pdfPath.isNotBlank()) { "L1_OWNER_DUAL_SOURCE_HOLD" }
+        LabL1MayJuneDualDispatch.requireMarker(applicationContext.filesDir, dual, requestId)
+      } else {
+        check(sortedPdfPath.isBlank()) { "L1_OWNER_DUAL_COMMAND_HOLD" }
+      }
+      if (drawPage != null || sortedCandidate != null || dual != null)
+        LabL1DrawResultPath.requireNew(applicationContext.filesDir, resultPath, requestId).path
+      else resultPath
     }
-    val safeResultPath = if (drawPage != null || sortedCandidate != null || dual != null)
-      LabL1DrawResultPath.requireNew(applicationContext.filesDir, resultPath, requestId).path
-    else resultPath
     val source = File(pdfPath)
     val pid = Process.myPid()
     val startedAt = SystemClock.elapsedRealtime()
@@ -205,6 +212,31 @@ class PlatformPdfProbeService : Service() {
     }
 
     try {
+      if (sepOct != null) {
+        stage.set("L1_SEP_OCT_DUAL_SNAPSHOT")
+        snapshot("running")
+        val positive = LabL1SepOctPlatformPositiveSession.execute(
+          source, File(sortedPdfPath), applicationContext.filesDir,
+          applicationContext.cacheDir, sepOct
+        ) { role, number ->
+          currentPage.set(number)
+          stage.set(if (role == LabL1PeriodSourceIdentity.SepOctRole.DRAW_ORDER)
+            "L1_SEP_OCT_DRAW_READ" else "L1_SEP_OCT_SORTED_READ")
+          val totalAttempts = pagesRead.incrementAndGet()
+          appendLog("L1_SEP_OCT_DUAL_PAGE_BEGIN", source,
+            "request=$requestId role=" + role.name + " page=$number read_attempt=$totalAttempts")
+          snapshot("running")
+        }
+        // execute returned after both role-specific renderer/FD closures.
+        // Do NOT use legacy JSONObject snapshot: V6 receipt is canonical raw bytes.
+        // Encode success only inside the lease finish callback after this
+        // function's heartbeat and handle cleanup has completed.
+        stage.set("L1_SEP_OCT_DUAL_SESSION_RETURNED")
+        deferTerminal(LabL1SepOctDualDispatch.terminalAfterCleanup(
+          applicationContext.filesDir, File(safeResultPath), requestId,
+          sepOct, positive, probeLease, resultCustody))
+        return
+      }
       if (dual != null) {
         stage.set("L1_OWNER_DUAL_SNAPSHOT")
         snapshot("running")

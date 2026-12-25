@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'issue13_lab_sep_oct_descriptor.dart';
 
 /// Lab-only native process custody; Dart timeout is not native process exit.
 class LabL1DispatchFence {
@@ -298,6 +299,210 @@ class LabL1DispatchFence {
     await _beginRecord(record);
   }
 
+  // V6 is not activated by any UI or MethodChannel yet. It reuses the
+  // existing exclusive global marker and retained result path.
+  static Map<String, Object> _sepOctRecord(
+      String candidate, int drawPage, String requestId) {
+    if (candidate.length != 10 || !_full10.hasMatch(candidate) ||
+        drawPage < 1 || drawPage > LabSepOctSource.pages ||
+        !_requestPattern.hasMatch(requestId)) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    return <String, Object>{
+      'version': 6,
+      'operation': 'sep_oct_dual_positive',
+      'period': LabSepOctSource.period,
+      'tier': LabSepOctSource.tier,
+      'descriptor_version': LabSepOctSource.descriptorVersion,
+      'parser_version': 'pdf-renderer-l1-v1',
+      'candidate': candidate,
+      'draw_page': drawPage,
+      'request_id': requestId,
+      'draw_role': 'DRAW_ORDER',
+      'draw_bytes': LabSepOctSource.draw.bytes,
+      'draw_sha256': LabSepOctSource.draw.sha256,
+      'sorted_role': 'SORTED',
+      'sorted_bytes': LabSepOctSource.sorted.bytes,
+      'sorted_sha256': LabSepOctSource.sorted.sha256,
+      'page_count': LabSepOctSource.pages,
+    };
+  }
+
+  Future<void> beginSepOctPositive({
+    required String candidate, required int drawPage, required String requestId,
+  }) async {
+    final record = _sepOctRecord(candidate, drawPage, requestId);
+    if (await FileSystemEntity.type(_dualTerminal(requestId).path,
+        followLinks: false) != FileSystemEntityType.notFound) {
+      throw StateError(unresolved);
+    }
+    await _beginRecord(record);
+  }
+
+  Future<void> requireSepOctReservation({
+    required String candidate, required int drawPage, required String requestId,
+  }) => _verifyRecord(_sepOctRecord(candidate, drawPage, requestId));
+
+  /// Dispatch exactly once through the new V6 worker command. The native
+  /// worker independently verifies both role-pinned source bytes at point of use.
+  Future<LabSepOctPositiveResult> dispatchSepOctPositive({
+    required String candidate,
+    required int drawPage,
+    required String requestId,
+    required File drawSource,
+    required File sortedSource,
+    MethodChannel channel = const MethodChannel('pdf_text'),
+    Duration timeout = const Duration(minutes: 10),
+    Duration pollInterval = const Duration(milliseconds: 500),
+  }) async {
+    _sepOctRecord(candidate, drawPage, requestId);
+    if (timeout <= Duration.zero || timeout > const Duration(minutes: 10) ||
+        pollInterval <= Duration.zero) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    final drawPath = drawSource.absolute.path;
+    final sortedPath = sortedSource.absolute.path;
+    if (await FileSystemEntity.type(drawPath, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await FileSystemEntity.type(sortedPath, followLinks: false) !=
+            FileSystemEntityType.file ||
+        await FileSystemEntity.identical(drawPath, sortedPath)) {
+      throw StateError(unresolved);
+    }
+    final terminal = _dualTerminal(requestId);
+    await beginSepOctPositive(
+      candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
+    await requireSepOctReservation(
+      candidate: candidate, drawPage: drawPage, requestId: requestId,
+    );
+    final clock = Stopwatch()..start();
+    final accepted = await channel.invokeMethod<bool>(
+      'startPlatformPdfProbe',
+      <String, Object?>{
+        'path': drawPath,
+        'sorted_pdf_path': sortedPath,
+        'resultPath': terminal.path,
+        'requestId': requestId,
+        'candidate': 'LAB_SEP_OCT_DUAL_POSITIVE:$candidate:$drawPage',
+      },
+    ).timeout(timeout, onTimeout: () => throw StateError(unresolved));
+    if (accepted != true) throw StateError(unresolved);
+    while (clock.elapsed < timeout) {
+      await requireSepOctReservation(
+        candidate: candidate, drawPage: drawPage, requestId: requestId,
+      );
+      if (await FileSystemEntity.type(terminal.path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        // Running heartbeat uses legacy worker metadata, NOT a V6 receipt.
+        // Parse it only to continue waiting; exact canonical terminal is
+        // independently reread and verified before clearing the reservation.
+        final polled = await _readBoundedObject(terminal, 4096);
+        if (clock.elapsed >= timeout || polled['request_id'] != requestId) {
+          throw StateError(unresolved);
+        }
+        if (polled['status'] == 'complete') {
+          return completeSepOctPositive(
+            candidate: candidate, drawPage: drawPage, requestId: requestId,
+          );
+        }
+        if (polled['status'] != 'running') throw StateError(unresolved);
+      }
+      final remaining = timeout - clock.elapsed;
+      if (remaining <= Duration.zero) break;
+      await Future<void>.delayed(
+        remaining < pollInterval ? remaining : pollInterval,
+      );
+    }
+    throw StateError(unresolved);
+  }
+
+  // V6 complete only after an exact canonical receipt from the retained path.
+  // No optional fields, running/miss/failure, stale protocol, or guessed zeros.
+  Future<LabSepOctPositiveResult> completeSepOctPositive({
+    required String candidate, required int drawPage, required String requestId,
+  }) async {
+    final record = _sepOctRecord(candidate, drawPage, requestId);
+    await _verifyRecord(record);
+    final result = await _readCanonicalObject(_dualTerminal(requestId), 4096);
+    final sortedPage = result['sorted_page'];
+    final reads = result['sorted_pages_read'];
+    bool validTokens(dynamic tokens, bool sorted) {
+      if (tokens is! List || tokens.length != 50 ||
+          tokens.any((t) => t is! String || t.length != 10 ||
+              !_full10.hasMatch(t)) ||
+          tokens.toSet().length != 50 || !tokens.contains(candidate)) {
+        return false;
+      }
+      final values = tokens.cast<String>();
+      for (var i = 1; sorted && i < values.length; i++) {
+        if (values[i - 1].compareTo(values[i]) >= 0) return false;
+      }
+      return true;
+    }
+    if (record.entries.any((e) => result[e.key].runtimeType != e.value.runtimeType ||
+        result[e.key] != e.value) ||
+        sortedPage is! int || sortedPage < 1 ||
+        sortedPage > LabSepOctSource.pages ||
+        reads is! int || reads < 1 || reads > 17 ||
+        result['draw_pages_read'] is! int || result['draw_pages_read'] != 1 ||
+        result['draw_extraction_complete'] != true ||
+        result['sorted_extraction_complete'] != true ||
+        result['renderer_closed'] != true || result['lease_released'] != true ||
+        !validTokens(result['draw_tokens'], false) ||
+        !validTokens(result['sorted_tokens'], true)) {
+      throw StateError(unresolved);
+    }
+    final expected = <String, Object>{
+      ...record,
+      'status': 'complete',
+      'stage': 'L1_SEP_OCT_DUAL_POSITIVE_COMPLETE',
+      'authority': 'LAB_DIAGNOSTIC_ONLY',
+      'global_not_win': 'HOLD',
+      'renderer_closed': true,
+      'lease_released': true,
+      'draw_pages_read': 1,
+      'sorted_page': sortedPage,
+      'sorted_pages_read': reads,
+      'draw_extraction_complete': true,
+      'sorted_extraction_complete': true,
+      'draw_tokens': result['draw_tokens'] as List,
+      'sorted_tokens': result['sorted_tokens'] as List,
+    };
+    // Canonical order and values must agree with the native V6 encoder.
+    if (jsonEncode(result) != jsonEncode(expected)) throw StateError(unresolved);
+    await _completeRecord(record);
+    return LabSepOctPositiveResult._(candidate, drawPage, sortedPage, reads);
+  }
+
+  Future<Map<String, dynamic>> _readCanonicalObject(File file, int limit) async {
+    // Read once; a second read of a different file could falsely validate.
+    try {
+      if (await FileSystemEntity.type(file.path, followLinks: false) !=
+          FileSystemEntityType.file) {
+        throw StateError(unresolved);
+      }
+      final handle = await file.open();
+      try {
+        final size = await handle.length();
+        if (size <= 0 || size > limit) throw StateError(unresolved);
+        final bytes = await handle.read(limit + 1);
+        if (bytes.length != size || bytes.length > limit) throw StateError(unresolved);
+        final raw = utf8.decode(bytes);
+        final decoded = jsonDecode(raw);
+        if (decoded is! Map<String, dynamic> ||
+            raw != '${jsonEncode(decoded)}\n') {
+          throw StateError(unresolved);
+        }
+        return decoded;
+      } finally {
+        await handle.close();
+      }
+    } catch (_) {
+      throw StateError(unresolved);
+    }
+  }
+
   File _dualTerminal(String requestId) => File(
       '${_file.parent.path}${Platform.pathSeparator}platform_probe_$requestId.json');
 
@@ -476,7 +681,23 @@ class LabL1DispatchFence {
   Future<bool> recoverOwnerOpen() async {
     final type = await FileSystemEntity.type(_file.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return false;
-    final marker = await _readBoundedObject(_file, 512);
+    final marker = await _readBoundedObject(_file, 1024, legacyMarker: true);
+    if (marker['version'] == 6) {
+      final candidate = marker['candidate'];
+      final drawPage = marker['draw_page'];
+      final requestId = marker['request_id'];
+      if (candidate is! String || candidate.length != 10 ||
+          !_full10.hasMatch(candidate) || drawPage is! int ||
+          drawPage < 1 || drawPage > LabSepOctSource.pages ||
+          requestId is! String || !_requestPattern.hasMatch(requestId)) {
+        throw StateError(unresolved);
+      }
+      await completeSepOctPositive(
+        candidate: candidate, drawPage: drawPage, requestId: requestId,
+      );
+      return true;
+    }
+
     // The existing v1 export marker requires its own JSONL/cursor evidence.
     if (marker['version'] == 1) return false;
     if (marker['version'] == 5) {
@@ -553,7 +774,9 @@ class LabL1DispatchFence {
 
   // Bound reads even if an unexpectedly large file replaces a prior result.
   // Refuse links and non-object JSON; never delete either file on read error.
-  Future<Map<String, dynamic>> _readBoundedObject(File file, int limit) async {
+  Future<Map<String, dynamic>> _readBoundedObject(File file, int limit, {
+    bool legacyMarker = false,
+  }) async {
     try {
       if (await FileSystemEntity.type(file.path, followLinks: false) !=
           FileSystemEntityType.file) {
@@ -569,6 +792,9 @@ class LabL1DispatchFence {
         }
         final decoded = jsonDecode(utf8.decode(bytes));
         if (decoded is! Map<String, dynamic>) throw StateError(unresolved);
+        if (legacyMarker && decoded['version'] != 6 && bytes.length > 512) {
+          throw StateError(unresolved);
+        }
         return decoded;
       } finally {
         await handle.close();
@@ -627,6 +853,11 @@ class LabL1DispatchFence {
 
   Future<void> _verifyRecord(Map<String, Object> record) async {
     try {
+      if (record['version'] == 6) {
+        final decoded = await _readCanonicalObject(_file, 1024);
+        if (jsonEncode(decoded) != jsonEncode(record)) throw StateError(unresolved);
+        return;
+      }
       final decoded = await _readBoundedObject(_file, 512);
       if (decoded.length != record.length ||
           record.entries.any((entry) => decoded[entry.key] != entry.value)) {
@@ -638,6 +869,17 @@ class LabL1DispatchFence {
   }
 }
 
+
+/// Only returned after exact retained V6 terminal and marker clear.
+class LabSepOctPositiveResult {
+  const LabSepOctPositiveResult._(
+    this.candidate, this.drawPage, this.sortedPage, this.sortedPagesRead,
+  );
+  final String candidate;
+  final int drawPage;
+  final int sortedPage;
+  final int sortedPagesRead;
+}
 
 /// In-memory UI session custody for already fence-validated receipts.
 /// Created only after both pinned roles have opened successfully. This is
