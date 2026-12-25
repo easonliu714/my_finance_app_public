@@ -94,6 +94,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   final _sepOctPageController = TextEditingController(text: '1');
   final _sepOctCandidateController = TextEditingController();
   LabSepOctPositiveResult? _sepOctPositiveResult;
+  LabSepOctGapResult? _sepOctGapResult;
   bool _sepOctProbeUnresolved = false;
   final _mayJunePageController = TextEditingController(text: '1');
   final _mayJuneSortedCandidateController = TextEditingController();
@@ -1055,6 +1056,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     setState(() {
       _sepOctSourceBytesVerified = false;
       _sepOctPositiveResult = null;
+      _sepOctGapResult = null;
       if (sorted) {
         _sepOctSortedPath = null;
       } else {
@@ -1084,6 +1086,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     setState(() {
       _sepOctSourceBytesVerified = false;
       _sepOctPositiveResult = null;
+      _sepOctGapResult = null;
     });
     final lab = _labDirectory;
     final sorted = _sepOctSortedPath;
@@ -1101,7 +1104,10 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   }
 
   Future<void> _searchSepOctPositive() async {
-    setState(() => _sepOctPositiveResult = null);
+    setState(() {
+      _sepOctPositiveResult = null;
+      _sepOctGapResult = null;
+    });
     final lab = _labDirectory;
     final draw = _sepOctDrawPath;
     final sorted = _sepOctSortedPath;
@@ -1146,6 +1152,52 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
     } catch (_) {
       // A failed pre-reservation action can retry only if the actual global
       // fence is clear. A failed/uncertain dispatch is sticky HOLD.
+      var held = true;
+      try {
+        await fence.requireClear();
+        held = false;
+      } catch (_) {}
+      if (mounted) setState(() => _sepOctProbeUnresolved = held);
+      rethrow;
+    }
+  }
+
+  Future<void> _searchSepOctSortedGap() async {
+    setState(() {
+      _sepOctPositiveResult = null;
+      _sepOctGapResult = null;
+    });
+    final lab = _labDirectory;
+    final sorted = _sepOctSortedPath;
+    final candidate = _sepOctCandidateController.text.trim().toUpperCase();
+    if (lab == null || sorted == null || _startupFenceHold || _sepOctProbeUnresolved ||
+        !RegExp(r'^[A-Z]{2}[0-9]{8}$').hasMatch(candidate)) {
+      throw StateError('L1_SEP_OCT_GAP_ADMISSION_HOLD');
+    }
+    final fence = LabL1DispatchFence(lab);
+    try {
+      await LabSepOctPairCustody.verifySortedOnly(labDirectory: lab, sorted: File(sorted));
+    } catch (_) {
+      if (mounted) setState(() => _sepOctSourceBytesVerified = false);
+      rethrow;
+    }
+    if (!mounted) return;
+    setState(() => _sepOctProbeUnresolved = true);
+    try {
+      final result = await fence.dispatchSepOctGap(
+        candidate: candidate,
+        requestId: DateTime.now().microsecondsSinceEpoch.toString(),
+        sortedSource: File(sorted), channel: _channel,
+      );
+      await _log('L1_SEP_OCT_SORTED_GAP_VALIDATED '
+          'page=${result.page} sorted_reads=${result.reads} global_not_win=HOLD');
+      if (mounted) {
+        setState(() {
+          _sepOctGapResult = result;
+          _sepOctProbeUnresolved = false;
+        });
+      }
+    } catch (_) {
       var held = true;
       try {
         await fence.requireClear();
@@ -1403,6 +1455,7 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
   @override
   Widget build(BuildContext context) {
     final sepOctResult = _sepOctPositiveResult;
+    final sepOctGap = _sepOctGapResult;
     final buttons = <Widget>[
       const Text('115-05-06 官方雙 PDF（僅來源驗證，尚未對獎）'),
       if (_startupFenceHold)
@@ -1607,7 +1660,10 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
           labelText: '9–10 月開獎順序版指定頁（1–87000）',
           border: OutlineInputBorder(),
         ),
-        onChanged: (_) => setState(() => _sepOctPositiveResult = null),
+        onChanged: (_) => setState(() {
+          _sepOctPositiveResult = null;
+          _sepOctGapResult = null;
+        }),
       ),
       TextField(
         controller: _sepOctCandidateController,
@@ -1617,7 +1673,10 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
           labelText: '9–10 月完整發票號碼（2 英文＋8 數字）',
           border: OutlineInputBorder(),
         ),
-        onChanged: (_) => setState(() => _sepOctPositiveResult = null),
+        onChanged: (_) => setState(() {
+          _sepOctPositiveResult = null;
+          _sepOctGapResult = null;
+        }),
       ),
       FilledButton.tonal(
         onPressed: _actionsDisabled || _startupFenceHold || _sepOctProbeUnresolved ||
@@ -1629,6 +1688,17 @@ class _Cloud500DiagnosticPageState extends State<Cloud500DiagnosticPage> {
         SelectableText('115-09-10 診斷候選一致 ${sepOctResult.candidate}；'
             '開獎順序版第 ${sepOctResult.drawPage} 頁；排序版第 ${sepOctResult.sortedPage} 頁；'
             '排序讀取 ${sepOctResult.sortedPagesRead} 次；尚非正式中獎判定／global NOT_WIN HOLD'),
+      FilledButton.tonal(
+        onPressed: _actionsDisabled || _startupFenceHold || _sepOctProbeUnresolved ||
+                _sepOctSortedPath == null
+            ? null : () => _run('9–10 月排序版區間診斷', _searchSepOctSortedGap),
+        child: const Text('9–10 月排序版區間診斷（僅排序 PDF）'),
+      ),
+      if (sepOctGap != null)
+        SelectableText('115-09-10 排序版有界區間診斷 ${sepOctGap.candidate}；'
+            '第 ${sepOctGap.page} 頁，讀取 ${sepOctGap.reads} 次；'
+            '${sepOctGap.lower} < ${sepOctGap.candidate} < ${sepOctGap.upper}；'
+            '本頁區間未見此號碼，非正式未中獎判定／global NOT_WIN HOLD'),
       const ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text('第三方 PDFium 2.0.1：已證實 native crash'),

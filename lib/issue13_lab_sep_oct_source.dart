@@ -56,6 +56,16 @@ class LabSepOctPairCustody {
     }
   }
 
+  /// Sorted-only diagnostic intake; does not read or require the draw PDF.
+  static Future<void> verifySortedOnly({
+    required Directory labDirectory, required File sorted,
+  }) async {
+    final fence = LabL1DispatchFence(labDirectory);
+    await fence.requireClear();
+    await _verify(sorted, LabSepOctSource.sorted);
+    await fence.requireClear();
+  }
+
   /// A transient receipt of checked source bytes; never a native dispatch token.
   /// Uses the existing single global pending marker without creating or clearing it.
   static Future<LabSepOctPairCustody> verify({

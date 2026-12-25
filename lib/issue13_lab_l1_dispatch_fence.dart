@@ -343,6 +343,117 @@ class LabL1DispatchFence {
     required String candidate, required int drawPage, required String requestId,
   }) => _verifyRecord(_sepOctRecord(candidate, drawPage, requestId));
 
+  static Map<String, Object> _sepOctGapRecord(String candidate, String requestId) {
+    if (candidate.length != 10 || !_full10.hasMatch(candidate) ||
+        !_requestPattern.hasMatch(requestId)) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    return <String, Object>{
+      'version': 7, 'operation': 'sep_oct_sorted_gap',
+      'period': LabSepOctSource.period, 'tier': LabSepOctSource.tier,
+      'descriptor_version': LabSepOctSource.descriptorVersion,
+      'parser_version': 'pdf-renderer-l1-v1',
+      'candidate': candidate, 'request_id': requestId,
+      'sorted_role': 'SORTED', 'sorted_bytes': LabSepOctSource.sorted.bytes,
+      'sorted_sha256': LabSepOctSource.sorted.sha256,
+      'page_count': LabSepOctSource.pages,
+    };
+  }
+
+  Future<void> beginSepOctGap({required String candidate, required String requestId}) async {
+    final record = _sepOctGapRecord(candidate, requestId);
+    if (await FileSystemEntity.type(_dualTerminal(requestId).path,
+        followLinks: false) != FileSystemEntityType.notFound) {
+      throw StateError(unresolved);
+    }
+    await _beginRecord(record);
+  }
+
+  Future<LabSepOctGapResult> dispatchSepOctGap({
+    required String candidate, required String requestId, required File sortedSource,
+    MethodChannel channel = const MethodChannel('pdf_text'),
+    Duration timeout = const Duration(minutes: 10),
+    Duration pollInterval = const Duration(milliseconds: 500),
+  }) async {
+    final record = _sepOctGapRecord(candidate, requestId);
+    if (timeout <= Duration.zero || timeout > const Duration(minutes: 10) ||
+        pollInterval <= Duration.zero) {
+      throw ArgumentError('L1_NATIVE_DISPATCH_ID_INVALID');
+    }
+    final path = sortedSource.absolute.path;
+    if (await FileSystemEntity.type(path, followLinks: false) != FileSystemEntityType.file) {
+      throw StateError(unresolved);
+    }
+    final terminal = _dualTerminal(requestId);
+    await beginSepOctGap(candidate: candidate, requestId: requestId);
+    await _verifyRecord(record);
+    final clock = Stopwatch()..start();
+    final accepted = await channel.invokeMethod<bool>(
+      'startPlatformPdfProbe', <String, Object?>{
+        'path': path, 'resultPath': terminal.path, 'requestId': requestId,
+        'candidate': 'LAB_SEP_OCT_SORTED_GAP:$candidate',
+      },
+    ).timeout(timeout, onTimeout: () => throw StateError(unresolved));
+    if (accepted != true) throw StateError(unresolved);
+    while (clock.elapsed < timeout) {
+      await _verifyRecord(record);
+      if (await FileSystemEntity.type(terminal.path, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+        final polled = await _readBoundedObject(terminal, 4096);
+        if (clock.elapsed >= timeout || polled['request_id'] != requestId) {
+          throw StateError(unresolved);
+        }
+        if (polled['status'] == 'complete') {
+          return completeSepOctGap(candidate: candidate, requestId: requestId);
+        }
+        if (polled['status'] != 'running') throw StateError(unresolved);
+      }
+      final remaining = timeout - clock.elapsed;
+      if (remaining <= Duration.zero) break;
+      await Future<void>.delayed(remaining < pollInterval ? remaining : pollInterval);
+    }
+    throw StateError(unresolved);
+  }
+
+  Future<LabSepOctGapResult> completeSepOctGap({
+    required String candidate, required String requestId,
+  }) async {
+    final record = _sepOctGapRecord(candidate, requestId);
+    await _verifyRecord(record);
+    final result = await _readCanonicalObject(_dualTerminal(requestId), 4096);
+    final page = result['sorted_page'];
+    final reads = result['sorted_pages_read'];
+    final lower = result['lower_token'];
+    final upper = result['upper_token'];
+    final tokens = result['sorted_tokens'];
+    if (page is! int || page < 1 || page > LabSepOctSource.pages ||
+        reads is! int || reads < 1 || reads > 17 ||
+        lower is! String || upper is! String || tokens is! List ||
+        tokens.length != 50 || tokens.toSet().length != 50 ||
+        tokens.any((t) => t is! String || t.length != 10 || !_full10.hasMatch(t)) ||
+        tokens.contains(candidate) || lower.compareTo(candidate) >= 0 ||
+        candidate.compareTo(upper) >= 0) {
+      throw StateError(unresolved);
+    }
+    final values = tokens.cast<String>();
+    for (var i = 1; i < values.length; i++) {
+      if (values[i - 1].compareTo(values[i]) >= 0) throw StateError(unresolved);
+    }
+    final upperIndex = values.indexOf(upper);
+    if (upperIndex <= 0 || values[upperIndex - 1] != lower) throw StateError(unresolved);
+    final expected = <String, Object>{
+      ...record,
+      'status': 'complete', 'stage': 'L1_SEP_OCT_SORTED_GAP_COMPLETE',
+      'authority': 'LAB_BOUNDED_INTERIOR_GAP_ONLY', 'global_not_win': 'HOLD',
+      'renderer_closed': true, 'lease_released': true,
+      'sorted_page': page, 'sorted_pages_read': reads,
+      'lower_token': lower, 'upper_token': upper, 'sorted_tokens': values,
+    };
+    if (jsonEncode(result) != jsonEncode(expected)) throw StateError(unresolved);
+    await _completeRecord(record);
+    return LabSepOctGapResult._(candidate, page, reads, lower, upper);
+  }
+
   /// Dispatch exactly once through the new V6 worker command. The native
   /// worker independently verifies both role-pinned source bytes at point of use.
   Future<LabSepOctPositiveResult> dispatchSepOctPositive({
@@ -682,6 +793,16 @@ class LabL1DispatchFence {
     final type = await FileSystemEntity.type(_file.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return false;
     final marker = await _readBoundedObject(_file, 1024, legacyMarker: true);
+    if (marker['version'] == 7) {
+      final candidate = marker['candidate'];
+      final requestId = marker['request_id'];
+      if (candidate is! String || candidate.length != 10 || !_full10.hasMatch(candidate) ||
+          requestId is! String || !_requestPattern.hasMatch(requestId)) {
+        throw StateError(unresolved);
+      }
+      await completeSepOctGap(candidate: candidate, requestId: requestId);
+      return true;
+    }
     if (marker['version'] == 6) {
       final candidate = marker['candidate'];
       final drawPage = marker['draw_page'];
@@ -853,7 +974,7 @@ class LabL1DispatchFence {
 
   Future<void> _verifyRecord(Map<String, Object> record) async {
     try {
-      if (record['version'] == 6) {
+      if (record['version'] == 6 || record['version'] == 7) {
         final decoded = await _readCanonicalObject(_file, 1024);
         if (jsonEncode(decoded) != jsonEncode(record)) throw StateError(unresolved);
         return;
@@ -869,6 +990,16 @@ class LabL1DispatchFence {
   }
 }
 
+
+/// Bounded sorted interior gap only; never an award verdict.
+class LabSepOctGapResult {
+  const LabSepOctGapResult._(this.candidate, this.page, this.reads, this.lower, this.upper);
+  final String candidate;
+  final int page;
+  final int reads;
+  final String lower;
+  final String upper;
+}
 
 /// Only returned after exact retained V6 terminal and marker clear.
 class LabSepOctPositiveResult {

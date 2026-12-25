@@ -29,6 +29,10 @@ internal object LabL1SepOctPlatformPositiveSession {
     } ?: throw IllegalStateException("L1_SEP_OCT_SOURCE_PRIVATE_FILE_HOLD")
   }
 
+  internal fun requirePrivateSortedSource(file: File, filesRoot: File, cacheRoot: File) {
+    rootFor(file, filesRoot, cacheRoot)
+  }
+
   /** Native admission rechecks both paths even after host/UI verification. */
   internal fun requireDistinctPrivateSources(
     draw: File, sorted: File, filesRoot: File, cacheRoot: File
@@ -71,6 +75,20 @@ internal object LabL1SepOctPlatformPositiveSession {
       } finally {
         renderer.close()
       }
+    }
+  }
+
+  @TargetApi(35)
+  fun executeSortedGap(
+    sortedFile: File, filesRoot: File, cacheRoot: File, candidate: String,
+    onRead: (Int) -> Unit = {}
+  ): LabL1SepOctSortedGapSearch.Gap {
+    if (Build.VERSION.SDK_INT < 35) {
+      throw IllegalStateException("L1_SEP_OCT_UNSUPPORTED_SDK")
+    }
+    return withRole(sortedFile, filesRoot, cacheRoot, sortedRole,
+      { _, number -> onRead(number) }) { source, count, read ->
+      LabL1SepOctSortedGapSearch.find(candidate, count, source, read)
     }
   }
 

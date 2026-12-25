@@ -783,8 +783,14 @@ class PdfTextPlugin: FlutterPlugin, MethodCallHandler {
     try {
       // Admit V5 at the channel before creating or dispatching an Intent.
       // The isolated service independently rechecks marker and source custody.
-      val sepOct = LabL1SepOctDualDispatch.parse(candidate)
-      val sortedPath = if (sepOct != null) {
+      val gapCandidate = LabL1SepOctGapDispatch.parse(candidate)
+      val sepOct = if (gapCandidate == null) LabL1SepOctDualDispatch.parse(candidate) else null
+      val sortedPath = if (gapCandidate != null) {
+        check(!hasSortedPath) { "L1_SEP_OCT_GAP_SINGLE_SOURCE_HOLD" }
+        LabL1SepOctGapDispatch.admit(applicationContext.filesDir,
+          applicationContext.cacheDir, path, resultPath, requestId, gapCandidate)
+        null
+      } else if (sepOct != null) {
         val supplied = sortedPathArgument as? String
         check(hasSortedPath && !supplied.isNullOrBlank()) {
           "L1_SEP_OCT_SOURCE_PATH_HOLD"

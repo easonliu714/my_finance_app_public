@@ -108,8 +108,13 @@ class PlatformPdfProbeService : Service() {
     val drawPage = LabL1MayJuneDrawPage.requestedPage(candidate)
     val sortedCandidate = LabL1MayJuneSortedSearch.requestedCandidate(candidate)
     val dual = LabL1MayJuneDualDispatch.parse(candidate)
-    val sepOct = LabL1SepOctDualDispatch.parse(candidate)
-    val safeResultPath = if (sepOct != null) {
+    val gapCandidate = LabL1SepOctGapDispatch.parse(candidate)
+    val sepOct = if (gapCandidate == null) LabL1SepOctDualDispatch.parse(candidate) else null
+    val safeResultPath = if (gapCandidate != null) {
+      check(sortedPdfPath.isBlank()) { "L1_SEP_OCT_GAP_SINGLE_SOURCE_HOLD" }
+      LabL1SepOctGapDispatch.admit(applicationContext.filesDir,
+        applicationContext.cacheDir, pdfPath, resultPath, requestId, gapCandidate).path
+    } else if (sepOct != null) {
       LabL1SepOctDualDispatch.admit(
         applicationContext.filesDir, applicationContext.cacheDir,
         pdfPath, sortedPdfPath, resultPath, requestId, sepOct).path
@@ -212,6 +217,27 @@ class PlatformPdfProbeService : Service() {
     }
 
     try {
+      if (gapCandidate != null) {
+        stage.set("L1_SEP_OCT_GAP_SNAPSHOT")
+        snapshot("running")
+        val gap = LabL1SepOctPlatformPositiveSession.executeSortedGap(
+          source, applicationContext.filesDir, applicationContext.cacheDir, gapCandidate
+        ) { page ->
+          currentPage.set(page)
+          stage.set("L1_SEP_OCT_GAP_SORTED_READ")
+          val totalAttempts = pagesRead.incrementAndGet()
+          appendLog("L1_SEP_OCT_GAP_PAGE_BEGIN", source,
+            "request=$requestId role=SORTED page=$page read_attempt=$totalAttempts")
+          snapshot("running")
+        }
+        stage.set("L1_SEP_OCT_GAP_SESSION_RETURNED")
+        appendLog("L1_SEP_OCT_GAP_SESSION_RETURNED", source,
+          "request=$requestId sorted_reads=" + gap.reads)
+        deferTerminal(LabL1SepOctGapDispatch.terminalAfterCleanup(
+          applicationContext.filesDir, File(safeResultPath), requestId,
+          gapCandidate, gap, probeLease, resultCustody))
+        return
+      }
       if (sepOct != null) {
         stage.set("L1_SEP_OCT_DUAL_SNAPSHOT")
         snapshot("running")
@@ -651,6 +677,11 @@ class PlatformPdfProbeService : Service() {
       }
       // Reached only after heartbeat join and handle cleanup succeeded.
       // This remains pre-lease-release evidence, not OS process death.
+      if (gapCandidate != null) {
+        appendLog("L1_SEP_OCT_GAP_CLEANUP_COMPLETE", source,
+          "request=$requestId elapsed_ms=" +
+            (SystemClock.elapsedRealtime() - startedAt))
+      }
       if (dual != null) {
         appendLog("L1_OWNER_DUAL_CLEANUP_COMPLETE", source,
           "request=$requestId elapsed_ms=" +
