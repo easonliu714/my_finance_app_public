@@ -131,12 +131,21 @@ class TransactionRepository implements ExactTransactionIdentityStore {
     Future<int> updateRecord() => db.transaction((txn) async {
       await _requireMutableTransaction(txn, record.id);
       await _requireUnambiguousTransactionLabels(txn, record);
-      return txn.update(
+      // An edit cannot create the authorization and reservation required for
+      // a debit-card purchase. Use the normal authorized creation path.
+      if (await _findDebitCardExpenseAccount(txn, record) != null) {
+        throw StateError('簽帳金融卡消費須重新新增並完成授權，未更新交易');
+      }
+      final updated = await txn.update(
         'transactions',
         record.toMap(),
         where: 'id = ?',
         whereArgs: [record.id],
       );
+      if (updated != 1) {
+        throw StateError('交易已不存在，未更新交易');
+      }
+      return updated;
     });
     if (record.id.startsWith('invoice-award-income:')) {
       await TransactionLedgerRefreshSignal.instance
