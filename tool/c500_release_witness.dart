@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'c500_release_witness_dialog.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -154,7 +155,9 @@ Future<void> _runWitness() async {
         'preferences_unchanged=true sqlite_files_unchanged=true');
   } catch (error, stack) {
     debugPrint('C500_RELEASE_WITNESS_FAIL $error');
-    debugPrint(stack.toString());
+    for (final line in stack.toString().split('\n')) {
+      debugPrint('C500_RELEASE_WITNESS_STACK $line');
+    }
   } finally {
     if (sandbox != null && await sandbox.exists()) {
       await sandbox.delete(recursive: true);
@@ -235,7 +238,7 @@ Future<void> _runProductionConsentNoWriteWitness(
     authorizationStillValid: () => true,
     onPostingStarted: () => postingStarted++,
   );
-  await _tapProductionDialogAction('取消');
+  await tapProductionDialogAction('取消', stage: 'ROUTER_CANCEL', operation: cancel);
   _require(await cancel == null && postingStarted == 0,
       'PRODUCTION_CANCEL_INVOKED_POSTING');
   // Wait for the outgoing dialog transition before opening the next one.
@@ -250,9 +253,11 @@ Future<void> _runProductionConsentNoWriteWitness(
     authorizationStillValid: () => stillAuthorized,
     onPostingStarted: () => postingStarted++,
   ).then<Object?>((value) => value, onError: (Object error) => error);
-  await _tapProductionDialogAction(
+  await tapProductionDialogAction(
     '確認新增正式收入',
+    stage: 'ROUTER_STALE_CONFIRM',
     beforeTap: () => stillAuthorized = false,
+    operation: stale,
   );
   final staleResult = await stale;
   _require(staleResult is StateError &&
@@ -468,7 +473,7 @@ Future<void> _runProductionButtonV24Witness(
     final beforeChanges = (await db.rawQuery(
         'SELECT total_changes() AS n')).single['n'];
     await _pressProductionPostingButton(fixture.stale.invoiceIdentity);
-    await _tapProductionDialogAction('取消');
+    await tapProductionDialogAction('取消', stage: 'PRODUCTION_BUTTON_CANCEL');
     await Future<void>.delayed(const Duration(milliseconds: 350));
     _require(jsonEncode(await db.query('transactions', orderBy: 'id')) ==
         before && (await db.rawQuery(
@@ -512,7 +517,7 @@ Future<void> _runProductionButtonV24Witness(
         receiptRepo.readForProposal(fixture.stale)
             ?.sameObservationAs(renewed) == true,
         'FULL_PATH_STALE_REVOKE_MUTATED_RECONFIRMED_RECEIPT');
-    await _tapProductionDialogAction('確認新增正式收入');
+    await tapProductionDialogAction('確認新增正式收入', stage: 'PRODUCTION_BUTTON_STALE_CONFIRM');
     await Future<void>.delayed(const Duration(milliseconds: 350));
     _require(jsonEncode(await db.query('transactions', orderBy: 'id')) ==
         before && (await db.rawQuery(
@@ -521,7 +526,7 @@ Future<void> _runProductionButtonV24Witness(
     final receiptAfterReconfirmation =
         prefs.getString('issue13_remittance_observations_v1');
     await _pressProductionPostingButton(fixture.positive.invoiceIdentity);
-    await _tapProductionDialogAction('確認新增正式收入');
+    await tapProductionDialogAction('確認新增正式收入', stage: 'PRODUCTION_BUTTON_POSITIVE_CONFIRM');
     final postedId = InvoiceAwardFormalIncomePostingService.stableRecordId(
         fixture.positive);
     var posted = false;
@@ -563,34 +568,6 @@ Future<void> _runProductionButtonV24Witness(
   } finally {
     await sub.cancel();
   }
-}
-
-// Invoke a real production Navigator dialog button via its rendered widget.
-// Bounded frame search fails closed rather than silently bypassing consent.
-Future<void> _tapProductionDialogAction(
-    String label, {void Function()? beforeTap}) async {
-  for (var attempt = 0; attempt < 8; attempt++) {
-    WidgetsBinding.instance.scheduleFrame();
-    await WidgetsBinding.instance.endOfFrame;
-    VoidCallback? action;
-    void find(Element element) {
-      final widget = element.widget;
-      if (widget is ButtonStyleButton &&
-          widget.child is Text &&
-          (widget.child as Text).data == label) {
-        action = widget.onPressed;
-      }
-      element.visitChildElements(find);
-    }
-    final root = WidgetsBinding.instance.rootElement;
-    if (root != null) find(root);
-    if (action != null) {
-      beforeTap?.call();
-      action!();
-      return;
-    }
-  }
-  throw StateError('PRODUCTION_CONSENT_BUTTON_NOT_RENDERED_$label');
 }
 
 InvoiceAwardMatchProjection _projection(
