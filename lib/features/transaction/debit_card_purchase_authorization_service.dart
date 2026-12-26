@@ -128,9 +128,11 @@ class DebitCardPurchaseAuthorizationService {
         }
       }
 
+      // Canonical account_events already carries stable account ownership.
+      // A rename changes the label, never the event's account identity.
       final bankEvents = await _listAccountEvents(
         txn,
-        linkedBank.displayName,
+        linkedBank.id,
       );
       final bankTransactions = await _listAccountTransactions(
         txn,
@@ -409,12 +411,12 @@ class DebitCardPurchaseAuthorizationService {
 
   Future<List<AccountEventRecord>> _listAccountEvents(
     DatabaseExecutor db,
-    String accountName,
+    String accountId,
   ) async {
     final rows = await db.query(
       'account_events',
-      where: 'account_name = ?',
-      whereArgs: <Object?>[accountName],
+      where: 'account_id = ?',
+      whereArgs: <Object?>[accountId],
       orderBy: 'occurred_at ASC, created_at ASC',
     );
     return rows.map(AccountEventRecord.fromMap).toList(growable: false);

@@ -152,6 +152,199 @@ void main() {
     expect(source.pendingSettlementReadCount, 1);
   });
 
+  test('stable event capability uses linked bank ID and rejects foreign rows', () async {
+    final ownOldName = AccountEventRecord(
+      id: 'owned-old-name', accountId: bank.id, accountName: '舊名稱',
+      eventType: 'balance_correction', amount: -250, currency: CurrencyCode.twd,
+      exchangeRateToBase: 1, occurredAt: DateTime.utc(2026, 7, 1),
+    );
+    final foreign = AccountEventRecord(
+      id: 'foreign-claimed-label', accountId: cash.id, accountName: bank.displayName,
+      eventType: 'balance_correction', amount: 900, currency: CurrencyCode.twd,
+      exchangeRateToBase: 1, occurredAt: DateTime.utc(2026, 7, 1),
+    );
+    final source = _StableReadSource(
+      accounts: const [bank, debitOne, cash],
+      profiles: {debitOne.id: profile},
+      events: [initialEvent, ownOldName, foreign],
+      transactions: [transaction(id: 'ordinary', type: TransactionType.expense, amount: 100)],
+      settlements: [pending(id: 'pending', debitCardAccountId: debitOne.id, amount: 50)],
+    );
+    final snapshot = await DebitCardAvailableBalanceReadService(source: source)
+        .load(debitOne.id);
+    expect(snapshot.ledgerBalance, 650);
+    expect(snapshot.reservedPendingAmount, 50);
+    expect(snapshot.availableBalance, 600);
+    expect(source.requestedEventAccountIds, [bank.id]);
+    expect(source.requestedEventAccountNames, isEmpty);
+    expect(source.requestedTransactionAccountNames, [bank.displayName]);
+  });
+
+  test('legacy label source excludes foreign same-label events without changing transaction contract', () async {
+    final foreign = AccountEventRecord(
+      id: 'foreign', accountId: cash.id, accountName: bank.displayName,
+      eventType: 'balance_correction', amount: -900, currency: CurrencyCode.twd,
+      exchangeRateToBase: 1, occurredAt: DateTime.utc(2026, 7, 1),
+    );
+    final source = _FakeReadSource(
+      accounts: const [bank, debitOne, cash],
+      profiles: {debitOne.id: profile},
+      events: [initialEvent, foreign],
+      transactions: [transaction(id: 'ordinary', type: TransactionType.expense, amount: 100)],
+      settlements: const [],
+    );
+    final snapshot = await DebitCardAvailableBalanceReadService(source: source)
+        .load(debitOne.id);
+    expect(snapshot.ledgerBalance, 900);
+    expect(snapshot.availableBalance, 900);
+    expect(source.requestedEventAccountNames, [bank.displayName]);
+    expect(source.requestedTransactionAccountNames, [bank.displayName]);
+  });
+
+  test('failed stable event read does not fall back to legacy display label', () async {
+    final source = _StableReadSource(
+      accounts: const [bank, debitOne],
+      profiles: {debitOne.id: profile},
+      events: [initialEvent],
+      transactions: const [],
+      settlements: const [],
+      failStableRead: true,
+    );
+    await expectLater(
+      DebitCardAvailableBalanceReadService(source: source).load(debitOne.id),
+      throwsA(isA<StateError>()),
+    );
+    expect(source.requestedEventAccountIds, [bank.id]);
+    expect(source.requestedEventAccountNames, isEmpty);
+    expect(source.requestedTransactionAccountNames, isEmpty);
+    expect(source.pendingSettlementReadCount, 0);
+  });
+
+
+  for (final scenario in [
+    (targetBank: true, archived: false, stable: true),
+    (targetBank: false, archived: true, stable: true),
+    (targetBank: true, archived: true, stable: false),
+    (targetBank: false, archived: false, stable: false),
+  ]) {
+    test('selected display-label collision fails before downstream reads: bank=${scenario.targetBank}, archived=${scenario.archived}, stable=${scenario.stable}', () async {
+      final selected = (scenario.targetBank ? bank : debitOne).copyWith(suffix: '1234');
+      final currentBank = scenario.targetBank ? selected : bank;
+      final currentDebit = scenario.targetBank ? debitOne : selected;
+      final collision = AccountRecord(
+        id: 'collision', name: selected.displayName, type: AccountType.cash,
+        initialBalance: 0, sortOrder: 99, isArchived: scenario.archived,
+      );
+      final accounts = [currentBank, currentDebit, collision];
+      final profiles = {
+        currentDebit.id: DebitCardAccountProfile.link(
+          debitCardAccountId: currentDebit.id,
+          linkedBankAccount: currentBank,
+          debitCardCurrency: CurrencyCode.twd,
+        ),
+      };
+      final _FakeReadSource source = scenario.stable
+          ? _StableReadSource(
+              accounts: accounts, profiles: profiles, events: [initialEvent],
+              transactions: const [], settlements: const [],
+            )
+          : _FakeReadSource(
+              accounts: accounts, profiles: profiles, events: [initialEvent],
+              transactions: const [], settlements: const [],
+            );
+      await expectLater(
+        DebitCardAvailableBalanceReadService(source: source).load(currentDebit.id),
+        throwsA(isA<DebitCardAvailableBalanceReadException>().having(
+          (e) => e.code, 'code',
+          DebitCardAvailableBalanceReadErrorCode.ambiguousAccountLabel,
+        )),
+      );
+      expect(source.requestedEventAccountNames, isEmpty);
+      expect(source.requestedTransactionAccountNames, isEmpty);
+      expect(source.pendingSettlementReadCount, 0);
+      if (source is _StableReadSource) {
+        expect(source.requestedEventAccountIds, isEmpty);
+      }
+    });
+  }
+
+  test('unrelated archived label collision is not a false hold for selected unique bank and card', () async {
+    const unrelatedA = AccountRecord(id: 'other-a', name: 'Other', type: AccountType.cash,
+      initialBalance: 0, sortOrder: 70, suffix: '1234');
+    final unrelatedB = AccountRecord(
+      id: 'other-b', name: unrelatedA.displayName, type: AccountType.cash,
+      initialBalance: 0, sortOrder: 80, isArchived: true,
+    );
+    final source = _StableReadSource(
+      accounts: [bank, debitOne, unrelatedA, unrelatedB],
+      profiles: {debitOne.id: profile}, events: [initialEvent],
+      transactions: const [], settlements: const [],
+    );
+    final snapshot = await DebitCardAvailableBalanceReadService(source: source)
+      .load(debitOne.id);
+    expect(snapshot.ledgerBalance, 1000);
+    expect(snapshot.availableBalance, 1000);
+    expect(source.requestedEventAccountIds, [bank.id]);
+    expect(source.requestedTransactionAccountNames, [bank.displayName]);
+  });
+
+  test('snapshot capability keeps all financial reads inside the supplied stable source', () async {
+    final inner = _StableReadSource(
+      accounts: const [bank, debitOne],
+      profiles: {debitOne.id: profile},
+      events: [initialEvent],
+      transactions: [transaction(id: 'expense', type: TransactionType.expense, amount: 100)],
+      settlements: [pending(id: 'pending', debitCardAccountId: debitOne.id, amount: 200)],
+    );
+    final source = _SnapshotReadSource(inner);
+    final snapshot = await DebitCardAvailableBalanceReadService(source: source)
+      .load(debitOne.id);
+    expect(snapshot.ledgerBalance, 900);
+    expect(snapshot.reservedPendingAmount, 200);
+    expect(snapshot.availableBalance, 700);
+    expect(source.snapshotCalls, 1);
+    expect(source.outerReads, 0);
+    expect(inner.requestedEventAccountIds, [bank.id]);
+    expect(inner.requestedEventAccountNames, isEmpty);
+    expect(inner.requestedTransactionAccountNames, [bank.displayName]);
+    expect(inner.pendingSettlementReadCount, 1);
+  });
+
+  test('snapshot capability failure propagates without outer read fallback', () async {
+    final inner = _StableReadSource(
+      accounts: const [bank, debitOne], profiles: {debitOne.id: profile},
+      events: [initialEvent], transactions: const [], settlements: const [],
+    );
+    final source = _SnapshotReadSource(inner, failBeforeRead: true);
+    await expectLater(
+      DebitCardAvailableBalanceReadService(source: source).load(debitOne.id),
+      throwsA(isA<StateError>().having((e) => e.message, 'message', 'snapshot unavailable')),
+    );
+    expect(source.snapshotCalls, 1);
+    expect(source.outerReads, 0);
+    expect(inner.requestedEventAccountIds, isEmpty);
+    expect(inner.requestedTransactionAccountNames, isEmpty);
+    expect(inner.pendingSettlementReadCount, 0);
+  });
+
+  test('snapshot callback stable failure propagates without retrying outside snapshot', () async {
+    final inner = _StableReadSource(
+      accounts: const [bank, debitOne], profiles: {debitOne.id: profile},
+      events: [initialEvent], transactions: const [], settlements: const [],
+      failStableRead: true,
+    );
+    final source = _SnapshotReadSource(inner);
+    await expectLater(
+      DebitCardAvailableBalanceReadService(source: source).load(debitOne.id),
+      throwsA(isA<StateError>().having((e) => e.message, 'message', 'fixture stable read failed')),
+    );
+    expect(source.snapshotCalls, 1);
+    expect(source.outerReads, 0);
+    expect(inner.requestedEventAccountIds, [bank.id]);
+    expect(inner.requestedTransactionAccountNames, isEmpty);
+    expect(inner.pendingSettlementReadCount, 0);
+  });
+
   test('missing debit-card account fails closed', () async {
     final source = _FakeReadSource(
       accounts: const [bank],
@@ -294,5 +487,56 @@ class _FakeReadSource implements DebitCardAvailableBalanceReadSource {
       listPendingDebitCardSettlements() async {
     pendingSettlementReadCount += 1;
     return List.of(settlements);
+  }
+}
+
+
+class _StableReadSource extends _FakeReadSource
+    implements StableDebitCardAccountEventReadSource {
+  _StableReadSource({
+    required super.accounts,
+    required super.profiles,
+    required super.events,
+    required super.transactions,
+    required super.settlements,
+    this.failStableRead = false,
+  });
+
+  final bool failStableRead;
+  final List<String> requestedEventAccountIds = [];
+
+  @override
+  Future<List<AccountEventRecord>> listAccountEventsById(String accountId) async {
+    requestedEventAccountIds.add(accountId);
+    if (failStableRead) throw StateError('fixture stable read failed');
+    // Deliberately return mixed-owner rows: service must verify the contract.
+    return List.of(events);
+  }
+}
+
+class _SnapshotReadSource extends _FakeReadSource
+    implements DebitCardSnapshotReadSource {
+  _SnapshotReadSource(this.inner, {this.failBeforeRead = false})
+      : super(accounts: const [], profiles: const {}, events: const [],
+          transactions: const [], settlements: const []);
+
+  final _StableReadSource inner;
+  final bool failBeforeRead;
+  int snapshotCalls = 0;
+  int outerReads = 0;
+
+  @override
+  Future<List<AccountRecord>> listAccounts({bool includeArchived = false}) async {
+    outerReads += 1;
+    throw StateError('outer source must not read');
+  }
+
+  @override
+  Future<T> withDebitCardSnapshot<T>(
+    Future<T> Function(DebitCardAvailableBalanceReadSource) read,
+  ) async {
+    snapshotCalls += 1;
+    if (failBeforeRead) throw StateError('snapshot unavailable');
+    return read(inner);
   }
 }

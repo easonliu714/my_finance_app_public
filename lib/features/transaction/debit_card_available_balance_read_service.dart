@@ -7,6 +7,7 @@ enum DebitCardAvailableBalanceReadErrorCode {
   debitCardAccountNotFound,
   profileNotFound,
   linkedBankAccountNotFound,
+  ambiguousAccountLabel,
 }
 
 class DebitCardAvailableBalanceReadException implements Exception {
@@ -32,6 +33,19 @@ class DebitCardAvailableBalanceReadService {
   final DebitCardAvailableBalanceService snapshotService;
 
   Future<DebitCardAvailableBalanceSnapshot> load(
+    String debitCardAccountId,
+  ) async {
+    final readSource = source;
+    if (readSource is DebitCardSnapshotReadSource) {
+      return readSource.withDebitCardSnapshot(
+        (snapshotSource) => _loadFrom(snapshotSource, debitCardAccountId),
+      );
+    }
+    return _loadFrom(readSource, debitCardAccountId);
+  }
+
+  Future<DebitCardAvailableBalanceSnapshot> _loadFrom(
+    DebitCardAvailableBalanceReadSource source,
     String debitCardAccountId,
   ) async {
     final normalizedId = debitCardAccountId.trim();
@@ -63,8 +77,26 @@ class DebitCardAvailableBalanceReadService {
       );
     }
 
-    final events = await source.listAccountEvents(
-      linkedBankAccount.displayName,
+    // Transactions still use display labels. Match the authorization gate:
+    // an archived account can also retain transactions under this label.
+    for (final account in [debitCardAccount, linkedBankAccount]) {
+      if (accounts.where((item) => item.displayName == account.displayName)
+              .length != 1) {
+        throw const DebitCardAvailableBalanceReadException(
+          DebitCardAvailableBalanceReadErrorCode.ambiguousAccountLabel,
+          'Account display name is ambiguous; available balance unavailable.',
+        );
+      }
+    }
+
+    // Account events already have canonical stable ownership. Production
+    // must use the same ID as authorization, not the mutable display label.
+    final eventSource = source;
+    final loadedEvents = eventSource is StableDebitCardAccountEventReadSource
+        ? await eventSource.listAccountEventsById(linkedBankAccount.id)
+        : await eventSource.listAccountEvents(linkedBankAccount.displayName);
+    final events = loadedEvents.where(
+      (event) => event.accountId == linkedBankAccount.id,
     );
     final transactions = await source.listAccountTransactions(
       linkedBankAccount.displayName,

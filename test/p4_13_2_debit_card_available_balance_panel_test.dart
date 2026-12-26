@@ -1,3 +1,4 @@
+import 'package:my_finance_app/features/transaction/debit_card_available_balance_read_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +114,35 @@ void main() {
 
     expect(find.byType(Divider), findsNothing);
     expect(find.textContaining('簽帳金融卡'), findsNothing);
+  });
+
+  testWidgets('ambiguous account label replaces prior balance with nonnumeric error', (
+    tester,
+  ) async {
+    const previous = AccountAvailableBalancePresentation(
+      viewedAccount: debitA, linkedBankAccount: bank, linkedDebitCardAccounts: [debitA],
+      snapshot: DebitCardAvailableBalanceSnapshot(
+        debitCardAccountId: 'debit-a', linkedBankAccountId: 'bank-1',
+        currency: CurrencyCode.twd, ledgerBalance: 1000,
+        reservedPendingAmount: 300, availableBalance: 700, activeReservationCount: 1,
+      ),
+    );
+    await tester.pumpWidget(host(const AsyncValue.data(previous)));
+    await tester.pumpAndSettle();
+    expect(find.text('700 TWD'), findsOneWidget);
+    const error = DebitCardAvailableBalanceReadException(
+      DebitCardAvailableBalanceReadErrorCode.ambiguousAccountLabel,
+      'Account display name is ambiguous; available balance not calculated.',
+    );
+    await tester.pumpWidget(host(
+      const AsyncValue<AccountAvailableBalancePresentation?>.error(error, StackTrace.empty),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('可用餘額暫時無法讀取'), findsOneWidget);
+    expect(find.textContaining('帳戶明細仍可正常使用'), findsOneWidget);
+    expect(find.text('700 TWD'), findsNothing);
+    expect(find.text('1,000 TWD'), findsNothing);
+    expect(find.text('300 TWD'), findsNothing);
   });
 
   testWidgets('read failure is non-blocking and user-readable', (tester) async {
