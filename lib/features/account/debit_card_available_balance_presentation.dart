@@ -47,6 +47,27 @@ class DebitCardAvailableBalancePresentationService {
       return null;
     }
 
+    final readSource = source;
+    if (readSource is DebitCardSnapshotReadSource) {
+      return readSource.withDebitCardSnapshot((snapshotSource) {
+        // Keep relationship metadata and numeric values on the same bound
+        // executor. The scoped source does not open another transaction.
+        final scopedReadService = DebitCardAvailableBalanceReadService(
+          source: snapshotSource,
+          ledgerCalculator: readService.ledgerCalculator,
+          snapshotService: readService.snapshotService,
+        );
+        return _loadFrom(snapshotSource, scopedReadService, viewedAccount);
+      });
+    }
+    return _loadFrom(readSource, readService, viewedAccount);
+  }
+
+  Future<AccountAvailableBalancePresentation?> _loadFrom(
+    DebitCardAvailableBalanceReadSource source,
+    DebitCardAvailableBalanceReadService readService,
+    AccountRecord viewedAccount,
+  ) async {
     final accounts = await source.listAccounts(includeArchived: true);
     final canonicalViewedAccount =
         _findAccount(accounts, viewedAccount.id) ?? viewedAccount;

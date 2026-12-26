@@ -15,8 +15,11 @@ import '../invoice/cloud_invoice_transaction_detail.dart';
 import '../merchant/canonical_merchant_repository.dart';
 import '../plan/source_transaction_installment_entry_card.dart';
 import 'grouped_account_choice_sheet.dart';
+import 'reviewed_voice_save_fence.dart';
+import 'transaction_ledger_refresh_signal.dart';
 import 'transaction_providers.dart';
 import 'transaction_record.dart';
+import 'transaction_store.dart';
 import 'transaction_type.dart';
 
 class TransactionEntrySeed {
@@ -24,12 +27,18 @@ class TransactionEntrySeed {
     this.accountName,
     this.fromAccountName,
     this.toAccountName,
+    this.requiredTopUpDestinationId,
+    this.reviewedPaymentAccountId,
+    this.requireFinalSave = false,
+    this.returnSavedRecordId = false,
     this.amount,
     this.category,
     this.merchantName,
     this.note,
     this.occurredAt,
     this.stableRecordId,
+    this.reviewedVoiceFence,
+    this.reviewedVoiceGeneration,
     this.requireExplicitAccountSelection = false,
     this.requireExplicitCategorySelection = false,
     this.requireExplicitMerchantSelection = false,
@@ -39,6 +48,14 @@ class TransactionEntrySeed {
   final String? accountName;
   final String? fromAccountName;
   final String? toAccountName;
+  // Account-detail reload must retain its original destination identity.
+  final String? requiredTopUpDestinationId;
+  // Stable identity of a reviewed expense payment account.
+  final String? reviewedPaymentAccountId;
+  // Reviewed drafts may only create a transaction via the final Save action.
+  final bool requireFinalSave;
+  // Opt-in result for a successful new stable-ID write only.
+  final bool returnSavedRecordId;
   final double? amount;
   final String? category;
   final String? merchantName;
@@ -48,6 +65,8 @@ class TransactionEntrySeed {
   /// Stable source identity used to make an external reviewed handoff
   /// idempotent across double-tap and re-entry.
   final String? stableRecordId;
+  final ReviewedVoiceSaveFence? reviewedVoiceFence;
+  final int? reviewedVoiceGeneration;
 
   /// These flags keep externally reviewed drafts fail-closed. A visual
   /// fallback must never count as formal user selection.
@@ -86,6 +105,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   bool _isSaving = false;
   bool _isOpeningInstallment = false;
   String? _seededAccountName;
+  String? _reviewedPaymentAccountId;
   String? _seededFromAccountName;
   String? _seededToAccountName;
   TransactionRecord? _savedNewRecord;
@@ -116,6 +136,8 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   final List<String> _tags = const ['日常', '工作', '家庭', '報銷', '旅遊'];
 
   bool get _isEditing => widget.initialRecord != null;
+  String? get _requiredTopUpDestinationId => widget.seed?.requiredTopUpDestinationId;
+  bool get _requiresFinalSave => widget.seed?.requireFinalSave == true;
   bool get _requiresExplicitAccount =>
       widget.seed?.requireExplicitAccountSelection == true;
   bool get _requiresExplicitCategory =>
@@ -145,6 +167,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     final record = widget.initialRecord;
     if (record == null) {
       final seed = widget.seed;
+      _reviewedPaymentAccountId = seed?.reviewedPaymentAccountId;
       _selectedType = seed?.initialType ?? widget.initialType;
       _selectedCategory = _categoriesFor(_selectedType).first;
       _selectedTime = seed?.occurredAt ?? DateTime.now();
@@ -298,9 +321,9 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
                 currency: _selectedCurrency,
                 exchangeRateText: _exchangeRateText,
                 onPickTime: _pickDateTime,
-                onPickAccount: () => _showAccountChoiceSheet(title: '選擇帳戶', options: accountOptions, selected: _selectedAccount, onSelected: (value) => _selectAccount(value, accountOptions)),
-                onPickFromAccount: () => _showAccountChoiceSheet(title: '選擇轉出帳戶', options: accountOptions, selected: _selectedFromAccount, onSelected: (value) => _selectTransferFrom(value, accountOptions)),
-                onPickToAccount: () => _showAccountChoiceSheet(title: '選擇轉入帳戶', options: accountOptions, selected: _selectedToAccount, onSelected: (value) => _selectTransferTo(value, accountOptions)),
+                onPickAccount: () => _showAccountChoiceSheet(title: '選擇帳戶', options: accountOptions, selected: _selectedAccount, onSelected: _selectAccount),
+                onPickFromAccount: () => _showAccountChoiceSheet(title: '選擇轉出帳戶', options: accountOptions, selected: _selectedFromAccount, onSelected: (value) => _selectTransferFrom(value.displayName, accountOptions)),
+                onPickToAccount: () => _showAccountChoiceSheet(title: '選擇轉入帳戶', options: accountOptions, selected: _selectedToAccount, onSelected: (value) => _selectTransferTo(value.displayName, accountOptions)),
                 onSwapTransferAccounts: () => _swapTransferAccounts(accountOptions),
                 onPickMember: () => _showChoiceSheet(title: '選擇成員', options: _members, selected: _selectedMember, onSelected: (value) => setState(() => _selectedMember = value)),
                 onPickMerchant: _showMerchantChoiceSheet,
@@ -332,6 +355,14 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _selectType(TransactionType nextType) {
+    if (_reviewedPaymentAccountId != null && nextType != TransactionType.expense) {
+      _showTopToast('語音支出草稿僅能保存支出，其他交易請重新新增');
+      return;
+    }
+    if (_requiredTopUpDestinationId != null && nextType != TransactionType.transfer) {
+      _showTopToast('儲值入口僅能建立轉帳，其他交易請重新新增');
+      return;
+    }
     setState(() {
       _selectedType = nextType;
       if (!_categoriesFor(nextType).contains(_selectedCategory)) _selectedCategory = _categoriesFor(nextType).first;
@@ -357,6 +388,8 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     // Invoice review handoffs must reach the ordinary explicit Save boundary;
     // the installment shortcut persists its source transaction before that.
     if (_stableSeedRecordId != null) return false;
+    if (_requiresFinalSave) return false;
+    if (_requiredTopUpDestinationId != null) return false;
     if (_selectedType != TransactionType.expense) return false;
     final rawAmount = double.tryParse(_amountText) ?? 0;
     if (_selectedCurrency.roundAmount(rawAmount.abs()) <= 0) return false;
@@ -371,6 +404,13 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
 
   Future<void> _openInstallmentEntryFromCurrentForm() async {
     if (_isOpeningInstallment || _isSaving) return;
+    // Guard the callback as well as its visibility: stale UI must not bypass
+    // the explicit Save contract for reviewed drafts or account reloads.
+    if (_requiresFinalSave ||
+        _stableSeedRecordId != null ||
+        _requiredTopUpDestinationId != null) {
+      return;
+    }
     _calculateResult();
     final accounts = ref.read(accountListProvider).valueOrNull?.where((account) => !account.isArchived).toList() ?? const <AccountRecord>[];
     final card = _findAccount(accounts, _selectedAccount);
@@ -448,7 +488,12 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _ensureSelectedAccountExists(List<String> names) {
-    if (!names.contains(_selectedAccount)) _selectedAccount = names.first;
+    // A reviewed draft must not silently retarget its payment account.
+    // Keep the missing selection visible until the user explicitly replaces it.
+    final keepReviewedAccount = _requiresFinalSave && _seededAccountName != null;
+    if (!keepReviewedAccount && !names.contains(_selectedAccount)) {
+      _selectedAccount = names.first;
+    }
 
     final fromSeed = _seededFromAccountName ?? _seededAccountName;
     if (!names.contains(_selectedFromAccount)) {
@@ -458,7 +503,9 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     }
 
     final toSeed = _seededToAccountName;
-    if (!names.contains(_selectedToAccount)) {
+    // Keep a reload destination even when its account disappears. Never
+    // replace the intended target with another available account.
+    if (_requiredTopUpDestinationId == null && !names.contains(_selectedToAccount)) {
       _selectedToAccount = toSeed != null && names.contains(toSeed)
           ? toSeed
           : names.length > 1
@@ -472,7 +519,8 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     if (_selectedType == TransactionType.transfer &&
         _selectedFromAccount == _selectedToAccount &&
         names.length > 1) {
-      if (toSeed != null && names.contains(toSeed)) {
+      if (_requiredTopUpDestinationId != null ||
+          (toSeed != null && names.contains(toSeed))) {
         _selectedFromAccount = names.firstWhere(
           (name) => name != _selectedToAccount,
           orElse: () => names.first,
@@ -486,10 +534,12 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     }
   }
 
-  void _selectAccount(String value, List<AccountRecord> accounts) {
-    final account = _findAccount(accounts, value) ?? accounts.first;
+  void _selectAccount(AccountRecord account) {
     setState(() {
-      _selectedAccount = value;
+      _selectedAccount = account.displayName;
+      if (_reviewedPaymentAccountId != null) {
+        _reviewedPaymentAccountId = account.id;
+      }
       _accountExplicitlySelected = true;
       _selectedCurrency = account.currency;
       _exchangeRateText = _formatAmount(account.currency.defaultRateToTwd);
@@ -504,6 +554,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _selectTransferTo(String value, List<AccountRecord> accounts) {
+    if (_requiredTopUpDestinationId != null && value != _seededToAccountName) {
+      _showTopToast('儲值目的帳戶已指定，請返回重新選擇帳戶');
+      return;
+    }
     setState(() {
       _selectedToAccount = value;
       _applyTransferCurrency(accounts);
@@ -511,6 +565,10 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   void _swapTransferAccounts(List<AccountRecord> accounts) {
+    if (_requiredTopUpDestinationId != null) {
+      _showTopToast('儲值目的帳戶不可交換，請返回重新選擇帳戶');
+      return;
+    }
     setState(() {
       final oldFrom = _selectedFromAccount;
       _selectedFromAccount = _selectedToAccount;
@@ -816,7 +874,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
     required String title,
     required List<AccountRecord> options,
     required String selected,
-    required ValueChanged<String> onSelected,
+    required ValueChanged<AccountRecord> onSelected,
   }) async {
     if (options.isEmpty) {
       _showNoAccountSheet();
@@ -829,7 +887,7 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       selectedDisplayName: selected,
     );
     if (picked == null || !mounted) return;
-    onSelected(picked.displayName);
+    onSelected(picked);
   }
 
   Future<void> _showMerchantChoiceSheet() async {
@@ -928,7 +986,93 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
   }
 
   Future<void> _persistRecord(TransactionRecord record) async {
-    if (widget.initialRecord != null || _savedNewRecord != null) {
+    // Ledger rows use display names, not AccountRecord IDs. Distinct name/suffix
+    // pairs can render the same label. Re-read all accounts, including archived
+    // ones whose historical rows still use that label, before either write path.
+    final accounts = await ref.read(accountStoreProvider).listAccounts(
+      includeArchived: true,
+    );
+    if (!mounted) throw StateError('交易頁面已關閉，未保存');
+    // Re-read the actual account identity before any provider write. A
+    // same-name replacement, archived or renamed wallet is not consent.
+    final destinationId = _requiredTopUpDestinationId;
+    if (destinationId != null) {
+      final targets = accounts.where((account) =>
+          account.id == destinationId &&
+          !account.isArchived &&
+          (account.type == AccountType.storedValue ||
+           account.type == AccountType.eWallet) &&
+          account.displayName == _seededToAccountName &&
+          account.displayName == record.toAccountName).toList();
+      final sources = accounts.where((account) =>
+          !account.isArchived &&
+          account.displayName == record.fromAccountName).toList();
+      if (record.type != TransactionType.transfer ||
+          targets.length != 1 || sources.length != 1 ||
+          sources.single.id == destinationId) {
+        throw StateError('儲值帳戶已變更或無效，請返回重新選擇帳戶');
+      }
+    }
+    // A same-name replacement is not the reviewed account. Re-read by ID
+    // before the provider write; explicit picker selection updates that ID.
+    final reviewedId = _reviewedPaymentAccountId;
+    final voiceFence = widget.seed?.reviewedVoiceFence;
+    final voiceGeneration = widget.seed?.reviewedVoiceGeneration;
+    final ledgerSignal = TransactionLedgerRefreshSignal.instance;
+    if (voiceFence != null &&
+        (reviewedId == null || !_requiresFinalSave || _stableSeedRecordId != record.id ||
+         voiceGeneration == null || !ledgerSignal.isConsentCurrent(voiceGeneration))) {
+      throw StateError('語音草稿已失效，未保存');
+    }
+    if (reviewedId != null &&
+        (record.type != TransactionType.expense ||
+            !accounts.any((account) =>
+                account.id == reviewedId &&
+                !account.isArchived &&
+                account.displayName == record.accountName))) {
+      throw StateError('草稿付款帳戶身分已變更，請重新選擇帳戶');
+    }
+    final selectedNames = <String>{
+      record.accountName,
+      if (record.fromAccountName != null) record.fromAccountName!,
+      if (record.toAccountName != null) record.toAccountName!,
+    };
+    for (final name in selectedNames) {
+      // The list provider may be stale. Recheck active account existence at
+      // the reviewed draft Save boundary, before either provider write.
+      if (_requiresFinalSave &&
+          !accounts.any((account) =>
+              !account.isArchived && account.displayName == name)) {
+        throw StateError('草稿帳戶已變更或無效：$name，請重新選擇帳戶');
+      }
+      if (accounts.where((account) => account.displayName == name).length > 1) {
+        throw StateError('帳戶名稱識別不唯一：$name，請先確認帳戶設定');
+      }
+    }
+    if (reviewedId != null) {
+      // Reviewed draft identity is required at the actual writer as well.
+      // A reviewed create must never become a name-only update.
+      if (widget.initialRecord != null || _savedNewRecord != null) {
+        throw StateError('已保存草稿請從交易明細編輯');
+      }
+      final canonicalWriter = ref.read(transactionLedgerProvider.notifier);
+      if (voiceFence != null) {
+        // Persist uncertainty before the authoritative writer can be called.
+        final generation = voiceGeneration;
+        if (generation == null) throw StateError('語音草稿已失效，未保存');
+        final claim = await voiceFence.claim(record.id, generation);
+        if (claim == null) throw StateError('語音草稿已失效或尚待核對，未保存');
+        if (!mounted || !ledgerSignal.isConsentCurrent(generation)) {
+          // This exact in-memory ticket knows the writer was never invoked.
+          await claim.cancelBeforeWriter();
+          throw StateError('語音草稿已失效，未保存');
+        }
+        claim.markWriterInvoked();
+        // No asynchronous work or refund path between recording intent and
+        // invoking the existing canonical writer below.
+      }
+      await canonicalWriter.addReviewedExpense(record, expectedAccountId: reviewedId);
+    } else if (widget.initialRecord != null || _savedNewRecord != null) {
       await ref.read(transactionLedgerProvider.notifier).updateRecord(record);
     } else {
       await ref.read(transactionLedgerProvider.notifier).add(record);
@@ -953,7 +1097,11 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       if (!wasExisting && stableRecordId != null) {
         final exists = await ref.read(transactionStoreProvider).existsById(stableRecordId);
         if (exists) {
-          if (mounted) _showTopToast('此發票已建立交易，未重複新增');
+          if (mounted) {
+            _showTopToast(_reviewedPaymentAccountId != null
+                ? '此草稿已建立交易，未重複新增'
+                : '此發票已建立交易，未重複新增');
+          }
           return;
         }
       }
@@ -962,7 +1110,18 @@ class _TransactionEntryPageState extends ConsumerState<TransactionEntryPage> {
       ref.invalidate(accountListProvider);
       if (!mounted) return;
       _showTopToast(wasExisting ? '已更新記帳' : '已保存記帳');
-      Navigator.of(context).pop();
+      // Existing callers keep their null route result. Only a successful
+      // new reviewed stable-ID Save returns a receipt to the opted-in caller.
+      if (!wasExisting && _requiresFinalSave &&
+          widget.seed?.returnSavedRecordId == true &&
+          stableRecordId != null && record.id == stableRecordId) {
+        Navigator.of(context).pop<String>(record.id);
+      } else {
+        Navigator.of(context).pop();
+      }
+    } on ReviewedDraftAlreadyRecorded {
+      // A concurrent writer may win after the exact-ID preflight.
+      if (mounted) _showTopToast('此草稿已建立交易，未重複新增');
     } catch (error) {
       if (!mounted) return;
       _showTopToast('${wasExisting ? '更新' : '保存'}失敗：$error');

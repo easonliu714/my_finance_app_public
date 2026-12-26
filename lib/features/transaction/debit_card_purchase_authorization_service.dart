@@ -114,9 +114,25 @@ class DebitCardPurchaseAuthorizationService {
         linkedBank: linkedBank,
       );
 
+      // The ledger and balance queries still use display names. An ID-bound
+      // card/profile is not sufficient when another (even archived) account
+      // renders the same label. Check the transaction's own SQLite snapshot
+      // before reading funding balances or creating any success rows.
+      for (final account in [debitCard, linkedBank]) {
+        if (accounts.where((item) => item.displayName == account.displayName)
+                .length != 1) {
+          throw const DebitCardPurchaseAuthorizationException(
+            DebitCardPurchaseAuthorizationErrorCode.invalidRequest,
+            'Account display name is ambiguous; purchase not authorized.',
+          );
+        }
+      }
+
+      // Canonical account_events already carries stable account ownership.
+      // A rename changes the label, never the event's account identity.
       final bankEvents = await _listAccountEvents(
         txn,
-        linkedBank.displayName,
+        linkedBank.id,
       );
       final bankTransactions = await _listAccountTransactions(
         txn,
@@ -395,12 +411,12 @@ class DebitCardPurchaseAuthorizationService {
 
   Future<List<AccountEventRecord>> _listAccountEvents(
     DatabaseExecutor db,
-    String accountName,
+    String accountId,
   ) async {
     final rows = await db.query(
       'account_events',
-      where: 'account_name = ?',
-      whereArgs: <Object?>[accountName],
+      where: 'account_id = ?',
+      whereArgs: <Object?>[accountId],
       orderBy: 'occurred_at ASC, created_at ASC',
     );
     return rows.map(AccountEventRecord.fromMap).toList(growable: false);

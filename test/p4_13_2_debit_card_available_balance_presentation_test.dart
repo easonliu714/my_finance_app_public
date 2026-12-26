@@ -148,6 +148,92 @@ void main() {
     expect(presentation.relationshipLabel, contains(debitB.displayName));
   });
 
+  test('card presentation uses profile and funds from one relinked snapshot', () async {
+    final newProfile = DebitCardAccountProfile.link(
+      debitCardAccountId: debitA.id,
+      linkedBankAccount: unlinkedBank,
+      debitCardCurrency: CurrencyCode.twd,
+    );
+    final newEvent = AccountEventRecord(
+      id: 'initial-bank-2', accountId: unlinkedBank.id,
+      accountName: unlinkedBank.displayName, eventType: 'initial_balance',
+      amount: 300, currency: CurrencyCode.twd, exchangeRateToBase: 1,
+      occurredAt: DateTime.utc(2000),
+    );
+    final inner = _FakeReadSource(
+      accounts: const [bank, debitA, unlinkedBank],
+      profiles: {debitA.id: newProfile},
+      events: [initialEvent, newEvent],
+      transactions: const [], settlements: const [],
+    );
+    final source = _SnapshotPresentationSource(
+      accounts: const [bank, debitA, unlinkedBank],
+      profiles: {debitA.id: profileA}, events: [initialEvent],
+      inner: inner,
+    );
+    final result = await createService(source).load(debitA);
+    expect(result, isNotNull);
+    expect(result!.linkedBankAccount.id, unlinkedBank.id);
+    expect(result.snapshot.linkedBankAccountId, unlinkedBank.id);
+    expect(result.snapshot.availableBalance, 300);
+    expect(result.relationshipLabel, contains(unlinkedBank.displayName));
+    expect(source.snapshotCalls, 1);
+    expect(source.outerReads, 0);
+  });
+
+  test('bank presentation follows relink membership inside one snapshot', () async {
+    final newProfile = DebitCardAccountProfile.link(
+      debitCardAccountId: debitA.id,
+      linkedBankAccount: unlinkedBank,
+      debitCardCurrency: CurrencyCode.twd,
+    );
+    final newEvent = AccountEventRecord(
+      id: 'initial-bank-2', accountId: unlinkedBank.id,
+      accountName: unlinkedBank.displayName, eventType: 'initial_balance',
+      amount: 300, currency: CurrencyCode.twd, exchangeRateToBase: 1,
+      occurredAt: DateTime.utc(2000),
+    );
+    final inner = _FakeReadSource(
+      accounts: const [bank, debitA, unlinkedBank],
+      profiles: {debitA.id: newProfile},
+      events: [initialEvent, newEvent],
+      transactions: const [], settlements: const [],
+    );
+    final source = _SnapshotPresentationSource(
+      accounts: const [bank, debitA, unlinkedBank],
+      profiles: {debitA.id: profileA}, events: [initialEvent],
+      inner: inner,
+    );
+    expect(await createService(source).load(bank), isNull);
+    final result = await createService(source).load(unlinkedBank);
+    expect(result, isNotNull);
+    expect(result!.linkedBankAccount.id, unlinkedBank.id);
+    expect(result.snapshot.linkedBankAccountId, unlinkedBank.id);
+    expect(result.linkedDebitCardAccounts.map((a) => a.id), [debitA.id]);
+    expect(result.snapshot.availableBalance, 300);
+    expect(source.snapshotCalls, 2);
+    expect(source.outerReads, 0);
+  });
+
+  test('presentation snapshot failure never falls back to outer metadata', () async {
+    final inner = _FakeReadSource(
+      accounts: const [bank, debitA], profiles: {debitA.id: profileA},
+      events: [initialEvent], transactions: const [], settlements: const [],
+    );
+    final source = _SnapshotPresentationSource(
+      accounts: const [bank, debitA], profiles: {debitA.id: profileA},
+      events: [initialEvent], inner: inner, failSnapshot: true,
+    );
+    await expectLater(
+      createService(source).load(debitA),
+      throwsA(isA<StateError>().having(
+        (e) => e.message, 'message', 'presentation snapshot failed',
+      )),
+    );
+    expect(source.snapshotCalls, 1);
+    expect(source.outerReads, 0);
+  });
+
   test('unlinked bank and unrelated account return no presentation', () async {
     final source = _FakeReadSource(
       accounts: const [bank, debitA, unlinkedBank, cash],
@@ -212,5 +298,42 @@ class _FakeReadSource implements DebitCardAvailableBalanceReadSource {
   Future<List<DebitCardPendingSettlement>>
       listPendingDebitCardSettlements() async {
     return List<DebitCardPendingSettlement>.of(settlements);
+  }
+}
+
+class _SnapshotPresentationSource extends _FakeReadSource
+    implements DebitCardSnapshotReadSource {
+  _SnapshotPresentationSource({
+    required super.accounts,
+    required super.profiles,
+    required super.events,
+    required this.inner,
+    this.failSnapshot = false,
+  }) : super(transactions: const [], settlements: const []);
+
+  final _FakeReadSource inner;
+  final bool failSnapshot;
+  int snapshotCalls = 0;
+  int outerReads = 0;
+
+  @override
+  Future<List<AccountRecord>> listAccounts({bool includeArchived = false}) async {
+    outerReads += 1;
+    return super.listAccounts(includeArchived: includeArchived);
+  }
+
+  @override
+  Future<DebitCardAccountProfile?> getDebitCardProfile(String accountId) async {
+    outerReads += 1;
+    return super.getDebitCardProfile(accountId);
+  }
+
+  @override
+  Future<T> withDebitCardSnapshot<T>(
+    Future<T> Function(DebitCardAvailableBalanceReadSource) read,
+  ) async {
+    snapshotCalls += 1;
+    if (failSnapshot) throw StateError('presentation snapshot failed');
+    return read(inner);
   }
 }
